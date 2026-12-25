@@ -59,6 +59,7 @@ The current installed app set is:
 - notes
 - clock
 - settings
+- boring-portfolio (only with `NEXT_PUBLIC_PORTFOLIO_ORIGIN`)
 
 Still not implemented from the broader roadmap:
 

@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { ChevronDown, Maximize2, Minus, SplitSquareVertical, X } from "lucide-react";
 import { motion } from "framer-motion";
 
@@ -6,6 +7,7 @@ import type { WindowResizeDirection } from "@/processes";
 import { cn } from "@/shared/lib";
 
 import { WINDOW_SURFACE_TRANSITION } from "../../model/desktop-shell.constants";
+import { useEmbeddedPages } from "../../model/use-embedded-pages";
 import { WindowTrafficButton } from "../window-traffic-button";
 
 type WindowSurfaceProps = {
@@ -54,9 +56,13 @@ export function WindowSurface({
   onResizeStart,
 }: WindowSurfaceProps) {
   const isFullscreen = window.isFullscreen;
+  const surfaceRef = useRef<HTMLElement | null>(null);
+
+  useEmbeddedPages(surfaceRef, onFocus);
 
   return (
     <motion.article
+      ref={surfaceRef}
       layout={!window.isMaximized && !window.isFullscreen && !isDragging}
       initial={{ opacity: 0, scale: 0.98, y: 18 }}
       animate={{ opacity: 1, scale: isDragging || isResizing ? 1.01 : 1, y: 0 }}

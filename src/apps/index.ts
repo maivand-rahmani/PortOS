@@ -1,7 +1,9 @@
 import type { AppConfig } from "@/entities/app";
+import { PORTFOLIO_ORIGIN } from "@/shared/lib/portfolio-site";
 
 import { aiAgentAppConfig } from "./ai-agent";
 import { blogAppConfig } from "./blog";
+import { boringPortfolioAppConfig } from "./boring-portfolio";
 import { calculatorAppConfig } from "./calculator";
 import { clockAppConfig } from "./clock";
 import { contactAppConfig } from "./contact";
@@ -30,12 +32,15 @@ export const installedApps: AppConfig[] = [
   editorAppConfig,
   filesAppConfig,
   settingsAppConfig,
+  // Without the address of the portfolio there is nothing to open.
+  ...(PORTFOLIO_ORIGIN ? [boringPortfolioAppConfig] : []),
 ];
 
 export { aiAgentAppConfig };
 export { terminalAppConfig };
 export { docsAppConfig };
 export { blogAppConfig };
+export { boringPortfolioAppConfig };
 export { contactAppConfig };
 export { portfolioAppConfig };
 export { resumeAppConfig };

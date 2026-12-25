@@ -22,6 +22,7 @@ Home for isolated application modules that the OS can load dynamically.
 - `calculator/`: expression-based calculator.
 - `notes/`: local note-taking workspace.
 - `clock/`: multi-timezone clock interface.
+- `boring-portfolio/`: `boring-portfolio.html`, the first page of the portfolio website; installed only while `NEXT_PUBLIC_PORTFOLIO_ORIGIN` is set.
 - `settings/`: system preferences and wallpaper controls.
 
 Each app folder must include its own `README.md` that explains what the app does and what its internal folders contain.
