@@ -19,6 +19,7 @@ import {
   isFileSystemChangeWithinPath,
 } from "@/shared/lib/fs/fs-events";
 import { SYSTEM_SHARED_DIRECTORIES } from "@/shared/lib/fs/fs-paths";
+import { tellPortfolioReady } from "@/shared/lib/portfolio-site";
 
 import { useDesktopContextMenu } from "./desktop-context-menu/use-desktop-context-menu";
 import { getDesktopItems } from "./desktop-context-menu/desktop-items";
@@ -478,6 +479,9 @@ export function useDesktopShell(): UseDesktopShellResult {
       y: Math.max(desktopBounds.insetTop + 24, DESKTOP_AI_WIDGET.initialOffset.y),
     };
   }, [customAiWidgetPosition, desktopBounds]);
+
+  // ── The portfolio that may show PortOS inside itself waits for this ───────────
+  useEffect(tellPortfolioReady, []);
 
   // ── Boot sequence state machine ──────────────────────────────────────────────
   useBootSequence(
