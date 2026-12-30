@@ -8,14 +8,12 @@ import type { BlogPost } from "@/shared/lib/app-data/app-logic";
 import {
   BLOG_FOCUS_REQUEST_EVENT,
   consumeBlogFocusRequest,
-  openAgentWithRequest,
   openNotesWithRequest,
   openPortfolioWithFocus,
   type BlogFocusRequest,
 } from "@/shared/lib";
 
-import { buildBlogAgentRequest, buildBlogNoteRequest, resolveBlogPortfolioFocus } from "../model/blog-handoffs";
-import { buildBlogAiContext } from "../model/blog-ai-context";
+import { buildBlogNoteRequest, resolveBlogPortfolioFocus } from "../model/blog-handoffs";
 import {
   addBlogHighlight,
   createBlogHighlight,
@@ -48,8 +46,6 @@ function describeRequestSource(source: string | undefined) {
 
 export function BlogApp({ processId, windowId }: AppComponentProps) {
   const fsHydrated = useOSStore((state) => state.fsHydrated);
-  const aiPublishWindowContext = useOSStore((state) => state.aiPublishWindowContext);
-  const aiClearWindowContext = useOSStore((state) => state.aiClearWindowContext);
   const [posts, setPosts] = useState<BlogPost[]>([]);
   const [query, setQuery] = useState("");
   const [activePostId, setActivePostId] = useState<string | null>(null);
@@ -60,7 +56,7 @@ export function BlogApp({ processId, windowId }: AppComponentProps) {
     highlights: [],
   });
   const [readerStateHydrated, setReaderStateHydrated] = useState(false);
-  const [statusMessage, setStatusMessage] = useState("Search the archive, save takeaways, and move a useful post into Notes or the AI agent.");
+  const [statusMessage, setStatusMessage] = useState("Search the archive, save takeaways, and move a useful post into Notes.");
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const filteredPosts = useMemo(() => {
@@ -203,28 +199,6 @@ export function BlogApp({ processId, windowId }: AppComponentProps) {
     };
   }, [applyFocusRequest, windowId]);
 
-  useEffect(() => {
-    aiPublishWindowContext(
-      windowId,
-      buildBlogAiContext({
-        windowId,
-        activePostTitle: activePost?.title ?? null,
-        activePostId: activePost?.id ?? null,
-        postCount: posts.length,
-        query,
-        queuedCount: readerState.queuedPostIds.length,
-        completedCount,
-        highlightCount: activeHighlights.length,
-      }),
-    );
-  }, [activeHighlights.length, activePost, completedCount, aiPublishWindowContext, posts.length, query, readerState.queuedPostIds.length, windowId]);
-
-  useEffect(() => {
-    return () => {
-      aiClearWindowContext(windowId);
-    };
-  }, [aiClearWindowContext, windowId]);
-
   const toggleQueue = useCallback(() => {
     if (!activePost) {
       return;
@@ -280,15 +254,6 @@ export function BlogApp({ processId, windowId }: AppComponentProps) {
     setStatusMessage(`Sent ${activePost.title} to Notes as a reading brief.`);
   }, [activeHighlights, activePost]);
 
-  const askAgent = useCallback(async () => {
-    if (!activePost) {
-      return;
-    }
-
-    await openAgentWithRequest(buildBlogAgentRequest(activePost, activeHighlights));
-    setStatusMessage(`Sent ${activePost.title} to the AI agent for follow-up.`);
-  }, [activeHighlights, activePost]);
-
   const openRelatedPortfolio = useCallback(async () => {
     if (!relatedPortfolio) {
       return;
@@ -332,7 +297,6 @@ export function BlogApp({ processId, windowId }: AppComponentProps) {
           onSaveExcerpt={() => saveHighlight({ quote: activePost?.excerpt }, `Saved the excerpt from ${activePost?.title ?? "this post"}.`)}
           onSaveNote={() => saveHighlight({ note: highlightDraft }, `Saved your reading note for ${activePost?.title ?? "this post"}.`)}
           onSendToNotes={sendToNotes}
-          onAskAgent={askAgent}
           onOpenPortfolio={relatedPortfolio ? openRelatedPortfolio : null}
         />
 

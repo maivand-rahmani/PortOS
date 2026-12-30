@@ -5,7 +5,6 @@ import { AnimatePresence } from "framer-motion";
 import type { OSBootPhase } from "@/processes";
 import { SpotlightOverlay } from "@/features/spotlight-search";
 import type { DockAppState, WorkspaceRenderItem } from "../../model/desktop-shell.types";
-import { AiCommandPalette } from "../ai-command-palette";
 import { AppSwitcherOverlay } from "../app-switcher-overlay/app-switcher-overlay";
 import { BootOverlay } from "../boot-overlay";
 import { MissionControlOverlay } from "../mission-control-overlay";
@@ -96,7 +95,6 @@ export function OverlayShell({
         onCloseSpace={onCloseSpace}
       />
 
-      <AiCommandPalette />
 
       <SpotlightOverlay
         isOpen={isSpotlightOpen}

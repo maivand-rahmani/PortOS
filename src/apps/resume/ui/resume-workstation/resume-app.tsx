@@ -21,13 +21,12 @@ import {
   RESUME_FOCUS_REQUEST_EVENT,
   cn,
   consumeResumeFocusRequest,
-  openNotesWithPrefill,
+  openNotesWithRequest,
   type ResumeFocusRequest,
   type ResumeLensTarget,
 } from "@/shared/lib";
 
 import { resumeContent, type ResumeSectionId } from "../../model/content";
-import { buildResumeAiContext } from "../../model/resume-ai-context";
 import {
   Capsule,
   DockPanel,
@@ -174,28 +173,6 @@ export function ResumeApp({ processId, windowId }: AppComponentProps) {
     };
   }, [applyFocusRequest, windowId]);
 
-  const aiPublishWindowContext = useOSStore((state) => state.aiPublishWindowContext);
-  const aiClearWindowContext = useOSStore((state) => state.aiClearWindowContext);
-
-  useEffect(() => {
-    aiPublishWindowContext(
-      windowId,
-      buildResumeAiContext({
-        windowId,
-        activeSection,
-        selectedProjectId,
-        selectedProjectTitle: selectedProject?.title ?? null,
-        activeLensId: activeLens?.id ?? "balanced",
-        activeLensLabel: activeLens?.label ?? null,
-      }),
-    );
-  }, [activeLens?.id, activeLens?.label, activeSection, aiPublishWindowContext, selectedProject?.title, selectedProjectId, windowId]);
-
-  useEffect(() => {
-    return () => {
-      aiClearWindowContext(windowId);
-    };
-  }, [aiClearWindowContext, windowId]);
 
   const toggleSection = (sectionId: ResumeSectionId) => {
     setCollapsedSections((current) => ({
@@ -211,7 +188,8 @@ export function ResumeApp({ processId, windowId }: AppComponentProps) {
 
     const projectName = selectedProject?.title ?? "Selected project";
 
-    await openNotesWithPrefill({
+    await openNotesWithRequest({
+      mode: "create",
       title: `Resume brief - ${activeLens.label}`,
       body: [
         `Lens: ${activeLens.label}`,
@@ -224,6 +202,8 @@ export function ResumeApp({ processId, windowId }: AppComponentProps) {
       ].join("\n"),
       tags: ["resume", activeLens.id, selectedProject?.id ?? "project-brief"],
       pinned: true,
+      selectAfterWrite: true,
+      source: "resume",
     });
 
     setBriefStatus(`Sent ${activeLens.label.toLowerCase()} brief to Notes.`);

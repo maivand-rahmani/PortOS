@@ -18,7 +18,6 @@ export const SYSTEM_SHORTCUTS_META: Record<
 > = {
   "os:spotlight": { id: "os:spotlight", label: "Spotlight Search", scope: "global" },
   "os:mission-control": { id: "os:mission-control", label: "Mission Control", scope: "global" },
-  "os:ai-palette": { id: "os:ai-palette", label: "AI Command Palette", scope: "global" },
   "os:app-switcher": { id: "os:app-switcher", label: "App Switcher", scope: "global" },
   "os:close-window": { id: "os:close-window", label: "Close window", scope: "app" },
   "os:minimize-window": { id: "os:minimize-window", label: "Minimize window", scope: "app" },
@@ -35,7 +34,6 @@ export const SYSTEM_SHORTCUTS_META: Record<
 export const DEFAULT_SYSTEM_SHORTCUT_BINDINGS: SystemShortcutBindings = {
   "os:spotlight": { kind: "combo", key: "k", modifiers: ["meta"] },
   "os:mission-control": { kind: "sequence", steps: ["space", "space"] },
-  "os:ai-palette": { kind: "sequence", steps: ["space", "k"] },
   "os:app-switcher": { kind: "combo", key: "Tab", modifiers: ["alt"] },
   "os:close-window": { kind: "combo", key: "w", modifiers: ["meta"] },
   "os:minimize-window": { kind: "combo", key: "m", modifiers: ["meta"] },

@@ -27,9 +27,6 @@ export type PortfolioProjectHandoff = {
   evidencePoints: string[];
   noteTitle: string;
   noteBody: string;
-  agentTitle: string;
-  agentPrompt: string;
-  suggestions: string[];
 };
 
 function formatStack(stack: string[]) {
@@ -43,8 +40,8 @@ function formatStack(stack: string[]) {
 function pickTechnicalLens(project: ProjectHandoffSeed): ResumeLensTarget {
   const tokens = project.tags.map((tag) => tag.toLowerCase());
 
-  if (tokens.includes("ai") || tokens.includes("system-design") || tokens.includes("product-architecture")) {
-    return "ai";
+  if (tokens.includes("system-design") || tokens.includes("product-architecture")) {
+    return "product";
   }
 
   return "frontend";
@@ -95,13 +92,6 @@ export function buildProjectHandoffs(project: ProjectHandoffSeed): PortfolioProj
     ],
     evidencePoints: [topHighlight, secondHighlight, project.lessons[0] ?? "Clear reasoning around architecture and iteration."],
     noteTitle: `${project.title} - recruiter handoff`,
-    agentTitle: `${project.title} recruiter brief`,
-    agentPrompt: `Create a recruiter-ready summary for ${project.title}. Focus on role fit, stack relevance, delivery scope, and why this project is credible evidence for hiring. Include one honest growth edge and one strong interview angle.`,
-    suggestions: [
-      `Which role profile fits ${project.title} best?`,
-      `What interview questions could ${project.title} support?`,
-      `Open resume evidence for ${project.title}.`,
-    ],
   };
 
   const client = {
@@ -120,13 +110,6 @@ export function buildProjectHandoffs(project: ProjectHandoffSeed): PortfolioProj
     ],
     evidencePoints: [project.summary, topHighlight, project.lessons[1] ?? project.lessons[0] ?? "Clear communication around trade-offs and iteration."],
     noteTitle: `${project.title} - client handoff`,
-    agentTitle: `${project.title} client brief`,
-    agentPrompt: `Turn ${project.title} into a client-facing project brief. Explain the product value, technical credibility, likely collaboration style, and why this project suggests good freelance or contract fit. Keep the tone practical and concise.`,
-    suggestions: [
-      `What kind of client work aligns with ${project.title}?`,
-      `How would you pitch ${project.title} in a discovery call?`,
-      `What follow-up evidence should be shown after ${project.title}?`,
-    ],
   };
 
   const technical = {
@@ -145,13 +128,6 @@ export function buildProjectHandoffs(project: ProjectHandoffSeed): PortfolioProj
     ],
     evidencePoints: [topHighlight, topChallenge, project.lessons[2] ?? project.lessons[1] ?? project.summary],
     noteTitle: `${project.title} - technical handoff`,
-    agentTitle: `${project.title} technical brief`,
-    agentPrompt: `Prepare a technical handoff for ${project.title}. Focus on architecture decisions, implementation trade-offs, stack choices, and the most important engineering discussion points. Call out one likely question a senior engineer would ask.`,
-    suggestions: [
-      `What architecture decisions matter most in ${project.title}?`,
-      `Which trade-offs should I explain for ${project.title}?`,
-      `Summarize ${project.title} for a technical interviewer.`,
-    ],
   };
 
   return [recruiter, client, technical].map((handoff) => ({

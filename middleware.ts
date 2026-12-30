@@ -7,7 +7,6 @@ type RateLimitBucket = {
 };
 
 const WINDOW_MS = 60_000;
-const aiBucket = new Map<string, RateLimitBucket>();
 const contactBucket = new Map<string, RateLimitBucket>();
 
 function getClientKey(request: NextRequest) {
@@ -60,27 +59,16 @@ function applyRateLimit(
   return { allowed: true, retryAfter: Math.max(1, Math.ceil((current.resetAt - now) / 1000)) };
 }
 
-function tooManyRequestsResponse(pathname: string, retryAfter: number) {
-  if (pathname === "/api/contact") {
-    return NextResponse.json(
-      { error: "Too many requests. Try again in a minute." },
-      {
-        status: 429,
-        headers: {
-          "Retry-After": String(retryAfter),
-        },
+function tooManyRequestsResponse(retryAfter: number) {
+  return NextResponse.json(
+    { error: "Too many requests. Try again in a minute." },
+    {
+      status: 429,
+      headers: {
+        "Retry-After": String(retryAfter),
       },
-    );
-  }
-
-  return new NextResponse("Too many requests. Try again in a minute.", {
-    status: 429,
-    headers: {
-      "Content-Type": "text/plain; charset=utf-8",
-      "Retry-After": String(retryAfter),
-      "Cache-Control": "no-store",
     },
-  });
+  );
 }
 
 export function middleware(request: NextRequest) {
@@ -91,38 +79,20 @@ export function middleware(request: NextRequest) {
   }
 
   if (!isSameOrigin(request)) {
-    return pathname === "/api/contact"
-      ? NextResponse.json({ error: "Forbidden origin." }, { status: 403 })
-      : new NextResponse("Forbidden origin.", {
-          status: 403,
-          headers: {
-            "Content-Type": "text/plain; charset=utf-8",
-            "Cache-Control": "no-store",
-          },
-        });
+    return NextResponse.json({ error: "Forbidden origin." }, { status: 403 });
   }
 
   const key = `${pathname}:${getClientKey(request)}`;
 
-  if (pathname === "/api/ai-agent" || pathname === "/api/ai-service") {
-    const result = applyRateLimit(aiBucket, key, 10);
+  const result = applyRateLimit(contactBucket, key, 3);
 
-    if (!result.allowed) {
-      return tooManyRequestsResponse(pathname, result.retryAfter);
-    }
-  }
-
-  if (pathname === "/api/contact") {
-    const result = applyRateLimit(contactBucket, key, 3);
-
-    if (!result.allowed) {
-      return tooManyRequestsResponse(pathname, result.retryAfter);
-    }
+  if (!result.allowed) {
+    return tooManyRequestsResponse(result.retryAfter);
   }
 
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/api/ai-agent", "/api/ai-service", "/api/contact"],
+  matcher: ["/api/contact"],
 };

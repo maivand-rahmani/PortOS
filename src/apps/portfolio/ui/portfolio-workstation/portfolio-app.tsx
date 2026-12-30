@@ -24,14 +24,12 @@ import {
   cn,
   consumePortfolioFocusRequest,
   openNotesWithRequest,
-  openAgentWithRequest,
   openResumeWithFocus,
   type PortfolioFocusRequest,
   type PortfolioHandoffTarget,
 } from "@/shared/lib";
 
 import { portfolioFilters, portfolioProjects } from "../../model/content";
-import { buildPortfolioAiContext } from "../../model/portfolio-ai-context";
 import {
   Badge,
   DevicePreview,
@@ -169,28 +167,6 @@ export function PortfolioApp({ processId, windowId }: AppComponentProps) {
     };
   }, [applyFocusRequest, windowId]);
 
-  const aiPublishWindowContext = useOSStore((state) => state.aiPublishWindowContext);
-  const aiClearWindowContext = useOSStore((state) => state.aiClearWindowContext);
-
-  useEffect(() => {
-    aiPublishWindowContext(
-      windowId,
-      buildPortfolioAiContext({
-        windowId,
-        activeFilter,
-        selectedProjectId: activeProjectId,
-        selectedProjectTitle: selectedProject?.title ?? null,
-        visibleProjectCount: filteredProjects.length,
-        activeHandoffId: activeHandoffIdValue,
-      }),
-    );
-  }, [activeFilter, activeHandoffIdValue, activeProjectId, aiPublishWindowContext, filteredProjects.length, selectedProject?.title, windowId]);
-
-  useEffect(() => {
-    return () => {
-      aiClearWindowContext(windowId);
-    };
-  }, [aiClearWindowContext, windowId]);
 
   const sendBriefToNotes = useCallback(async () => {
     if (!selectedProject || !activeHandoff) {
@@ -223,24 +199,6 @@ export function PortfolioApp({ processId, windowId }: AppComponentProps) {
     });
 
     setHandoffStatus(`Opened Resume on ${activeHandoff.recommendedResumeLens} evidence for ${selectedProject.title}.`);
-  }, [activeHandoff, selectedProject]);
-
-  const sendToAgent = useCallback(async () => {
-    if (!selectedProject || !activeHandoff) {
-      return;
-    }
-
-    await openAgentWithRequest({
-      prompt: activeHandoff.agentPrompt,
-      title: activeHandoff.agentTitle,
-      source: {
-        appId: "portfolio",
-        label: `${selectedProject.title} / ${activeHandoff.label}`,
-      },
-      suggestions: activeHandoff.suggestions,
-    });
-
-    setHandoffStatus(`Sent ${selectedProject.title} to the AI agent for a ${activeHandoff.label.toLowerCase()}.`);
   }, [activeHandoff, selectedProject]);
 
   return (
@@ -490,7 +448,7 @@ export function PortfolioApp({ processId, windowId }: AppComponentProps) {
                               </Panel>
                             </div>
 
-                            <div className="grid gap-3 md:grid-cols-3">
+                            <div className="grid gap-3 md:grid-cols-2">
                               <HandoffActionButton
                                 label="Send to Notes"
                                 helper="Create a reusable project brief inside Notes with tags and pinned context."
@@ -504,13 +462,6 @@ export function PortfolioApp({ processId, windowId }: AppComponentProps) {
                                 helper={`Jump Resume into ${activeHandoff.recommendedResumeLens} mode and the ${activeHandoff.recommendedResumeSection} section.`}
                                 onClick={() => {
                                   void openResumeEvidence();
-                                }}
-                              />
-                              <HandoffActionButton
-                                label="Ask AI Agent"
-                                helper="Send the active project and audience framing into the agent for a tailored explanation."
-                                onClick={() => {
-                                  void sendToAgent();
                                 }}
                               />
                             </div>

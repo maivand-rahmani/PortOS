@@ -21,19 +21,6 @@ export {
   SYSTEM_USER_ROOT,
 } from "./fs/fs-paths";
 export {
-  AGENT_NOTES_PREFILL_EVENT,
-  AI_AGENT_EXTERNAL_PROMPT_EVENT,
-  AI_AGENT_EXTERNAL_REQUEST_EVENT,
-  clearPendingAgentRequest,
-  consumeAgentNotesPrefill,
-  consumePendingAgentRequest,
-  dispatchAgentNotesPrefill,
-  dispatchAgentRequest,
-  normalizeAgentExternalRequest,
-  type AgentExternalRequest,
-  type AgentNotesPrefillDetail,
-} from "./os-events/agent-os-events";
-export {
   BLOG_FOCUS_REQUEST_EVENT,
   consumeBlogFocusRequest,
   dispatchBlogFocusRequest,
@@ -84,18 +71,14 @@ export { calculateExpression } from "./app-data/app-logic";
 export { slugifyDocsHeading } from "./app-data/docs";
 export {
   closeWindowById,
-  closeAiPalette,
   focusOrOpenAppById,
   focusWindowById,
   getRuntimeSnapshot,
   maximizeWindowById,
   minimizeWindowById,
   openAppById,
-  openAgentWithRequest,
-  openAiPalette,
   openBlogWithFocus,
   openClockWithFocus,
-  openNotesWithPrefill,
   openNotesWithRequest,
   openPortfolioWithFocus,
   openResumeWithFocus,

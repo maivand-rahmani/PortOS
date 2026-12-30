@@ -3,7 +3,6 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 
 import {
-  openAgentWithRequest,
   openNotesWithRequest,
   openPortfolioWithFocus,
   openResumeWithFocus,
@@ -11,7 +10,6 @@ import {
 
 import {
   applyContactPreset,
-  buildContactAgentRequest,
   buildContactBriefNoteRequest,
   contactPresets,
   getContactPreset,
@@ -59,21 +57,6 @@ export function useContactWorkspace() {
       setActionStatus({
         tone: "error",
         message: "Could not send this draft to Notes.",
-      });
-    }
-  }, [form, selectedPreset]);
-
-  const sendDraftToAgent = useCallback(async () => {
-    try {
-      await openAgentWithRequest(buildContactAgentRequest(selectedPreset, form));
-      setActionStatus({
-        tone: "success",
-        message: `Opened the AI agent with the ${selectedPreset.label.toLowerCase()} handoff.`,
-      });
-    } catch {
-      setActionStatus({
-        tone: "error",
-        message: "Could not hand this draft to the AI agent.",
       });
     }
   }, [form, selectedPreset]);
@@ -174,7 +157,6 @@ export function useContactWorkspace() {
     selectedPreset,
     selectedPresetId,
     presets: contactPresets,
-    sendDraftToAgent,
     sendDraftToNotes,
     setField,
     setSelectedPresetId,

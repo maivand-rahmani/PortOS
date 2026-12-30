@@ -9,7 +9,6 @@ import type { AppComponentProps } from "@/entities/app";
 import { useOSStore } from "@/processes";
 import { cn, getProfileBasics } from "@/shared/lib";
 
-import { buildContactAiContext } from "../model/contact-ai-context";
 import { useContactWorkspace } from "../model/use-contact-workspace";
 import styles from "../theme.module.css";
 import { ContactMessageWorkspace } from "./contact-message-workspace";
@@ -34,8 +33,6 @@ const profile = getProfileBasics() as ContactProfile;
 
 export function ContactApp({ processId, windowId }: AppComponentProps) {
   const reduceMotion = useReducedMotion();
-  const aiPublishWindowContext = useOSStore((state) => state.aiPublishWindowContext);
-  const aiClearWindowContext = useOSStore((state) => state.aiClearWindowContext);
   const {
     actionStatus,
     form,
@@ -46,33 +43,12 @@ export function ContactApp({ processId, windowId }: AppComponentProps) {
     presets,
     selectedPreset,
     selectedPresetId,
-    sendDraftToAgent,
     sendDraftToNotes,
     setField,
     setSelectedPresetId,
     submitForm,
     submitStatus,
   } = useContactWorkspace();
-
-  useEffect(() => {
-    aiPublishWindowContext(
-      windowId,
-      buildContactAiContext({
-        windowId,
-        selectedPresetId,
-        selectedPresetLabel: selectedPreset.label,
-        formName: form.name,
-        formEmail: form.email,
-        formMessage: form.message,
-      }),
-    );
-  }, [aiPublishWindowContext, form.email, form.message, form.name, selectedPreset.label, selectedPresetId, windowId]);
-
-  useEffect(() => {
-    return () => {
-      aiClearWindowContext(windowId);
-    };
-  }, [aiClearWindowContext, windowId]);
 
   const contactItems = useMemo(
     () => [
@@ -133,7 +109,7 @@ export function ContactApp({ processId, windowId }: AppComponentProps) {
                 Plan the right outreach.
               </h2>
               <p className="mt-3 max-w-3xl text-lg leading-7 text-[#2d2d2d]/76">
-                Start with a real hiring, client, or follow-up flow, then send the draft into Notes, the AI agent, Resume, or Portfolio without leaving Contact.
+                Start with a real hiring, client, or follow-up flow, then send the draft into Notes, Resume, or Portfolio without leaving Contact.
               </p>
             </div>
 
@@ -165,7 +141,6 @@ export function ContactApp({ processId, windowId }: AppComponentProps) {
             onLoadPreset={loadPreset}
             onOpenPortfolioEvidence={openPortfolioEvidence}
             onOpenResumeEvidence={openResumeEvidence}
-            onSendDraftToAgent={sendDraftToAgent}
             onSendDraftToNotes={sendDraftToNotes}
             onSubmit={submitForm}
           />

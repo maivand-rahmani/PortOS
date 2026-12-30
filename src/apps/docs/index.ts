@@ -34,11 +34,6 @@ export const docsAppConfig: AppConfig = {
         label: "Related",
         actions: [
           {
-            id: "docs-open-ai-agent",
-            label: "Open Maivand",
-            command: { type: "open-app", appId: "ai-agent" },
-          },
-          {
             id: "docs-open-terminal",
             label: "Open Terminal",
             command: { type: "open-app", appId: "terminal" },

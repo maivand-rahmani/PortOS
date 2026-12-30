@@ -5,7 +5,6 @@ Typed window-level event bridges for cross-app communication.
 ## Files
 
 - `window-request-bus.ts`: shared in-memory request queue used by all window-level request bridges.
-- `agent-os-events.ts`: window-level events used by the AI agent to prefill other apps.
 - `blog-os-events.ts`: window-level request bridge for focusing the Blog reader on a post or queued reading flow.
 - `clock-os-events.ts`: window-level request bridge for focusing a timezone inside the active Clock window.
 - `files-os-events.ts`: Files app reveal/focus requests backed by in-memory window events.

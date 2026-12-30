@@ -230,7 +230,7 @@ function normalizeProfileProject(
     featured: entry.featured,
     tags: unique(entry.tags),
     stack: unique(source.stack ?? ["Next.js", "React", "TypeScript", "Tailwind CSS", "Framer Motion", "Zustand"]),
-    highlights: source.focus?.slice(0, 4) ?? ["System design", "AI integration", "Product architecture"],
+    highlights: source.focus?.slice(0, 4) ?? ["System design", "Window management", "Product architecture"],
     challenges: [source.notes ?? "Turning a portfolio into a working system instead of a static page."],
     lessons: [
       "Build apps as isolated modules inside a controlled runtime.",

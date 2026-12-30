@@ -39,11 +39,6 @@ export const blogAppConfig: AppConfig = {
             command: { type: "open-app", appId: "notes" },
           },
           {
-            id: "blog-open-agent",
-            label: "Open AI Agent",
-            command: { type: "open-app", appId: "ai-agent" },
-          },
-          {
             id: "blog-open-portfolio",
             label: "Open Portfolio",
             command: { type: "open-app", appId: "portfolio" },

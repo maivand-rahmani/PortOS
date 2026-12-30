@@ -15,7 +15,6 @@ type BlogPostViewProps = {
   onSaveExcerpt: () => void;
   onSaveNote: () => void;
   onSendToNotes: () => void;
-  onAskAgent: () => void;
   onOpenPortfolio: (() => void) | null;
 };
 
@@ -35,7 +34,6 @@ export function BlogPostView({
   onSaveExcerpt,
   onSaveNote,
   onSendToNotes,
-  onAskAgent,
   onOpenPortfolio,
 }: BlogPostViewProps) {
   const reduceMotion = useReducedMotion();
@@ -131,13 +129,6 @@ export function BlogPostView({
                   className={`${actionButtonClassName} border-slate-200 bg-white text-slate-700 hover:border-teal-200 hover:text-teal-800`}
                 >
                   Send brief to Notes
-                </button>
-                <button
-                  type="button"
-                  onClick={onAskAgent}
-                  className={`${actionButtonClassName} border-slate-200 bg-white text-slate-700 hover:border-teal-200 hover:text-teal-800`}
-                >
-                  Ask AI about this post
                 </button>
                 {onOpenPortfolio ? (
                   <button

@@ -1,4 +1,4 @@
-import type { AgentExternalRequest, NotesExternalRequestDetail, PortfolioFocusRequest, ResumeFocusRequest } from "@/shared/lib";
+import type { NotesExternalRequestDetail, PortfolioFocusRequest, ResumeFocusRequest } from "@/shared/lib";
 
 export type ContactFormState = {
   name: string;
@@ -18,8 +18,6 @@ export type ContactPreset = {
   messageTemplate: string;
   noteTitle: string;
   noteTags: string[];
-  agentTitle: string;
-  suggestions: string[];
   portfolioLabel: string;
   resumeLabel: string;
   portfolioFocus: PortfolioFocusRequest;
@@ -58,12 +56,6 @@ export const contactPresets: ContactPreset[] = [
     ].join("\n"),
     noteTitle: "Recruiter Outreach Draft",
     noteTags: ["contact", "recruiter", "outreach"],
-    agentTitle: "Refine recruiter outreach",
-    suggestions: [
-      "Tighten this into a concise recruiter email.",
-      "Highlight the best resume lens to send first.",
-      "Suggest a stronger subject line and follow-up.",
-    ],
     portfolioLabel: "Recruiter proof set",
     resumeLabel: "Frontend resume lens",
     portfolioFocus: {
@@ -101,12 +93,6 @@ export const contactPresets: ContactPreset[] = [
     ].join("\n"),
     noteTitle: "Client Discovery Draft",
     noteTags: ["contact", "client", "brief"],
-    agentTitle: "Shape client discovery outreach",
-    suggestions: [
-      "Turn this into a sharper discovery email.",
-      "List the missing scope questions to ask next.",
-      "Recommend the best portfolio proof to send.",
-    ],
     portfolioLabel: "Client case-study handoff",
     resumeLabel: "Product lens",
     portfolioFocus: {
@@ -143,12 +129,6 @@ export const contactPresets: ContactPreset[] = [
     ].join("\n"),
     noteTitle: "Case Study Follow-Up Draft",
     noteTags: ["contact", "portfolio", "follow-up"],
-    agentTitle: "Prepare project follow-up outreach",
-    suggestions: [
-      "Refine this follow-up for a technical reviewer.",
-      "Suggest stronger questions for a case-study discussion.",
-      "Point me to the best supporting proof to send next.",
-    ],
     portfolioLabel: "Technical proof handoff",
     resumeLabel: "Balanced resume lens",
     portfolioFocus: {
@@ -212,34 +192,5 @@ export function buildContactBriefNoteRequest(preset: ContactPreset, form: Contac
     pinned: true,
     selectAfterWrite: true,
     source: `contact:${preset.id}`,
-  };
-}
-
-export function buildContactAgentRequest(preset: ContactPreset, form: ContactFormState): AgentExternalRequest {
-  const senderName = formatField(form.name, "Unknown sender");
-  const senderEmail = formatField(form.email, "No email provided yet");
-
-  return {
-    title: preset.agentTitle,
-    prompt: [
-      `You are helping refine a contact draft from the PortOS contact app for the ${preset.label} flow.`,
-      `Audience: ${preset.audience}`,
-      `Sender name: ${senderName}`,
-      `Sender email: ${senderEmail}`,
-      "",
-      "Current draft:",
-      getDraftMessage(form, preset),
-      "",
-      "Return:",
-      "1. a tighter version of the message,",
-      "2. one stronger subject line,",
-      "3. the best resume or portfolio proof to send next,",
-      "4. one concise follow-up if there is no reply.",
-    ].join("\n"),
-    source: {
-      appId: "contact",
-      label: preset.label,
-    },
-    suggestions: preset.suggestions,
   };
 }

@@ -1,11 +1,4 @@
 import { useOSStore } from "@/processes";
-import type { AiServiceContext } from "@/processes/os/model/ai-service";
-import {
-  dispatchAgentNotesPrefill,
-  dispatchAgentRequest,
-  type AgentExternalRequest,
-  type AgentNotesPrefillDetail,
-} from "../os-events/agent-os-events";
 import { dispatchBlogFocusRequest, type BlogFocusRequest } from "../os-events/blog-os-events";
 import { dispatchClockFocusRequest, type ClockFocusRequest } from "../os-events/clock-os-events";
 import { dispatchOpenFileRequest, type OpenFileRequest } from "../os-events/fs-os-events";
@@ -53,17 +46,6 @@ export function maximizeWindowById(windowId: string) {
   state.toggleWindowFullscreen(windowId, bounds);
 }
 
-export async function openNotesWithPrefill(detail: AgentNotesPrefillDetail) {
-  const windowId = await useOSStore.getState().activateApp("notes");
-  if (windowId) {
-    dispatchAgentNotesPrefill({
-      ...detail,
-      targetWindowId: windowId,
-    });
-  }
-  return windowId;
-}
-
 export async function openEditorWithFile(detail: Omit<OpenFileRequest, "targetWindowId">) {
   const windowId = await useOSStore.getState().activateApp("editor");
 
@@ -74,14 +56,6 @@ export async function openEditorWithFile(detail: Omit<OpenFileRequest, "targetWi
     });
   }
 
-  return windowId;
-}
-
-export async function openAgentWithRequest(input: AgentExternalRequest | string) {
-  const windowId = await useOSStore.getState().activateApp("ai-agent");
-  if (windowId) {
-    dispatchAgentRequest(input);
-  }
   return windowId;
 }
 
@@ -195,12 +169,4 @@ export function getRuntimeSnapshot() {
     bootPhase: state.bootPhase,
     bootProgress: state.bootProgress,
   };
-}
-
-export function openAiPalette(context: AiServiceContext) {
-  useOSStore.getState().aiOpenPalette(context);
-}
-
-export function closeAiPalette() {
-  useOSStore.getState().aiClosePalette();
 }

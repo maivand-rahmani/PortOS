@@ -12,7 +12,6 @@ import {
   useOSStore,
 } from "@/processes";
 import type { DesktopBounds, WindowPosition } from "@/entities/window";
-import { openAgentWithPrompt } from "@/apps/ai-agent/model/external";
 import { dispatchFilesFocusNodeRequest } from "@/shared/lib/os-events/files-os-events";
 import {
   subscribeToFileSystemChanges,
@@ -26,7 +25,6 @@ import { getDesktopItems } from "./desktop-context-menu/desktop-items";
 import type { DesktopItem } from "./desktop-context-menu/desktop-context-menu.types";
 
 import {
-  DESKTOP_AI_WIDGET,
   DESKTOP_INSETS,
   DOCK_MENU,
   getDesktopIconConfig,
@@ -47,7 +45,6 @@ import {
 } from "./desktop-shell.layout";
 import type {
   DesktopIconDragState,
-  DesktopWidgetDragState,
   DockMenuAction,
   DockMenuModel,
   WindowRenderItem,
@@ -64,8 +61,6 @@ export function useDesktopShell(): UseDesktopShellResult {
   const [desktopBounds, setDesktopBounds] = useState<DesktopBounds | null>(null);
   const [desktopIconDragState, setDesktopIconDragState] =
     useState<DesktopIconDragState>(null);
-  const [customAiWidgetPosition, setAiWidgetPosition] = useState<WindowPosition | null>(null);
-  const [desktopWidgetDragState, setDesktopWidgetDragState] = useState<DesktopWidgetDragState>(null);
   const [iconDropTargetFolderId, setIconDropTargetFolderId] = useState<string | null>(null);
   const [dockMenu, setDockMenu] = useState<DockMenuModel | null>(null);
   const [splitViewPicker, setSplitViewPicker] = useState<{
@@ -465,21 +460,6 @@ export function useDesktopShell(): UseDesktopShellResult {
     windows,
   ]);
 
-  const aiWidgetPosition = useMemo(() => {
-    if (customAiWidgetPosition) {
-      return customAiWidgetPosition;
-    }
-
-    if (!desktopBounds) {
-      return null;
-    }
-
-    return {
-      x: Math.max(desktopBounds.insetLeft, DESKTOP_AI_WIDGET.initialOffset.x),
-      y: Math.max(desktopBounds.insetTop + 24, DESKTOP_AI_WIDGET.initialOffset.y),
-    };
-  }, [customAiWidgetPosition, desktopBounds]);
-
   // ── The portfolio that may show PortOS inside itself waits for this ───────────
   useEffect(tellPortfolioReady, []);
 
@@ -497,7 +477,6 @@ export function useDesktopShell(): UseDesktopShellResult {
   useDesktopPointerEvents({
     desktopBounds,
     desktopIconDragState,
-    desktopWidgetDragState,
     splitResizeState,
     updateFileDrag,
     updateSplitResize,
@@ -509,9 +488,7 @@ export function useDesktopShell(): UseDesktopShellResult {
     endWindowResize,
     snapWindowToZone,
     getContainerPointer,
-    setAiWidgetPosition,
     setDesktopIconDragState,
-    setDesktopWidgetDragState,
     updateMarquee,
     endMarquee,
     desktopItems,
@@ -573,17 +550,6 @@ export function useDesktopShell(): UseDesktopShellResult {
     desktopBounds,
     desktopViewMode,
   );
-
-  const openAgentPrompt = (prompt: string) => {
-    if (!desktopBounds) {
-      return;
-    }
-
-    openAgentWithPrompt(prompt);
-    setDockMenu(null);
-    setDesktopSelection("app:ai-agent");
-    void activateApp("ai-agent", desktopBounds);
-  };
 
   const launchDesktopApp = (appId: string) => {
     if (!desktopBounds) {
@@ -719,21 +685,6 @@ export function useDesktopShell(): UseDesktopShellResult {
         y: localPointer.y - currentPosition.y,
       },
       initialPositions,
-    });
-  };
-
-  const beginAiWidgetDrag = (pointer: WindowPosition) => {
-    if (bootPhase !== "ready" || !aiWidgetPosition) {
-      return;
-    }
-
-    const localPointer = getContainerPointer(pointer);
-
-    setDesktopWidgetDragState({
-      offset: {
-        x: localPointer.x - aiWidgetPosition.x,
-        y: localPointer.y - aiWidgetPosition.y,
-      },
     });
   };
 
@@ -933,7 +884,6 @@ export function useDesktopShell(): UseDesktopShellResult {
     desktopSelections,
     desktopItems,
     desktopIconPositions: syncedDesktopIconPositions,
-    aiWidgetPosition,
     dockApps,
     dockMenu,
     minimizedWindows,
@@ -956,8 +906,6 @@ export function useDesktopShell(): UseDesktopShellResult {
     handleItemClick: handleDesktopItemClick,
     openDesktopApp,
     openDesktopItem,
-    openAgentPrompt,
-    beginAiWidgetDrag,
     beginDesktopIconDrag,
     openDockMenu,
     runDockMenuAction,

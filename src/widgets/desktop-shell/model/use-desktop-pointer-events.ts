@@ -6,11 +6,10 @@ import type { DesktopBounds, WindowPosition } from "@/entities/window";
 import type { WindowSnapZone } from "@/processes";
 
 import {
-  DESKTOP_AI_WIDGET,
   DESKTOP_INSETS,
   getDesktopIconConfig,
 } from "./desktop-shell.constants";
-import type { DesktopIconDragState, DesktopWidgetDragState } from "./desktop-shell.types";
+import type { DesktopIconDragState } from "./desktop-shell.types";
 import type { DesktopItem } from "./desktop-context-menu/desktop-context-menu.types";
 import type { WorkspaceSplitResizeState } from "@/processes/os/model/workspace-manager/workspace-manager.types";
 import {
@@ -25,7 +24,6 @@ import { useOSStore } from "@/processes";
 export function useDesktopPointerEvents(params: {
   desktopBounds: DesktopBounds | null;
   desktopIconDragState: DesktopIconDragState;
-  desktopWidgetDragState: DesktopWidgetDragState;
   splitResizeState: WorkspaceSplitResizeState | null;
   updateFileDrag: (pointer: WindowPosition) => void;
   updateSplitResize: (pointerX: number, bounds: DesktopBounds) => void;
@@ -37,9 +35,7 @@ export function useDesktopPointerEvents(params: {
   endWindowResize: () => void;
   snapWindowToZone: (windowId: string, zone: WindowSnapZone, bounds: DesktopBounds) => void;
   getContainerPointer: (pointer: WindowPosition) => WindowPosition;
-  setAiWidgetPosition: (position: WindowPosition) => void;
   setDesktopIconDragState: (state: DesktopIconDragState) => void;
-  setDesktopWidgetDragState: (state: DesktopWidgetDragState) => void;
   updateMarquee: (pointer: WindowPosition) => void;
   endMarquee: (desktopItems: DesktopItem[], onSelect: (ids: string[], isAdditive: boolean) => void) => void;
   desktopItems: DesktopItem[];
@@ -49,7 +45,6 @@ export function useDesktopPointerEvents(params: {
   const {
     desktopBounds,
     desktopIconDragState,
-    desktopWidgetDragState,
     splitResizeState,
     updateFileDrag,
     updateSplitResize,
@@ -61,9 +56,7 @@ export function useDesktopPointerEvents(params: {
     endWindowResize,
     snapWindowToZone,
     getContainerPointer,
-    setAiWidgetPosition,
     setDesktopIconDragState,
-    setDesktopWidgetDragState,
     updateMarquee,
     endMarquee,
     desktopItems,
@@ -158,28 +151,6 @@ export function useDesktopPointerEvents(params: {
 
         dropTargetFolderRef.current = foundFolderId;
         setIconDropTargetFolderId(foundFolderId);
-      }
-
-      if (desktopWidgetDragState) {
-        const maxX = Math.max(
-          desktopBounds.insetLeft,
-          desktopBounds.width - desktopBounds.insetRight - DESKTOP_AI_WIDGET.width,
-        );
-        const maxY = Math.max(
-          desktopBounds.insetTop,
-          desktopBounds.height - desktopBounds.insetBottom - DESKTOP_AI_WIDGET.height,
-        );
-
-        setAiWidgetPosition({
-          x: Math.min(
-            Math.max(nextPointer.x - desktopWidgetDragState.offset.x, desktopBounds.insetLeft),
-            maxX,
-          ),
-          y: Math.min(
-            Math.max(nextPointer.y - desktopWidgetDragState.offset.y, desktopBounds.insetTop),
-            maxY,
-          ),
-        });
       }
 
       updateFileDrag(nextPointer);
@@ -379,7 +350,6 @@ export function useDesktopPointerEvents(params: {
       endWindowResize();
       endMarquee(desktopItems, handleMarqueeEnd);
       setDesktopIconDragState(null);
-      setDesktopWidgetDragState(null);
       store.persistDesktopPositions();
     };
 
@@ -398,7 +368,6 @@ export function useDesktopPointerEvents(params: {
   }, [
     desktopBounds,
     desktopIconDragState,
-    desktopWidgetDragState,
     endWindowDrag,
     endFileDrag,
     endSplitResize,

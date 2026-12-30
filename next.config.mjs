@@ -25,7 +25,7 @@ const contentSecurityPolicy = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
-  "connect-src 'self' https://api.mistral.ai",
+  "connect-src 'self'",
   `frame-src ${portfolioOrigin || "'none'"}`,
   ...(portfolioOrigin ? [`frame-ancestors ${portfolioOrigin}`] : []),
   "object-src 'none'",

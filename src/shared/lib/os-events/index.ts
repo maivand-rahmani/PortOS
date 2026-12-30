@@ -5,19 +5,6 @@ export {
   consumeUntargetedWindowRequest,
 } from "./window-request-bus";
 export {
-  AGENT_NOTES_PREFILL_EVENT,
-  AI_AGENT_EXTERNAL_PROMPT_EVENT,
-  AI_AGENT_EXTERNAL_REQUEST_EVENT,
-  normalizeAgentExternalRequest,
-  dispatchAgentNotesPrefill,
-  clearPendingAgentRequest,
-  dispatchAgentRequest,
-  consumePendingAgentRequest,
-  consumeAgentNotesPrefill,
-  type AgentNotesPrefillDetail,
-  type AgentExternalRequest,
-} from "./agent-os-events";
-export {
   BLOG_FOCUS_REQUEST_EVENT,
   dispatchBlogFocusRequest,
   consumeBlogFocusRequest,

@@ -36,11 +36,6 @@ export const notesAppConfig: AppConfig = {
         label: "Related",
         actions: [
           {
-            id: "notes-open-ai-agent",
-            label: "Open Maivand",
-            command: { type: "open-app", appId: "ai-agent" },
-          },
-          {
             id: "notes-open-calculator",
             label: "Open Calculator",
             command: { type: "open-app", appId: "calculator" },

@@ -1,4 +1,4 @@
-import type { AgentExternalRequest, NotesExternalRequestDetail } from "@/shared/lib";
+import type { NotesExternalRequestDetail } from "@/shared/lib";
 import { PERSISTED_FILE_PATHS } from "@/shared/lib";
 import { readJsonAtPath, writeJsonAtPath } from "@/shared/lib/fs/fs-actions";
 
@@ -100,26 +100,5 @@ export function buildCalculatorTapeNoteRequest(entry: CalculationTapeEntry): Not
     pinned: true,
     selectAfterWrite: true,
     source: "Calculator working tape",
-  };
-}
-
-export function buildCalculatorAgentRequest(entry: CalculationTapeEntry): AgentExternalRequest {
-  return {
-    title: `Calculator check: ${entry.expression}`,
-    prompt: [
-      "Review this calculation from the PortOS calculator.",
-      `Expression: ${entry.expression}`,
-      `Result: ${entry.result}`,
-      "Explain the order of operations, confirm whether the result is correct, and give one concise real-world interpretation if it fits.",
-    ].join("\n"),
-    source: {
-      appId: "calculator",
-      label: `${entry.expression} = ${entry.result}`,
-    },
-    suggestions: [
-      "Explain the order of operations.",
-      "Turn this into a quick note.",
-      "Show a practical use for this result.",
-    ],
   };
 }

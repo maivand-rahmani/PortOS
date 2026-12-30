@@ -5,6 +5,6 @@ Personal blog reader backed by the blog route, with queue, highlight capture, an
 ## Folders and files
 
 - `index.ts`: app metadata and lazy loader.
-- `model/`: local reader state and handoff builders for Notes, Portfolio, and the AI agent.
+- `model/`: local reader state and handoff builders for Notes and Portfolio.
 - `theme.css`: local blog styling.
 - `ui/`: blog reader UI.

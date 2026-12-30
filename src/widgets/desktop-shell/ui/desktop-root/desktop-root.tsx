@@ -16,7 +16,6 @@ import {
   FULLSCREEN_CHROME_HIDE_DELAY,
   WORKSPACE_TRACK_TRANSITION,
 } from "../../model/desktop-shell.constants";
-import { useAiCommandPaletteShortcut } from "../../model/use-ai-command-palette";
 import { useDesktopShell } from "../../model/use-desktop-shell";
 import { useMissionControl } from "../../model/use-mission-control";
 import { useKeyboardShortcuts } from "../../model/use-keyboard-shortcuts";
@@ -78,7 +77,6 @@ export function DesktopShell() {
     desktopSelections,
     desktopItems,
     desktopIconPositions,
-    aiWidgetPosition,
     dockApps,
     dockMenu,
     minimizedWindows,
@@ -101,8 +99,6 @@ export function DesktopShell() {
     handleItemClick,
     openDesktopApp,
     openDesktopItem,
-    openAgentPrompt,
-    beginAiWidgetDrag,
     beginDesktopIconDrag,
     openDockMenu,
     runDockMenuAction,
@@ -236,12 +232,6 @@ export function DesktopShell() {
     [pushNotification, runAppSwitcherCycle, switcherApps.length],
   );
 
-  const { openAiPaletteFromActiveContext } = useAiCommandPaletteShortcut({
-    activeWindow,
-    isBooting,
-    onBeforeSurfaceOpen: closeDesktopTransientUi,
-  });
-
   const { runSystemShortcut } = useSystemShortcuts({
     isBooting,
     isSpotlightOpen,
@@ -253,7 +243,6 @@ export function DesktopShell() {
     onToggleSpotlight: toggleSpotlight,
     onOpenMissionControl: openMissionControl,
     onCycleAppSwitcher: cycleAppSwitcher,
-    onOpenAiPaletteFromActiveContext: openAiPaletteFromActiveContext,
   });
 
   const allDesktopItemIds = useMemo(
@@ -401,7 +390,7 @@ export function DesktopShell() {
 
     pushNotification({
       title: "PortOS is ready",
-      body: "System AI and Mission Control are ready. Press Space then K for AI, or press Space twice for Mission Control.",
+      body: "Mission Control is ready. Press Space twice to open it.",
       level: "success",
     });
   }, [bootPhase, hasReadyNotification, pushNotification]);
@@ -648,7 +637,6 @@ export function DesktopShell() {
         shouldReduceMotion={shouldReduceMotion ?? false}
         onRunStatusBarCommand={runStatusBarCommand}
         onOpenDesktopApp={openDesktopApp}
-        onOpenAiPaletteFromActiveContext={openAiPaletteFromActiveContext}
         onOpenAppSwitcher={openAppSwitcher}
         onToggleNotifications={toggleNotificationCenter}
       />
@@ -661,12 +649,9 @@ export function DesktopShell() {
             items={desktopItems}
             selectedItemIds={desktopSelections}
             dropTargetFolderId={iconDropTargetFolderId}
-            aiWidgetPosition={aiWidgetPosition}
             shouldReduceMotion={shouldReduceMotion ?? false}
             onSelectItem={handleItemClick}
             onOpenItem={openDesktopItem}
-            onOpenAgentPrompt={openAgentPrompt}
-            onBeginAiWidgetDrag={beginAiWidgetDrag}
             onBeginDesktopIconDrag={beginDesktopIconDrag}
             onRenameItem={handleRenameItem}
             onContextMenuItem={(itemId, event) => {

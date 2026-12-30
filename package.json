@@ -10,7 +10,6 @@
     "lint": "eslint"
   },
   "dependencies": {
-    "@mistralai/mistralai": "^2.2.5",
     "@types/dompurify": "^3.0.5",
     "@vvo/tzdb": "^6.198.0",
     "clsx": "^2.1.1",

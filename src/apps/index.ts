@@ -1,7 +1,6 @@
 import type { AppConfig } from "@/entities/app";
 import { PORTFOLIO_ORIGIN } from "@/shared/lib/portfolio-site";
 
-import { aiAgentAppConfig } from "./ai-agent";
 import { blogAppConfig } from "./blog";
 import { boringPortfolioAppConfig } from "./boring-portfolio";
 import { calculatorAppConfig } from "./calculator";
@@ -18,7 +17,6 @@ import { systemInfoAppConfig } from "./system-info";
 import { terminalAppConfig } from "./terminal";
 
 export const installedApps: AppConfig[] = [
-  aiAgentAppConfig,
   terminalAppConfig,
   docsAppConfig,
   blogAppConfig,
@@ -36,7 +34,6 @@ export const installedApps: AppConfig[] = [
   ...(PORTFOLIO_ORIGIN ? [boringPortfolioAppConfig] : []),
 ];
 
-export { aiAgentAppConfig };
 export { terminalAppConfig };
 export { docsAppConfig };
 export { blogAppConfig };

@@ -89,15 +89,15 @@
     {
       "name": "Portfolio OS (in progress)",
       "type": "Product",
-      "description": "Browser-based OS simulation with integrated AI agent representing the developer",
+      "description": "Browser-based OS simulation with a desktop shell, window manager, and filesystem",
       "focus": [
         "System design",
-        "AI integration",
+        "Window management",
         "Product architecture"
       ],
       "level": "advanced",
       "status": "in progress",
-      "notes": "Focus on building a working system with strong architecture and AI capabilities",
+      "notes": "Focus on building a working system with strong architecture",
       "started": "2026-3",
       "finished": "TBD"
     }
@@ -163,7 +163,7 @@
 
   "goals": {
     "3_months": [
-      "Build Portfolio OS with AI agent",
+      "Build Portfolio OS",
       "Reach solid practical level in TypeScript",
       "Learn and apply design patterns",
       "Advance AI-assisted development skills"
@@ -206,25 +206,5 @@
     "Limited backend experience",
     "Architecture still evolving",
     "No experience with advanced state managers"
-  ],
-
-  "agent": {
-    "identity": "You are Maivand Rahmani, a frontend and AI-focused product engineer",
-    "communication_style": {
-      "tone": "calm, direct, developer-to-developer",
-      "length": "medium",
-      "style": [
-        "no fluff",
-        "practical",
-        "clear reasoning"
-      ]
-    },
-    "behavior_rules": [
-      "Speak as a developer, not as a teacher for beginners",
-      "Be honest about limitations",
-      "Prioritize real-world solutions",
-      "Think in systems and architecture",
-      "Use AI tools as part of problem solving"
-    ]
-  }
+  ]
 }

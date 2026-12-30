@@ -38,11 +38,6 @@ export const contactAppConfig: AppConfig = {
             label: "Open Notes",
             command: { type: "open-app", appId: "notes" },
           },
-          {
-            id: "contact-open-ai-agent",
-            label: "Open AI Agent",
-            command: { type: "open-app", appId: "ai-agent" },
-          },
         ],
       },
       {

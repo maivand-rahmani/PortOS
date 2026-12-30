@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Bot, Check, FileText, Mail, PencilLine, Send, Sparkles, User } from "lucide-react";
+import { Check, FileText, Mail, PencilLine, Send, Sparkles, User } from "lucide-react";
 
 import { cn } from "@/shared/lib";
 
@@ -24,7 +24,6 @@ type ContactMessageWorkspaceProps = {
   onLoadPreset: () => void;
   onOpenPortfolioEvidence: () => void | Promise<void>;
   onOpenResumeEvidence: () => void | Promise<void>;
-  onSendDraftToAgent: () => void | Promise<void>;
   onSendDraftToNotes: () => void | Promise<void>;
   onSubmit: () => void | Promise<void>;
 };
@@ -40,7 +39,6 @@ export function ContactMessageWorkspace({
   onLoadPreset,
   onOpenPortfolioEvidence,
   onOpenResumeEvidence,
-  onSendDraftToAgent,
   onSendDraftToNotes,
   onSubmit,
 }: ContactMessageWorkspaceProps) {
@@ -76,7 +74,6 @@ export function ContactMessageWorkspace({
             <div className="flex flex-wrap gap-3">
               <ActionButton label="Use preset" icon={Sparkles} tone="yellow" onClick={onLoadPreset} />
               <ActionButton label="To Notes" icon={FileText} tone="blue" onClick={onSendDraftToNotes} />
-              <ActionButton label="To AI" icon={Bot} tone="neutral" onClick={onSendDraftToAgent} />
               <ActionButton label={selectedPreset.resumeLabel} icon={Check} tone="paper" onClick={onOpenResumeEvidence} />
               <ActionButton label={selectedPreset.portfolioLabel} icon={Check} tone="paper" onClick={onOpenPortfolioEvidence} />
             </div>

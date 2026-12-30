@@ -11,7 +11,6 @@ Home for isolated application modules that the OS can load dynamically.
 
 ## Current folders
 
-- `ai-agent/`: developer agent that answers from docs/profile context and can open other PortOS apps.
 - `terminal/`: command-line interface for app launching and basic shell commands.
 - `docs/`: documentation reader for files in `docs/`.
 - `blog/`: lightweight post reader backed by local post data.

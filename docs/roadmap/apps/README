@@ -130,27 +130,6 @@ and auto scrolling to the latest command output. for design inspiration, check d
   - Clean layout with padding and spacing
 - **improvements:** Add form validation and error handling, redesign the UI for better aesthetics and usability, such as a more modern contact form look with better typography and spacing. and add an animation for form submission success or failure. for design inspiration, check docs/style/prompts/sketch.txt (strict)
 
-### AI agent [x]
-
-- **difficulty:** hard
-- **Description:** AI assistant that answers questions about projects, portfolio, and personal information. 
-he will answer as me not as a ai agent and will be able to open other apps on command (e.g., `open terminal`) and will be able to read the project context and info about me from the docs folder and info.json file to answer questions about my projects and personal portfolio.
-- **Functionality:**
-  - Reads `docs/project` and `docs/maivand/info.json` for context
-  - Can answer questions about projects and personal portfolio
-  - Opens other apps on command (e.g., `open terminal`)
-- **Integration:**
-  - Connected to Mistral AI model
-  - Registered in App Registry
-  - Uses Project Context Loader to pre-load documents
-  - Interacts with Process Manager to open apps on command
-- **Style:**
-  - check docs/style/prompts/sketch.txt for design inspiration
-  - Floating assistant icon in OS dock
-  - Typing animation and smooth message appearance with Framer Motion
-  - Neumorphic chat bubbles for messages
-  - Clean and modern interface for the chat window with good typography and spacing
-
 ### calculator [x]
 
 - **difficulty:** easy

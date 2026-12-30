@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { useOSStore } from "@/processes";
-import { calculateExpression, openAgentWithRequest, openNotesWithRequest } from "@/shared/lib";
+import { calculateExpression, openNotesWithRequest } from "@/shared/lib";
 
 import {
   addCalculatorTapeEntry,
-  buildCalculatorAgentRequest,
   buildCalculatorTapeNoteRequest,
   createCalculatorTapeEntry,
   loadCalculatorTape,
@@ -199,22 +198,6 @@ export function useCalculatorController() {
     });
   }, [activeEntry]);
 
-  const sendToAgent = useCallback(async () => {
-    if (!canSendActiveEntry(activeEntry)) {
-      setStatus({
-        tone: "error",
-        message: "Solve an expression before asking the AI agent.",
-      });
-      return;
-    }
-
-    await openAgentWithRequest(buildCalculatorAgentRequest(activeEntry));
-    setStatus({
-      tone: "success",
-      message: "Sent the selected calculation to the AI agent.",
-    });
-  }, [activeEntry]);
-
   return {
     activeEntry,
     clearTape,
@@ -224,7 +207,6 @@ export function useCalculatorController() {
     handleBackspace,
     handleKey,
     selectTapeEntry,
-    sendToAgent,
     sendToNotes,
     status,
     tape,

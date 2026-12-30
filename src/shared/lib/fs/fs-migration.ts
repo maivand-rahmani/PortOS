@@ -26,7 +26,6 @@ const MIGRATION_META_KEY = "fs-migration-v2";
 const LS_NOTES = "portos-notes-items";
 const LS_BLOG = "portos-blog-reader-state";
 const LS_CALCULATOR = "portos-calculator-tape";
-const LS_AI_AGENT = "portos-ai-agent-history";
 const LS_WALLPAPER = "portos-wallpaper-id";
 const LS_CLOCK_FAVORITES = "portos-clock-favorites";
 const LS_CLOCK_FAVORITE_ORDER = "portos-clock-favorite-order";
@@ -247,28 +246,6 @@ async function migrateCalculator(): Promise<boolean> {
   return true;
 }
 
-// ── AI Agent Migration ──────────────────────────────────
-
-async function migrateAiAgent(): Promise<boolean> {
-  if (
-    await copyJsonFileIfMissing<unknown[]>(
-      LEGACY_FILE_PATHS.aiAgentHistory,
-      PERSISTED_FILE_PATHS.aiAgentHistory,
-    )
-  ) {
-    return true;
-  }
-
-  const history = safeReadJSON<unknown[]>(LS_AI_AGENT);
-
-  if (!history || history.length === 0) {
-    return false;
-  }
-  await writeJsonAtPath(PERSISTED_FILE_PATHS.aiAgentHistory, history);
-
-  return true;
-}
-
 // ── Wallpaper Migration ─────────────────────────────────
 
 async function migrateWallpaper(): Promise<boolean> {
@@ -324,7 +301,6 @@ export type MigrationResult = {
   notesMigrated: number;
   blogMigrated: boolean;
   calculatorMigrated: boolean;
-  aiAgentMigrated: boolean;
   wallpaperMigrated: boolean;
   clockMigrated: boolean;
 };
@@ -336,7 +312,6 @@ export async function runDataMigration(): Promise<MigrationResult> {
       notesMigrated: 0,
       blogMigrated: false,
       calculatorMigrated: false,
-      aiAgentMigrated: false,
       wallpaperMigrated: false,
       clockMigrated: false,
     };
@@ -350,7 +325,6 @@ export async function runDataMigration(): Promise<MigrationResult> {
       notesMigrated: 0,
       blogMigrated: false,
       calculatorMigrated: false,
-      aiAgentMigrated: false,
       wallpaperMigrated: false,
       clockMigrated: false,
     };
@@ -359,7 +333,6 @@ export async function runDataMigration(): Promise<MigrationResult> {
   let notesMigrated = 0;
   let blogMigrated = false;
   let calculatorMigrated = false;
-  let aiAgentMigrated = false;
   let wallpaperMigrated = false;
   let clockMigrated = false;
 
@@ -382,12 +355,6 @@ export async function runDataMigration(): Promise<MigrationResult> {
   }
 
   try {
-    aiAgentMigrated = await migrateAiAgent();
-  } catch (e) {
-    console.warn("AI agent migration failed:", e);
-  }
-
-  try {
     wallpaperMigrated = await migrateWallpaper();
   } catch (e) {
     console.warn("Wallpaper migration failed:", e);
@@ -406,7 +373,6 @@ export async function runDataMigration(): Promise<MigrationResult> {
     notesMigrated,
     blogMigrated,
     calculatorMigrated,
-    aiAgentMigrated,
     wallpaperMigrated,
     clockMigrated,
   };

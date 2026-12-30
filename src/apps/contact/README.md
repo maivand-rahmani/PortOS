@@ -1,6 +1,6 @@
 # contact
 
-Validated contact app with a sketch-paper workspace for contextual outreach, Notes and AI handoff, and resume or portfolio proof jumps.
+Validated contact app with a sketch-paper workspace for contextual outreach, Notes handoff, and resume or portfolio proof jumps.
 
 ## Folders and files
 
