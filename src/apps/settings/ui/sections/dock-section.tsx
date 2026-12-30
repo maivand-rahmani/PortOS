@@ -2,7 +2,7 @@
 
 import { Group, Row, Segmented, Switch } from "@/shared/ui/mac";
 
-import { DOCK_ICON_SIZE_MAP, type DockIconSize } from "../../model/settings.types";
+import { DOCK_ICON_SIZE_MAP, type DockIconSize } from "@/processes/os/sdk";
 import type { UseSettingsAppResult } from "../../model/use-settings-app";
 
 type DockSectionProps = Pick<UseSettingsAppResult, "osSettings" | "updateSettings">;

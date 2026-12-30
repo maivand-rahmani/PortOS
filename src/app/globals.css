@@ -12,6 +12,9 @@
   --border: rgba(255, 255, 255, 0.7);
   --accent: #0a84ff;
   --accent-secondary: #32d74b;
+  --status-ok: #28a745;
+  --status-wait: #d99a00;
+  --status-error: #e5372c;
   --shadow-panel: 0 24px 80px rgba(15, 23, 42, 0.12);
   --shadow-window: 0 32px 80px rgba(15, 23, 42, 0.2);
   --radius-panel: 24px;
@@ -49,6 +52,9 @@
 }
 
 [data-theme="dark"] {
+  --status-ok: #30d158;
+  --status-wait: #ffd60a;
+  --status-error: #ff453a;
   --background: #1c1c1e;
   --foreground: #f2f2f7;
   --muted: rgba(235, 235, 245, 0.6);
@@ -122,6 +128,9 @@
   --color-border: var(--border);
   --color-accent: var(--accent);
   --color-accent-secondary: var(--accent-secondary);
+  --color-status-ok: var(--status-ok);
+  --color-status-wait: var(--status-wait);
+  --color-status-error: var(--status-error);
   --font-sans: var(--font-mac);
   --radius-panel: var(--radius-panel);
   --radius-window: var(--radius-window);

@@ -5,7 +5,7 @@ import { Check } from "lucide-react";
 import { cn } from "@/shared/lib";
 import { Group, Row, Slider } from "@/shared/ui/mac";
 
-import { ACCENT_COLOR_MAP, type AccentColor, type ColorScheme } from "../../model/settings.types";
+import { ACCENT_COLOR_MAP, type AccentColor, type ColorScheme } from "@/processes/os/sdk";
 import type { UseSettingsAppResult } from "../../model/use-settings-app";
 
 type AppearanceSectionProps = Pick<UseSettingsAppResult, "osSettings" | "updateSettings">;

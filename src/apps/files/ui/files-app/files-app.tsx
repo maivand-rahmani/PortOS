@@ -92,7 +92,7 @@ export function FilesApp({ windowId }: AppComponentProps) {
               files.goBack();
             }}
             onGoForward={files.goForward}
-            canCreate={canCreate}
+            canCreate={canCreate && !files.inTrash}
             onSetViewMode={files.setViewMode}
             onSetSearchQuery={files.setSearchQuery}
             onToggleHidden={files.toggleHidden}
@@ -154,6 +154,7 @@ export function FilesApp({ windowId }: AppComponentProps) {
             {/* Preview panel */}
             {files.previewNode && (
               <FilesPreview
+                key={`${files.previewNode.id}:${files.previewNode.type === "file" ? files.previewNode.version : 0}`}
                 node={files.previewNode}
                 onClose={files.closePreview}
                 readContent={files.fsReadContent}
@@ -186,7 +187,10 @@ export function FilesApp({ windowId }: AppComponentProps) {
           y={files.contextMenu.y}
           nodeId={files.contextMenu.nodeId}
           hasClipboard={hasClipboard}
-          canCreate={canCreate}
+          canCreate={canCreate && !files.inTrash}
+          inTrash={files.inTrash}
+          onRestore={files.restoreSelected}
+          onEmptyTrash={files.emptyTrash}
           onClose={files.closeContextMenu}
           onOpen={files.openNode}
           onRename={files.startRename}

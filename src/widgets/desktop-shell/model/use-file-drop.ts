@@ -3,9 +3,6 @@
 import { useCallback, useEffect } from "react";
 
 import { useOSStore, type FileDropTarget } from "@/processes";
-import { getNodePath } from "@/processes/os/model/file-system";
-import { dispatchOpenFileRequest } from "@/shared/lib/os-events/fs-os-events";
-import { dispatchFilesFocusNodeRequest } from "@/shared/lib/os-events/files-os-events";
 
 import type { WindowRenderItem } from "./desktop-shell.types";
 
@@ -27,18 +24,12 @@ export function useFileDrop(visibleWindows: WindowRenderItem[]) {
       store.focusWindow(target.windowId);
 
       if (target.appId === "editor") {
-        dispatchOpenFileRequest({
-          nodeId: node.id,
-          path: getNodePath(node.id, store.fsNodeMap),
-          mode: "edit",
-          source: "file-drag",
-          targetWindowId: target.windowId,
-        });
+        store.patchWindowState(target.windowId, { fileId: node.id });
       } else {
-        dispatchFilesFocusNodeRequest({
-          nodeId: node.id,
-          source: "file-drag",
-          targetWindowId: target.windowId,
+        store.patchWindowState(target.windowId, {
+          directoryId: node.parentId,
+          selectedId: node.id,
+          previewId: null,
         });
       }
     },

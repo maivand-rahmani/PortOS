@@ -19,14 +19,37 @@ const readPortfolioOrigin = (address = "") => {
 
 const portfolioOrigin = readPortfolioOrigin(process.env.NEXT_PUBLIC_PORTFOLIO_ORIGIN);
 
+/**
+ * Where Watch Together's rooms are, when they run apart from the site (`npm run rooms`).
+ * Not set: PortOS serves the rooms itself, which needs a host that runs one long-lived process.
+ */
+const readRoomServer = (address = "") => {
+  if (!address.trim()) {
+    return "";
+  }
+
+  const { protocol, hostname, origin } = new URL(address.trim());
+
+  if (protocol !== "https:" && !(protocol === "http:" && hostname === "localhost")) {
+    throw new Error("NEXT_PUBLIC_WATCH_SERVER must be an https:// address, or http://localhost for trying it out.");
+  }
+
+  return origin;
+};
+
+const roomServer = readRoomServer(process.env.NEXT_PUBLIC_WATCH_SERVER);
+
 const contentSecurityPolicy = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-eval' 'unsafe-inline'",
+  // YouTube's player API and its frame are for Watch Together.
+  "script-src 'self' 'unsafe-eval' 'unsafe-inline' https://www.youtube.com",
   "style-src 'self' 'unsafe-inline'",
+  // The Linux app's emulator paces itself with a small worker it makes from a blob.
+  "worker-src 'self' blob:",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
-  "connect-src 'self'",
-  "frame-src 'none'",
+  ["connect-src 'self'", roomServer].filter(Boolean).join(" "),
+  "frame-src https://www.youtube.com",
   ...(portfolioOrigin ? [`frame-ancestors ${portfolioOrigin}`] : []),
   "object-src 'none'",
   "base-uri 'self'",
@@ -38,7 +61,7 @@ const nextConfig = {
   reactCompiler: true,
 
   // The checked address, so that the shell uses the same one as the headers below.
-  env: { NEXT_PUBLIC_PORTFOLIO_ORIGIN: portfolioOrigin },
+  env: { NEXT_PUBLIC_PORTFOLIO_ORIGIN: portfolioOrigin, NEXT_PUBLIC_WATCH_SERVER: roomServer },
 
   async headers() {
     return [

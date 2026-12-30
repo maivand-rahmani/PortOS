@@ -9,6 +9,7 @@ import { notesAppConfig } from "./notes";
 import { settingsAppConfig } from "./settings";
 import { systemInfoAppConfig } from "./system-info";
 import { terminalAppConfig } from "./terminal";
+import { watchTogetherAppConfig } from "./watch-together";
 
 /** Dock order. */
 export const installedApps: AppConfig[] = [
@@ -18,6 +19,7 @@ export const installedApps: AppConfig[] = [
   terminalAppConfig,
   calculatorAppConfig,
   clockAppConfig,
+  watchTogetherAppConfig,
   docsAppConfig,
   systemInfoAppConfig,
   settingsAppConfig,
@@ -32,3 +34,4 @@ export { clockAppConfig };
 export { editorAppConfig };
 export { filesAppConfig };
 export { settingsAppConfig };
+export { watchTogetherAppConfig };

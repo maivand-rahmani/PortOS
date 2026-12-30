@@ -86,7 +86,7 @@ export function useDock(desktopBounds: DesktopBounds | null) {
           const runtimeWindow = store.windowRecord[window.id];
 
           if (runtimeWindow) {
-            store.terminateProcess(runtimeWindow.processId);
+            void store.requestCloseWindow(window.id);
           }
         });
     }

@@ -6,7 +6,7 @@ import {
   detectShortcutBindingConflict,
   type ShortcutBinding,
   type ShortcutPresetId,
-} from "@/processes";
+} from "@/processes/os/sdk";
 
 import { Button, Group, Row } from "@/shared/ui/mac";
 

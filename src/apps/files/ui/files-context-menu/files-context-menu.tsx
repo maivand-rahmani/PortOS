@@ -21,6 +21,9 @@ type FilesContextMenuProps = {
   nodeId: string | null;
   hasClipboard: boolean;
   canCreate: boolean;
+  inTrash: boolean;
+  onRestore: () => void;
+  onEmptyTrash: () => void;
   onClose: () => void;
   onOpen: (nodeId: string) => void;
   onRename: (nodeId: string) => void;
@@ -38,6 +41,9 @@ export function FilesContextMenu({
   nodeId,
   hasClipboard,
   canCreate,
+  inTrash,
+  onRestore,
+  onEmptyTrash,
   onClose,
   onOpen,
   onRename,
@@ -103,6 +109,16 @@ export function FilesContextMenu({
             }}
           />
 
+          {inTrash && (
+            <MenuItem
+              label="Put Back"
+              onClick={() => {
+                onRestore();
+                onClose();
+              }}
+            />
+          )}
+
           <MenuSeparator />
 
           <MenuItem
@@ -128,7 +144,7 @@ export function FilesContextMenu({
           <MenuSeparator />
 
           <MenuItem
-            label="Delete"
+            label={inTrash ? "Delete Permanently" : "Move to Trash"}
             icon={<Trash2 className="h-3.5 w-3.5" />}
             destructive
             onClick={() => {
@@ -175,7 +191,19 @@ export function FilesContextMenu({
             />
           )}
 
-          {!canCreate && !hasClipboard && (
+          {inTrash && (
+            <MenuItem
+              label="Empty Trash"
+              icon={<Trash2 className="h-3.5 w-3.5" />}
+              destructive
+              onClick={() => {
+                onEmptyTrash();
+                onClose();
+              }}
+            />
+          )}
+
+          {!canCreate && !hasClipboard && !inTrash && (
             <div className="px-3 py-2 text-[12px] text-files-text-secondary">
               No actions available
             </div>

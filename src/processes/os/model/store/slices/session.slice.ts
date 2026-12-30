@@ -9,7 +9,7 @@ import {
   type PersistedSessionState,
   loadPersistedSession,
 } from "../../session-manager";
-import { writeFsJsonAtPath } from "./fs-path-helpers";
+import { writeJsonAtPath } from "../../files/path-files";
 
 export type SessionSlice = Pick<
   OSStore,
@@ -59,10 +59,6 @@ export const createSessionSlice: StateCreator<OSStore, [], [], SessionSlice> = (
       },
     });
 
-    for (const win of restored.windows.windows) {
-      await get().loadAppComponent(win.appId);
-    }
-
     set((state) => ({
       windows: restored.windows.windows,
       windowRecord: restored.windows.windowRecord,
@@ -74,8 +70,18 @@ export const createSessionSlice: StateCreator<OSStore, [], [], SessionSlice> = (
       processRecord: restored.processes.processRecord,
       currentWorkspaceId: migratedSession.currentWorkspaceId ?? state.currentWorkspaceId,
       workspaces: migratedSession.workspaces,
+      windowState: Object.fromEntries(
+        migratedSession.windows.flatMap((win) =>
+          win.appState && restored.windows.windowRecord[win.id] ? [[win.id, win.appState]] : [],
+        ),
+      ),
       sessionHydrated: true,
     }));
+
+    // Each app loads on its own, so one that fails leaves the others usable.
+    for (const appId of new Set(restored.windows.windows.map((win) => win.appId))) {
+      void get().loadAppComponent(appId);
+    }
 
     await get().persistSessionSnapshot(
       serializeSessionModel({
@@ -83,6 +89,7 @@ export const createSessionSlice: StateCreator<OSStore, [], [], SessionSlice> = (
         windows: restored.windows.windows,
         activeWindowId: restored.windows.activeWindowId,
         currentWorkspaceId: migratedSession.currentWorkspaceId,
+        windowState: get().windowState,
       }),
     );
   },
@@ -93,7 +100,7 @@ export const createSessionSlice: StateCreator<OSStore, [], [], SessionSlice> = (
     }
 
     try {
-      await writeFsJsonAtPath(get, PERSISTED_FILE_PATHS.sessionSnapshot, snapshot);
+      await writeJsonAtPath(PERSISTED_FILE_PATHS.sessionSnapshot, snapshot);
     } catch (error) {
       console.error("Session persistence failed:", error);
       get().pushNotification({

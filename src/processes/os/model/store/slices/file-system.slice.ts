@@ -1,9 +1,6 @@
 import type { StateCreator } from "zustand";
 import type { OSStore } from "../store.types";
-import * as idb from "@/shared/lib/fs/idb-storage";
-import { fsQueue } from "@/shared/lib/fs/fs-queue";
-import { dispatchFileSystemChange } from "@/shared/lib/fs/fs-events";
-import { captureFsState, safePersist } from "./fs-transaction";
+import { files, toFsError } from "../../files";
 import {
   beginFileDragModel,
   endFileDragModel,
@@ -13,17 +10,7 @@ import {
 } from "../../file-drag-manager";
 import {
   createFileSystemManagerModel,
-  getNodePath,
   hydrateFileSystemModel,
-  createFileModel,
-  createDirectoryModel,
-  normalizePath,
-  deleteNodeModel,
-  renameNodeModel,
-  moveNodeModel,
-  copyNodeModel,
-  resolveNodeByPath,
-  updateFileMetadataModel,
   setCutModel,
   setCopyModel,
   clearClipboardModel,
@@ -39,7 +26,6 @@ export type FileSystemSlice = Pick<
   | "fsNodeMap"
   | "fsChildMap"
   | "fsHydrated"
-  | "fsActiveFileId"
   | "fsClipboard"
   | "fsSearchQuery"
   | "fsSearchResults"
@@ -49,8 +35,9 @@ export type FileSystemSlice = Pick<
   | "fsCreateFile"
   | "fsCreateDirectory"
   | "fsReadContent"
-  | "fsWriteContent"
   | "fsDeleteNode"
+  | "fsRestoreNode"
+  | "fsEmptyTrash"
   | "fsRenameNode"
   | "fsMoveNode"
   | "fsCopyNode"
@@ -60,384 +47,171 @@ export type FileSystemSlice = Pick<
   | "fsCopy"
   | "fsPaste"
   | "fsClearClipboard"
-  | "fsSetActiveFile"
   | "beginFileDrag"
   | "updateFileDrag"
   | "setFileDropTarget"
   | "endFileDrag"
 >;
 
-export const createFileSystemSlice: StateCreator<OSStore, [], [], FileSystemSlice> = (set, get) => ({
-  ...createFileSystemManagerModel(),
-  ...fileDragManagerInitialState,
+/**
+ * The store mirrors the file service so that React can render the tree. Changes go to
+ * the service; the mirror is refreshed from it, including for changes from other tabs.
+ */
+export const createFileSystemSlice: StateCreator<OSStore, [], [], FileSystemSlice> = (set, get) => {
+  let subscribed = false;
 
-  hydrateFileSystem: async () => {
-    if (typeof window === "undefined") {
-      return;
-    }
+  const refresh = async () => {
+    const nodes = await files.snapshot();
 
+    set((state) => hydrateFileSystemModel(state, nodes));
+  };
+
+  const report = (error: unknown) => {
+    get().pushNotification({
+      title: "Files",
+      body: toFsError(error).message,
+      level: "warning",
+      appId: "system",
+    });
+  };
+
+  /** Desktop and Finder actions report failures as notifications. */
+  const attempt = async <T>(action: () => Promise<T>): Promise<T | null> => {
     try {
-      const nodes = await idb.seedDefaultFileSystem();
-      const nextState = hydrateFileSystemModel(get(), nodes);
+      return await action();
+    } catch (error) {
+      report(error);
 
-      set({
-        fsNodes: nextState.fsNodes,
-        fsNodeMap: nextState.fsNodeMap,
-        fsChildMap: nextState.fsChildMap,
-        fsHydrated: nextState.fsHydrated,
-      });
-    } catch {
-      const nextState = hydrateFileSystemModel(get(), []);
-      nextState.fsHydrated = true;
-
-      set({
-        fsNodes: nextState.fsNodes,
-        fsNodeMap: nextState.fsNodeMap,
-        fsChildMap: nextState.fsChildMap,
-        fsHydrated: true,
-      });
+      return null;
     }
-  },
+  };
 
-  fsCreateFile: async (parentId, name, content) => {
-    return fsQueue.enqueue(async () => {
-      const prev = captureFsState(get);
-      const result = createFileModel(get(), { parentId, name, content });
+  return {
+    ...createFileSystemManagerModel(),
+    ...fileDragManagerInitialState,
 
-      set({
-        fsNodes: result.state.fsNodes,
-        fsNodeMap: result.state.fsNodeMap,
-        fsChildMap: result.state.fsChildMap,
-      });
+    hydrateFileSystem: async () => {
+      if (typeof window === "undefined") {
+        return;
+      }
 
-      const ok = await safePersist(get, set, prev, async () => {
-        await idb.putNode(result.node);
+      if (!subscribed) {
+        subscribed = true;
+        files.subscribe(refresh);
+      }
 
-        if (content) {
-          await idb.putContent({
-            nodeId: result.node.id,
-            data: content,
-            encoding: "utf-8",
-            checksum: idb.computeChecksum(content),
-          });
+      try {
+        await files.init();
+        await refresh();
+      } catch (error) {
+        set({ fsHydrated: true });
+        report(error);
+      }
+
+      if (!(await files.isPersistent())) {
+        report(new Error("This browser blocks storage. Files will be lost on reload."));
+      }
+    },
+
+    fsCreateFile: (parentId, name, content) =>
+      attempt(() => files.createFile(parentId, name, content, "rename")),
+    fsCreateDirectory: (parentId, name) =>
+      attempt(() => files.createDirectory(parentId, name, "rename")),
+    fsReadContent: async (nodeId) =>
+      (await attempt(() => files.readText(nodeId)))?.content ?? null,
+
+    // Deleting goes to the Trash first. Deleting something already there is final.
+    fsDeleteNode: async (nodeId) => {
+      await attempt(async () => {
+        if (await files.isTrashed(nodeId)) {
+          await files.remove(nodeId);
+        } else {
+          await files.trash(nodeId);
         }
-      }, "Failed to save file.");
-
-      if (!ok) return null;
-
-      dispatchFileSystemChange({
-        type: "file-created",
-        nodeId: result.node.id,
-        nodeType: result.node.type,
-        path: getNodePath(result.node.id, result.state.fsNodeMap),
       });
+    },
+    fsRestoreNode: async (nodeId) => {
+      await attempt(() => files.restore(nodeId));
+    },
+    fsEmptyTrash: async () => {
+      await attempt(() => files.emptyTrash());
+    },
+    fsRenameNode: async (nodeId, newName) => {
+      await attempt(() => files.rename(nodeId, newName, "rename"));
+    },
+    fsMoveNode: async (nodeId, newParentId) => {
+      await attempt(() => files.move(nodeId, newParentId, { onConflict: "rename" }));
+    },
+    fsCopyNode: (nodeId, newParentId) =>
+      attempt(() => files.copy(nodeId, newParentId, { onConflict: "rename" })),
 
-      return result.node;
-    });
-  },
-
-  fsCreateDirectory: async (parentId, name) => {
-    return fsQueue.enqueue(async () => {
-      const prev = captureFsState(get);
-      const result = createDirectoryModel(get(), { parentId, name });
+    fsSearch: (query) => {
+      const nextState = setSearchQueryModel(get(), query);
+      const results = searchNodesModel(nextState, query);
+      const withResults = setSearchResultsModel(nextState, results);
 
       set({
-        fsNodes: result.state.fsNodes,
-        fsNodeMap: result.state.fsNodeMap,
-        fsChildMap: result.state.fsChildMap,
+        fsSearchQuery: withResults.fsSearchQuery,
+        fsSearchResults: withResults.fsSearchResults,
       });
+    },
 
-      const ok = await safePersist(get, set, prev, () => idb.putNode(result.node), "Failed to create directory.");
-
-      if (!ok) return null;
-
-      dispatchFileSystemChange({
-        type: "directory-created",
-        nodeId: result.node.id,
-        nodeType: result.node.type,
-        path: getNodePath(result.node.id, result.state.fsNodeMap),
-      });
-
-      return result.node;
-    });
-  },
-
-  fsReadContent: async (nodeId) => {
-    const content = await idb.getContent(nodeId);
-
-    return content?.data ?? null;
-  },
-
-  fsWriteContent: async (nodeId, content) => {
-    return fsQueue.enqueue(async () => {
-      const prev = captureFsState(get);
-      const previousNode = get().fsNodeMap[nodeId];
-      const size = new Blob([content]).size;
-      const nextState = updateFileMetadataModel(get(), nodeId, { size });
+    fsClearSearch: () => {
+      const nextState = clearSearchModel(get());
 
       set({
-        fsNodes: nextState.fsNodes,
-        fsNodeMap: nextState.fsNodeMap,
-        fsChildMap: nextState.fsChildMap,
+        fsSearchQuery: nextState.fsSearchQuery,
+        fsSearchResults: nextState.fsSearchResults,
       });
+    },
 
-      const ok = await safePersist(get, set, prev, async () => {
-        const updatedNode = nextState.fsNodeMap[nodeId];
+    fsCut: (nodeIds) => set({ fsClipboard: setCutModel(get(), nodeIds).fsClipboard }),
+    fsCopy: (nodeIds) => set({ fsClipboard: setCopyModel(get(), nodeIds).fsClipboard }),
 
-        if (updatedNode) {
-          await idb.putNode(updatedNode);
-        }
+    fsPaste: async (targetParentId) => {
+      const clipboard = get().fsClipboard;
 
-        await idb.putContent({
-          nodeId,
-          data: content,
-          encoding: "utf-8",
-          checksum: idb.computeChecksum(content),
-        });
-      }, "Failed to save file content.");
-
-      if (!ok) return;
-
-      if (previousNode?.type === "file") {
-        dispatchFileSystemChange({
-          type: "file-written",
-          nodeId,
-          nodeType: previousNode.type,
-          path: getNodePath(nodeId, nextState.fsNodeMap),
-        });
-      }
-    });
-  },
-
-  fsDeleteNode: async (nodeId) => {
-    return fsQueue.enqueue(async () => {
-      const prev = captureFsState(get);
-      const previousNode = get().fsNodeMap[nodeId];
-      const previousPath = previousNode
-        ? getNodePath(nodeId, get().fsNodeMap)
-        : undefined;
-      const result = deleteNodeModel(get(), nodeId);
-
-      set({
-        fsNodes: result.state.fsNodes,
-        fsNodeMap: result.state.fsNodeMap,
-        fsChildMap: result.state.fsChildMap,
-        fsActiveFileId: result.state.fsActiveFileId,
-        fsClipboard: result.state.fsClipboard,
-      });
-
-      const ok = await safePersist(get, set, prev, async () => {
-        await idb.deleteNodes(result.deletedIds);
-        await idb.deleteContents(result.deletedIds);
-      }, "Failed to delete node.");
-
-      if (!ok) return;
-
-      if (previousNode) {
-        dispatchFileSystemChange({
-          type: "node-deleted",
-          nodeId,
-          nodeType: previousNode.type,
-          previousPath,
-        });
-      }
-    });
-  },
-
-  fsRenameNode: async (nodeId, newName) => {
-    return fsQueue.enqueue(async () => {
-      const prev = captureFsState(get);
-      const previousNode = get().fsNodeMap[nodeId];
-      const previousPath = previousNode
-        ? getNodePath(nodeId, get().fsNodeMap)
-        : undefined;
-      const nextState = renameNodeModel(get(), nodeId, newName);
-
-      set({
-        fsNodes: nextState.fsNodes,
-        fsNodeMap: nextState.fsNodeMap,
-        fsChildMap: nextState.fsChildMap,
-      });
-
-      const updatedNode = nextState.fsNodeMap[nodeId];
-
-      if (updatedNode) {
-        const ok = await safePersist(get, set, prev, () => idb.putNode(updatedNode), "Failed to rename node.");
-
-        if (!ok) return;
-
-        dispatchFileSystemChange({
-          type: "node-renamed",
-          nodeId,
-          nodeType: updatedNode.type,
-          path: getNodePath(nodeId, nextState.fsNodeMap),
-          previousPath,
-        });
-      }
-    });
-  },
-
-  fsMoveNode: async (nodeId, newParentId) => {
-    return fsQueue.enqueue(async () => {
-      const prev = captureFsState(get);
-      const previousNode = get().fsNodeMap[nodeId];
-      const previousPath = previousNode
-        ? getNodePath(nodeId, get().fsNodeMap)
-        : undefined;
-      const nextState = moveNodeModel(get(), nodeId, newParentId);
-
-      set({
-        fsNodes: nextState.fsNodes,
-        fsNodeMap: nextState.fsNodeMap,
-        fsChildMap: nextState.fsChildMap,
-      });
-
-      const updatedNode = nextState.fsNodeMap[nodeId];
-
-      if (updatedNode) {
-        const ok = await safePersist(get, set, prev, () => idb.putNode(updatedNode), "Failed to move node.");
-
-        if (!ok) return;
-
-        dispatchFileSystemChange({
-          type: "node-moved",
-          nodeId,
-          nodeType: updatedNode.type,
-          path: getNodePath(nodeId, nextState.fsNodeMap),
-          previousPath,
-        });
-      }
-    });
-  },
-
-  fsCopyNode: async (nodeId, newParentId) => {
-    return fsQueue.enqueue(async () => {
-      const prev = captureFsState(get);
-      const result = copyNodeModel(get(), nodeId, newParentId);
-      const newNode = result.newNode;
-
-      if (!newNode) {
-        return null;
+      if (!clipboard || clipboard.nodeIds.length === 0) {
+        return;
       }
 
-      set({
-        fsNodes: result.state.fsNodes,
-        fsNodeMap: result.state.fsNodeMap,
-        fsChildMap: result.state.fsChildMap,
-      });
+      const paste = clipboard.operation === "copy" ? get().fsCopyNode : get().fsMoveNode;
 
-      const ok = await safePersist(get, set, prev, async () => {
-        await idb.putNode(newNode);
-
-        if (newNode.type === "file") {
-          const sourceContent = await idb.getContent(nodeId);
-
-          if (sourceContent) {
-            await idb.putContent({
-              nodeId: newNode.id,
-              data: sourceContent.data,
-              encoding: sourceContent.encoding,
-              checksum: sourceContent.checksum,
-            });
-          }
-        }
-      }, "Failed to copy node.");
-
-      if (!ok) return null;
-
-      return newNode;
-    });
-  },
-
-  fsSearch: (query) => {
-    const nextState = setSearchQueryModel(get(), query);
-    const results = searchNodesModel(nextState, query);
-    const withResults = setSearchResultsModel(nextState, results);
-
-    set({
-      fsSearchQuery: withResults.fsSearchQuery,
-      fsSearchResults: withResults.fsSearchResults,
-    });
-  },
-
-  fsClearSearch: () => {
-    const nextState = clearSearchModel(get());
-
-    set({
-      fsSearchQuery: nextState.fsSearchQuery,
-      fsSearchResults: nextState.fsSearchResults,
-    });
-  },
-
-  fsCut: (nodeIds) => {
-    const nextState = setCutModel(get(), nodeIds);
-
-    set({ fsClipboard: nextState.fsClipboard });
-  },
-
-  fsCopy: (nodeIds) => {
-    const nextState = setCopyModel(get(), nodeIds);
-
-    set({ fsClipboard: nextState.fsClipboard });
-  },
-
-  fsPaste: async (targetParentId) => {
-    const clipboard = get().fsClipboard;
-
-    if (!clipboard || clipboard.nodeIds.length === 0) {
-      return;
-    }
-
-    if (clipboard.operation === "copy") {
       for (const nodeId of clipboard.nodeIds) {
-        await get().fsCopyNode(nodeId, targetParentId);
-      }
-    } else {
-      for (const nodeId of clipboard.nodeIds) {
-        await get().fsMoveNode(nodeId, targetParentId);
+        await paste(nodeId, targetParentId);
       }
 
-      set({ fsClipboard: null });
-    }
-  },
+      if (clipboard.operation === "cut") {
+        set({ fsClipboard: null });
+      }
+    },
 
-  fsClearClipboard: () => {
-    const nextState = clearClipboardModel(get());
+    fsClearClipboard: () => set({ fsClipboard: clearClipboardModel(get()).fsClipboard }),
 
-    set({ fsClipboard: nextState.fsClipboard });
-  },
+    beginFileDrag: (nodeId, pointer) => {
+      const next = beginFileDragModel(get(), { nodeId, pointer });
 
-  fsSetActiveFile: (nodeId) => {
-    set({ fsActiveFileId: nodeId });
-  },
+      set({
+        fileDragState: next.fileDragState,
+        fileDropTarget: next.fileDropTarget,
+      });
+    },
 
-  beginFileDrag: (nodeId, pointer) => {
-    const next = beginFileDragModel(get(), { nodeId, pointer });
+    updateFileDrag: (pointer) => {
+      set({ fileDragState: updateFileDragModel(get(), pointer).fileDragState });
+    },
 
-    set({
-      fileDragState: next.fileDragState,
-      fileDropTarget: next.fileDropTarget,
-    });
-  },
+    setFileDropTarget: (target) => {
+      set({ fileDropTarget: setFileDropTargetModel(get(), target).fileDropTarget });
+    },
 
-  updateFileDrag: (pointer) => {
-    const next = updateFileDragModel(get(), pointer);
+    endFileDrag: () => {
+      const next = endFileDragModel();
 
-    set({ fileDragState: next.fileDragState });
-  },
-
-  setFileDropTarget: (target) => {
-    const next = setFileDropTargetModel(get(), target);
-
-    set({ fileDropTarget: next.fileDropTarget });
-  },
-
-  endFileDrag: () => {
-    const next = endFileDragModel();
-
-    set({
-      fileDragState: next.fileDragState,
-      fileDropTarget: next.fileDropTarget,
-    });
-  },
-});
+      set({
+        fileDragState: next.fileDragState,
+        fileDropTarget: next.fileDropTarget,
+      });
+    },
+  };
+};

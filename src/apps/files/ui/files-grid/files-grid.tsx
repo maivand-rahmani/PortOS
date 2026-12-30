@@ -3,7 +3,7 @@
 import { useCallback, useRef, useEffect } from "react";
 
 import type { FileSystemNode } from "@/entities/file-system";
-import { useOSStore } from "@/processes";
+import { useFileTree } from "@/processes/os/sdk";
 import { cn } from "@/shared/lib";
 
 import { describeNode, NodeIcon } from "../files-shared/files-shared";
@@ -116,7 +116,8 @@ function GridItem({
   onItemPointerDown: (nodeId: string, event: React.PointerEvent) => void;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
-  const childCount = useOSStore((state) => state.fsNodes.filter((entry) => entry.parentId === node.id).length);
+  const { childMap } = useFileTree();
+  const childCount = childMap[node.id]?.length ?? 0;
 
   useEffect(() => {
     if (isRenaming && inputRef.current) {

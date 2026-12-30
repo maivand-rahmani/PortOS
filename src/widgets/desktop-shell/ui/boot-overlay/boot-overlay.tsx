@@ -4,6 +4,7 @@ import { motion, useReducedMotion } from "framer-motion";
 
 import type { OSBootPhase } from "@/processes";
 
+import { BootDetails } from "./boot-details";
 import { BootLogo } from "./boot-logo";
 
 type BootOverlayProps = {
@@ -35,6 +36,7 @@ export function BootOverlay({ phase, progress }: BootOverlayProps) {
           style={{ width: `${progress}%` }}
         />
       </div>
+      {showLogo ? <BootDetails /> : null}
     </motion.div>
   );
 }

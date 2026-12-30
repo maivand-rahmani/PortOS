@@ -128,7 +128,7 @@ export function useSystemShortcuts({
             return false;
           }
 
-          state.closeWindow(state.activeWindowId);
+          void state.requestCloseWindow(state.activeWindowId);
           return true;
         }
         case "os:minimize-window": {
@@ -149,7 +149,7 @@ export function useSystemShortcuts({
           const appWindows = state.windows.filter((window) => window.appId === activeWindow.appId);
 
           for (const window of appWindows) {
-            state.closeWindow(window.id);
+            void state.requestCloseWindow(window.id);
           }
 
           return true;

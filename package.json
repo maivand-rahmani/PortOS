@@ -4,14 +4,20 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "check:apps": "eslint src/apps && tsx --test tests/app-boundaries.test.ts",
+    "prebuild": "npm run check:apps",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "tsx --test tests/*.test.ts",
+    "rooms": "tsx src/apps/watch-together/server/standalone.ts"
   },
   "dependencies": {
     "@ui-sdk/core": "0.1.0-beta.13",
     "@ui-sdk/react": "0.1.0-beta.13",
     "@vvo/tzdb": "^6.198.0",
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/xterm": "^6.0.0",
     "clsx": "^2.1.1",
     "dompurify": "^3.4.1",
     "framer-motion": "^12.38.0",
@@ -21,6 +27,7 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "tailwind-merge": "^3.5.0",
+    "tsx": "^4.23.18",
     "zustand": "^5.0.12"
   },
   "devDependencies": {
@@ -32,6 +39,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.5.3",
     "tailwindcss": "^4",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "v86": "^0.5.553"
   }
 }

@@ -2,8 +2,7 @@ import type { StateCreator } from "zustand";
 
 import type { OSStore } from "../store.types";
 import { PERSISTED_FILE_PATHS } from "@/shared/lib/fs/fs-paths";
-import { readFsJsonAtPath } from "@/shared/lib/fs/fs-file-storage";
-import { writeFsJsonAtPath } from "./fs-path-helpers";
+import { readJsonAtPath, writeJsonAtPath } from "../../files/path-files";
 
 import {
   desktopManagerInitialState,
@@ -61,7 +60,7 @@ export const createDesktopSlice: StateCreator<OSStore, [], [], DesktopSlice> = (
     if (typeof window === "undefined") return;
 
     try {
-      const positions = await readFsJsonAtPath<DesktopIconMap>(
+      const positions = await readJsonAtPath<DesktopIconMap>(
         PERSISTED_FILE_PATHS.desktopPositions,
       );
 
@@ -90,7 +89,7 @@ export const createDesktopSlice: StateCreator<OSStore, [], [], DesktopSlice> = (
         _persistTimer = null;
 
         try {
-          await writeFsJsonAtPath(get, PERSISTED_FILE_PATHS.desktopPositions, get().desktopIconPositions);
+          await writeJsonAtPath(PERSISTED_FILE_PATHS.desktopPositions, get().desktopIconPositions);
         } catch (error) {
           console.error("Desktop position persistence failed:", error);
         }

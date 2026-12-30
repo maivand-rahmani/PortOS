@@ -7,13 +7,6 @@ export type { FileSystemManagerState } from "./file-system.types";
 
 export {
   hydrateFileSystemModel,
-  createFileModel,
-  createDirectoryModel,
-  deleteNodeModel,
-  renameNodeModel,
-  moveNodeModel,
-  copyNodeModel,
-  updateFileMetadataModel,
   setCutModel,
   setCopyModel,
   clearClipboardModel,
@@ -31,9 +24,6 @@ export {
   resolveNodeByPath,
   getAncestors,
   getDescendantIds,
-  validateNodeName,
-  isNameTakenInParent,
-  resolveUniqueName,
 } from "./file-system.path";
 
 export {

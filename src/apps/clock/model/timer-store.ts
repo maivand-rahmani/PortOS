@@ -1,6 +1,6 @@
 import { create } from "zustand";
 
-import { useOSStore } from "@/processes";
+import { notify } from "@/processes/os/sdk";
 
 /**
  * The countdown lives outside the Clock window, because a minimized window is
@@ -26,7 +26,7 @@ let timeoutId: ReturnType<typeof setTimeout> | undefined;
 
 function finish() {
   useTimerStore.setState({ endsAt: null, pausedLeft: null });
-  useOSStore.getState().pushNotification({ title: "Timer", body: "Time is up.", level: "info", appId: "clock" });
+  notify({ title: "Timer", body: "Time is up.", level: "info", appId: "clock" });
 }
 
 export function runTimer(duration: number) {
