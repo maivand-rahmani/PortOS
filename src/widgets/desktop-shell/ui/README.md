@@ -8,6 +8,7 @@ Visual building blocks for the macOS-style desktop shell.
 - `desktop-wallpaper/`: desktop background.
 - `menu-bar/`: the top menu bar and Control Center.
 - `workspace-track/`: the strip of spaces and their windows.
+- `app-host/`: runs the app inside a window and recovers from load and render failures.
 - `desktop-context-menu/`: desktop right-click menu.
 - `desktop-marquee/`: drag-to-select rectangle.
 - `desktop-rename-input/`: inline name editor.

@@ -1,4 +1,4 @@
-import type { AppConfig, LoadedAppMap } from "@/entities/app";
+import type { AppConfig } from "@/entities/app";
 import type { WindowInstance, WindowPosition } from "@/entities/window";
 import type { WorkspaceDefinition, WorkspaceId } from "@/entities/workspace";
 
@@ -17,10 +17,14 @@ export type DesktopIconDragState = {
 export type WindowRenderItem = {
   window: WindowInstance;
   app: AppConfig;
-  AppComponent: LoadedAppMap[string] | null;
   isActive: boolean;
   isDragging: boolean;
   isResizing: boolean;
+};
+
+export type SpacedWindowRenderItem = WindowRenderItem & {
+  space: WorkspaceDefinition;
+  spaceIndex: number;
 };
 
 export type WorkspaceRenderItem = {
