@@ -29,6 +29,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Vendored files that are kept byte for byte.
     "src/shared/ui/liquid-glass/**",
+    // Built by scripts/linux-image/build.py.
+    "public/linux/**",
   ]),
 ]);
 
