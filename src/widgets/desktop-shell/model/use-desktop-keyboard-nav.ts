@@ -4,7 +4,6 @@ import { useEffect, useMemo } from "react";
 
 import { useOSStore } from "@/processes";
 import type { DesktopBounds } from "@/entities/window";
-import { dispatchFilesFocusNodeRequest } from "@/shared/lib/os-events/files-os-events";
 
 import type { DesktopItem } from "./desktop-context-menu/desktop-context-menu.types";
 import { getDesktopIconConfig } from "./desktop-shell.constants";
@@ -176,12 +175,7 @@ export function useDesktopKeyboardNav(
           return;
         }
 
-        dispatchFilesFocusNodeRequest({
-          nodeId,
-          source: "desktop-preview",
-        });
-
-        void useOSStore.getState().activateApp("files");
+        void useOSStore.getState().revealNode(nodeId);
 
         return;
       }

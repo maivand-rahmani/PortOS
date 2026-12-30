@@ -15,6 +15,8 @@ export type PersistedWindowSession = {
   restoredFrame: WindowFrame | null;
   fullscreenRestoreWorkspaceId: WorkspaceId | null;
   fullscreenRestoreMaximized: boolean;
+  /** The app's own restore data. */
+  appState?: Record<string, unknown>;
 };
 
 export type PersistedWorkspaceSession = WorkspaceDefinition;

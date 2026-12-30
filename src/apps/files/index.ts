@@ -4,6 +4,7 @@ import FilesIcon from "./icon";
 
 export const filesAppConfig: AppConfig = {
   id: "files",
+  opensFolders: true,
   name: "Files",
   description: "File manager with tree navigation, grid and list views, search, and file preview.",
   icon: FilesIcon,

@@ -1,7 +1,7 @@
 import type { ClockTimeZoneOption } from "./content";
 import { buildPlannerInputValue } from "./time";
 import { PERSISTED_FILE_PATHS, subscribeToFileSystemChanges } from "@/shared/lib";
-import { readJsonAtPath, writeJsonAtPath } from "@/shared/lib/fs/fs-actions";
+import { readJsonAtPath, writeJsonAtPath } from "@/processes/os/model/files/path-files";
 
 const CLOCK_STORAGE_EVENT = "portos:clock-storage-change";
 

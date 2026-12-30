@@ -3,6 +3,7 @@
 import type { AppComponentProps } from "@/entities/app";
 
 import { useEditor } from "../../model/use-editor";
+import { EditorNotice } from "../editor-notice/editor-notice";
 import { EditorToolbar } from "../editor-toolbar/editor-toolbar";
 import { EditorCanvas } from "../editor-canvas/editor-canvas";
 import { EditorPreview } from "../editor-preview/editor-preview";
@@ -10,8 +11,8 @@ import { EditorStatus } from "../editor-status/editor-status";
 
 // ── Component ───────────────────────────────────────────
 
-export function EditorApp({ processId, windowId }: AppComponentProps) {
-  const editor = useEditor(processId, windowId);
+export function EditorApp({ windowId }: AppComponentProps) {
+  const editor = useEditor(windowId);
 
   // ── Loading state ───────────────────────────────────
 
@@ -127,6 +128,34 @@ export function EditorApp({ processId, windowId }: AppComponentProps) {
         onInsertOrderedList={editor.insertOrderedList}
         onInsertQuote={editor.insertQuote}
       />
+
+      {editor.problem === "conflict" && (
+        <EditorNotice
+          message="This file was changed somewhere else while you were editing it."
+          actions={[
+            { label: "Use theirs", onClick: editor.reload },
+            { label: "Keep mine", onClick: editor.overwrite },
+          ]}
+        />
+      )}
+      {editor.problem === "trashed" && (
+        <EditorNotice
+          message="This file is in the Trash. Put it back to keep saving."
+          actions={[{ label: "Put Back", onClick: editor.restore }]}
+        />
+      )}
+      {editor.problem === "deleted" && (
+        <EditorNotice
+          message="This file was deleted. Your text is still here."
+          actions={[{ label: "Save a Copy", onClick: editor.saveCopy }]}
+        />
+      )}
+      {editor.closeBlocked && (
+        <EditorNotice
+          message="The window stayed open because your changes aren't saved."
+          actions={[{ label: "Close Without Saving", onClick: editor.closeAnyway }]}
+        />
+      )}
 
       {/* Error banner */}
       {editor.error && (

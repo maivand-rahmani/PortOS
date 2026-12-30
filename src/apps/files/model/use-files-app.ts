@@ -1,24 +1,19 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 
 import { useOSStore } from "@/processes";
 import type {
   AbsolutePath,
   FileSystemNode,
 } from "@/entities/file-system";
-import { isTextMime } from "@/entities/file-system";
 import {
   getNodePath,
   getAncestors,
   getChildrenModel,
   getRootNodesModel,
 } from "@/processes/os/model/file-system";
-import {
-  consumeFilesFocusNodeRequest,
-  FILES_EVENTS,
-} from "@/shared/lib/os-events/files-os-events";
-import { openEditorWithFile } from "@/shared/lib/os-actions/os-actions";
+import { openNode as openNodeInItsApp, useWindowState } from "@/processes/os/sdk";
 
 // ── Types ───────────────────────────────────────────────
 
@@ -94,8 +89,9 @@ const ROOT_DIR_IDS = [
   "dir-desktop",
   "dir-documents",
   "dir-downloads",
-  "dir-system",
   "dir-templates",
+  "dir-trash",
+  "dir-system",
 ];
 
 export function useFilesApp(windowId: string) {
@@ -109,6 +105,8 @@ export function useFilesApp(windowId: string) {
   const fsCreateFile = useOSStore((s) => s.fsCreateFile);
   const fsCreateDirectory = useOSStore((s) => s.fsCreateDirectory);
   const fsReadContent = useOSStore((s) => s.fsReadContent);
+  const fsRestoreNode = useOSStore((s) => s.fsRestoreNode);
+  const fsEmptyTrash = useOSStore((s) => s.fsEmptyTrash);
   const fsDeleteNode = useOSStore((s) => s.fsDeleteNode);
   const fsRenameNode = useOSStore((s) => s.fsRenameNode);
   const fsMoveNode = useOSStore((s) => s.fsMoveNode);
@@ -119,9 +117,12 @@ export function useFilesApp(windowId: string) {
   const fsPaste = useOSStore((s) => s.fsPaste);
   const beginFileDrag = useOSStore((s) => s.beginFileDrag);
 
-  const [state, setState] = useState<FilesAppState>({
-    currentDirId: null,
-    currentPath: "/",
+  const [saved, patchWindow] = useWindowState<{
+    directoryId: string | null;
+    selectedId: string | null;
+    previewId: string | null;
+  }>(windowId);
+  const [local, setState] = useState<Omit<FilesAppState, "currentDirId" | "currentPath">>({
     viewMode: "grid",
     sortConfig: { key: "name", direction: "asc" },
     selectedNodeIds: new Set(),
@@ -133,7 +134,26 @@ export function useFilesApp(windowId: string) {
     showHidden: false,
     contextMenu: null,
   });
-  const hasMountedRef = useRef(false);
+  // A folder that was deleted elsewhere falls back to the top level.
+  const currentDirId = saved.directoryId && fsNodeMap[saved.directoryId] ? saved.directoryId : null;
+  const state: FilesAppState = {
+    ...local,
+    currentDirId,
+    currentPath: currentDirId ? getNodePath(currentDirId, fsNodeMap) : "/",
+  };
+  const inTrash = state.currentPath === "/Trash" || state.currentPath.startsWith("/Trash/");
+
+  // "Show this file" requests arrive through the window state.
+  const [shown, setShown] = useState<{ selectedId?: string | null; previewId?: string | null }>({});
+
+  if (shown.selectedId !== saved.selectedId || shown.previewId !== saved.previewId) {
+    setShown({ selectedId: saved.selectedId, previewId: saved.previewId });
+    setState((prev) => ({
+      ...prev,
+      selectedNodeIds: new Set(saved.selectedId ? [saved.selectedId] : []),
+      previewNodeId: saved.previewId ?? null,
+    }));
+  }
 
   // ── Computed values ─────────────────────────────────
 
@@ -204,39 +224,20 @@ export function useFilesApp(windowId: string) {
 
   const navigateTo = useCallback(
     (nodeId: string | null) => {
-      if (nodeId === null) {
-        setState((prev) => ({
-          ...prev,
-          currentDirId: null,
-          currentPath: "/",
-          selectedNodeIds: new Set(),
-          renamingNodeId: null,
-          previewNodeId: null,
-          contextMenu: null,
-        }));
-
+      if (nodeId !== null && fsNodeMap[nodeId]?.type !== "directory") {
         return;
       }
 
-      const node = fsNodeMap[nodeId];
-
-      if (!node || node.type !== "directory") {
-        return;
-      }
-
-      const path = getNodePath(nodeId, fsNodeMap);
-
+      patchWindow({ directoryId: nodeId, selectedId: null, previewId: null });
       setState((prev) => ({
         ...prev,
-        currentDirId: nodeId,
-        currentPath: path,
         selectedNodeIds: new Set(),
         renamingNodeId: null,
         previewNodeId: null,
         contextMenu: null,
       }));
     },
-    [fsNodeMap],
+    [fsNodeMap, patchWindow],
   );
 
   const navigateUp = useCallback(() => {
@@ -255,59 +256,11 @@ export function useFilesApp(windowId: string) {
 
   const openNode = useCallback(
     (nodeId: string) => {
-      const node = fsNodeMap[nodeId];
-
-      if (!node) {
-        return;
-      }
-
-      if (node.type === "directory") {
+      if (fsNodeMap[nodeId]?.type === "directory") {
         navigateTo(nodeId);
-      } else if (node.type === "file" && isTextMime(node.mimeType)) {
-        // Open editable text files in the Editor app
-        const path = getNodePath(nodeId, fsNodeMap);
-
-        openEditorWithFile({
-          nodeId,
-          path,
-          mode: "edit",
-          source: "files",
-        });
       } else {
-        // Non-text files open in the inline preview panel
-        setState((prev) => ({ ...prev, previewNodeId: nodeId }));
+        void openNodeInItsApp(nodeId);
       }
-    },
-    [fsNodeMap, navigateTo],
-  );
-
-  const focusNode = useCallback(
-    (nodeId: string) => {
-      const node = fsNodeMap[nodeId];
-
-      if (!node) {
-        return;
-      }
-
-      if (node.type === "directory") {
-        navigateTo(node.id);
-
-        return;
-      }
-
-      const parentId = node.parentId;
-      const currentPath = parentId ? getNodePath(parentId, fsNodeMap) : "/";
-
-      setState((prev) => ({
-        ...prev,
-        currentDirId: parentId,
-        currentPath,
-        selectedNodeIds: new Set([node.id]),
-        renamingNodeId: null,
-        renameValue: "",
-        previewNodeId: null,
-        contextMenu: null,
-      }));
     },
     [fsNodeMap, navigateTo],
   );
@@ -604,37 +557,11 @@ export function useFilesApp(windowId: string) {
     setState((prev) => ({ ...prev, contextMenu: null }));
   }, []);
 
-  useEffect(() => {
-    if (!fsHydrated || hasMountedRef.current) {
-      return;
+  const restoreSelected = useCallback(async () => {
+    for (const id of state.selectedNodeIds) {
+      await fsRestoreNode(id);
     }
-
-    hasMountedRef.current = true;
-
-    const request = consumeFilesFocusNodeRequest(windowId);
-
-    if (request) {
-      window.setTimeout(() => {
-        focusNode(request.nodeId);
-      }, 0);
-    }
-  }, [focusNode, fsHydrated, windowId]);
-
-  useEffect(() => {
-    function handleFocusRequest() {
-      const request = consumeFilesFocusNodeRequest(windowId);
-
-      if (request) {
-        focusNode(request.nodeId);
-      }
-    }
-
-    window.addEventListener(FILES_EVENTS.FOCUS_NODE, handleFocusRequest);
-
-    return () => {
-      window.removeEventListener(FILES_EVENTS.FOCUS_NODE, handleFocusRequest);
-    };
-  }, [focusNode, windowId]);
+  }, [state.selectedNodeIds, fsRestoreNode]);
 
   // ── Keyboard shortcuts ──────────────────────────────
 
@@ -734,6 +661,11 @@ export function useFilesApp(windowId: string) {
     navigateTo,
     navigateUp,
     openNode,
+
+    // Trash
+    inTrash,
+    restoreSelected,
+    emptyTrash: fsEmptyTrash,
 
     // Selection
     selectNode,

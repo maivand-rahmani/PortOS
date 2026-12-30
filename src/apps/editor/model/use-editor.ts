@@ -1,556 +1,294 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-
-import type { FileNode } from "@/entities/file-system";
-import { getNodePath } from "@/processes/os/model/file-system";
-import { useOSStore } from "@/processes";
-import {
-  consumeOpenFileRequest,
-  FS_EVENTS,
-} from "@/shared/lib/os-events/fs-os-events";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import {
-  type EditorState,
-  type UndoEntry,
-  INITIAL_EDITOR_STATE,
-  MAX_UNDO_STACK,
-  UNDO_DEBOUNCE_MS,
+  closeWindow,
+  DIR_IDS,
+  files,
+  useCloseGuard,
+  useFileTree,
+  useUnsavedWork,
+  useWindowState,
+} from "@/processes/os/sdk";
+
+import { getDocumentSession } from "./document-sessions";
+import {
   AUTO_SAVE_DELAY_MS,
   computeTextStats,
-  createEditorDocument,
+  detectEditorMode,
+  MAX_UNDO_STACK,
+  UNDO_DEBOUNCE_MS,
+  type EditorDocument,
 } from "./editor.types";
 
-// ── Hook ────────────────────────────────────────────────
+type History = { fileId: string | null; undo: string[]; redo: string[] };
 
-export function useEditor(processId: string, windowId: string) {
-  const fsNodeMap = useOSStore((s) => s.fsNodeMap);
-  const fsHydrated = useOSStore((s) => s.fsHydrated);
-  const fsReadContent = useOSStore((s) => s.fsReadContent);
-  const fsWriteContent = useOSStore((s) => s.fsWriteContent);
-  const fsSetActiveFile = useOSStore((s) => s.fsSetActiveFile);
-  const markWindowDirty = useOSStore((s) => s.markWindowDirty);
-  const clearWindowDirty = useOSStore((s) => s.clearWindowDirty);
+export function useEditor(windowId: string) {
+  const [{ fileId }, patchWindow] = useWindowState<{ fileId: string | null }>(windowId);
+  const { ready } = useFileTree();
+  const session = useMemo(() => getDocumentSession(windowId), [windowId]);
+  const state = useSyncExternalStore(session.subscribe, session.getState, session.getState);
+  const { file, content, problem } = state;
+  const isDirty = file !== null && content !== state.savedContent;
 
-  const [state, setState] = useState<EditorState>(INITIAL_EDITOR_STATE);
-
-  const autoSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const undoTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const lastUndoPushRef = useRef<number>(0);
+  const [showPreview, setShowPreview] = useState<boolean | null>(null);
+  const [autoSaveEnabled, setAutoSaveEnabled] = useState(true);
+  const [closeBlocked, setCloseBlocked] = useState(false);
+  const [history, setHistory] = useState<History>({ fileId: null, undo: [], redo: [] });
+  const [formatError, setFormatError] = useState<string | null>(null);
+  const lastUndoAt = useRef(0);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
-  const hasMountedRef = useRef(false);
-  const prevIsDirtyRef = useRef(false);
 
-  // ── Open File ────────────────────────────────────────
-
-  const openFile = useCallback(
-    async (nodeId: string) => {
-      const node = fsNodeMap[nodeId];
-
-      if (!node || node.type !== "file") {
-        setState((prev) => ({
-          ...prev,
-          error: "File not found.",
-          isLoading: false,
-        }));
-
-        return;
-      }
-
-      setState((prev) => ({
-        ...prev,
-        isLoading: true,
-        error: null,
-      }));
-
-      try {
-        const content = (await fsReadContent(nodeId)) ?? "";
-        const path = getNodePath(nodeId, fsNodeMap);
-        const doc = createEditorDocument(node as FileNode, path, content);
-        const stats = computeTextStats(content);
-
-        setState((prev) => ({
-          ...prev,
-          document: doc,
-          isLoading: false,
-          isDirty: false,
-          undoStack: [],
-          redoStack: [],
-          showPreview: doc.mode === "markdown",
-          ...stats,
-          lastSavedAt: null,
-          error: null,
-        }));
-
-        fsSetActiveFile(nodeId);
-      } catch {
-        setState((prev) => ({
-          ...prev,
-          isLoading: false,
-          error: "Failed to load file.",
-        }));
-      }
-    },
-    [fsNodeMap, fsReadContent, fsSetActiveFile],
-  );
-
-  // ── Consume OpenFileRequest on mount ─────────────────
+  // ── Which file ──────────────────────────────────────
 
   useEffect(() => {
-    if (!fsHydrated || hasMountedRef.current) {
+    if (!ready || !fileId) {
       return;
     }
 
-    hasMountedRef.current = true;
+    void session.open(fileId).then((opened) => {
+      // The switch was refused: keep the window pointing at what it shows.
+      const current = session.getState().file?.id;
 
-    const request = consumeOpenFileRequest(windowId);
-
-    if (request) {
-      // Deferred so the load does not set state while the effect is running.
-      queueMicrotask(() => void openFile(request.nodeId));
-    }
-  }, [fsHydrated, windowId, openFile]);
-
-  // Listen for open file events dispatched after mount
-  useEffect(() => {
-    function handleOpenFile() {
-      const request = consumeOpenFileRequest(windowId);
-
-      if (request) {
-        openFile(request.nodeId);
+      if (!opened && current) {
+        patchWindow({ fileId: current });
       }
-    }
-
-    window.addEventListener(FS_EVENTS.OPEN_FILE, handleOpenFile);
-
-    return () => {
-      window.removeEventListener(FS_EVENTS.OPEN_FILE, handleOpenFile);
-    };
-  }, [windowId, openFile]);
-
-  // ── Save ─────────────────────────────────────────────
-
-  const save = useCallback(async () => {
-    if (!state.document || !state.isDirty) {
-      return;
-    }
-
-    setState((prev) => ({ ...prev, isSaving: true }));
-
-    try {
-      await fsWriteContent(state.document.nodeId, state.document.content);
-
-      setState((prev) => ({
-        ...prev,
-        isSaving: false,
-        isDirty: false,
-        lastSavedAt: new Date().toISOString(),
-        document: prev.document
-          ? {
-              ...prev.document,
-              savedContent: prev.document.content,
-              version: prev.document.version + 1,
-            }
-          : null,
-      }));
-    } catch {
-      setState((prev) => ({
-        ...prev,
-        isSaving: false,
-        error: "Failed to save file.",
-      }));
-    }
-  }, [state.document, state.isDirty, fsWriteContent]);
-
-  // ── Auto-save ────────────────────────────────────────
-
-  useEffect(() => {
-    if (!state.autoSaveEnabled || !state.isDirty || !state.document) {
-      return;
-    }
-
-    if (autoSaveTimerRef.current) {
-      clearTimeout(autoSaveTimerRef.current);
-    }
-
-    autoSaveTimerRef.current = setTimeout(() => {
-      save();
-    }, AUTO_SAVE_DELAY_MS);
-
-    return () => {
-      if (autoSaveTimerRef.current) {
-        clearTimeout(autoSaveTimerRef.current);
-      }
-    };
-  }, [state.autoSaveEnabled, state.document, state.isDirty, state.document?.content, save]);
-
-  useEffect(() => {
-    if (state.isDirty && !prevIsDirtyRef.current) {
-      markWindowDirty(windowId);
-    } else if (!state.isDirty && prevIsDirtyRef.current) {
-      clearWindowDirty(windowId);
-    }
-    prevIsDirtyRef.current = state.isDirty;
-  }, [state.isDirty, windowId, markWindowDirty, clearWindowDirty]);
-
-  // ── Save on unmount if dirty ─────────────────────────
-
-  const stateRef = useRef(state);
-  useEffect(() => {
-    stateRef.current = state;
-  }, [state]);
-
-  const saveRef = useRef(save);
-  useEffect(() => {
-    saveRef.current = save;
-  }, [save]);
-
-  useEffect(() => {
-    return () => {
-      if (stateRef.current.isDirty && stateRef.current.document) {
-        // Fire-and-forget save on unmount
-        const { document } = stateRef.current;
-
-        fsWriteContent(document.nodeId, document.content);
-      }
-
-      fsSetActiveFile(null);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // ── Push to undo stack (debounced) ───────────────────
-
-  const pushUndo = useCallback((content: string) => {
-    const now = Date.now();
-
-    if (now - lastUndoPushRef.current < UNDO_DEBOUNCE_MS) {
-      // Replace the timer so only the last version within debounce window is pushed
-      if (undoTimerRef.current) {
-        clearTimeout(undoTimerRef.current);
-      }
-
-      undoTimerRef.current = setTimeout(() => {
-        lastUndoPushRef.current = Date.now();
-
-        setState((prev) => {
-          const entry: UndoEntry = {
-            content,
-            timestamp: Date.now(),
-          };
-
-          const undoStack = [entry, ...prev.undoStack].slice(0, MAX_UNDO_STACK);
-
-          return { ...prev, undoStack, redoStack: [] };
-        });
-      }, UNDO_DEBOUNCE_MS);
-
-      return;
-    }
-
-    lastUndoPushRef.current = now;
-
-    setState((prev) => {
-      const entry: UndoEntry = {
-        content,
-        timestamp: now,
-      };
-
-      const undoStack = [entry, ...prev.undoStack].slice(0, MAX_UNDO_STACK);
-
-      return { ...prev, undoStack, redoStack: [] };
     });
-  }, []);
+  }, [ready, fileId, session, patchWindow]);
 
-  // ── Update Content ───────────────────────────────────
+  // ── Saving ──────────────────────────────────────────
+
+  const save = useCallback(() => session.save(), [session]);
+
+  useEffect(() => {
+    if (!autoSaveEnabled || !isDirty || problem) {
+      return;
+    }
+
+    const timer = window.setTimeout(() => void session.save(), AUTO_SAVE_DELAY_MS);
+
+    return () => window.clearTimeout(timer);
+  }, [autoSaveEnabled, isDirty, problem, content, session]);
+
+  useUnsavedWork(windowId, isDirty);
+  useCloseGuard(windowId, async () => {
+    const saved = !session.isDirty() || (await session.save());
+
+    setCloseBlocked(!saved);
+
+    return saved;
+  });
+
+  // ── Editing and history ─────────────────────────────
+
+  // History belongs to one file.
+  const undoStack = history.fileId === file?.id ? history.undo : [];
+  const redoStack = history.fileId === file?.id ? history.redo : [];
 
   const updateContent = useCallback(
-    (newContent: string) => {
-      setState((prev) => {
-        if (!prev.document) {
-          return prev;
-        }
+    (next: string) => {
+      const current = session.getState();
 
-        // Push current content to undo before changing
-        pushUndo(prev.document.content);
+      if (!current.file) {
+        return;
+      }
 
-        const stats = computeTextStats(newContent);
-        const isDirty = newContent !== prev.document.savedContent;
+      const now = Date.now();
+      const startsNewStep = now - lastUndoAt.current > UNDO_DEBOUNCE_MS;
+      const previous = current.content;
+      const id = current.file.id;
+
+      lastUndoAt.current = now;
+      setHistory((entry) => {
+        const undo = entry.fileId === id ? entry.undo : [];
 
         return {
-          ...prev,
-          document: { ...prev.document, content: newContent },
-          isDirty,
-          ...stats,
+          fileId: id,
+          undo: startsNewStep || !undo.length ? [previous, ...undo].slice(0, MAX_UNDO_STACK) : undo,
+          redo: [],
         };
       });
+      session.edit(next);
     },
-    [pushUndo],
+    [session],
   );
 
-  // ── Undo / Redo ──────────────────────────────────────
+  const step = (from: "undo" | "redo") => {
+    const source = from === "undo" ? undoStack : redoStack;
 
-  const undo = useCallback(() => {
-    setState((prev) => {
-      if (prev.undoStack.length === 0 || !prev.document) {
-        return prev;
-      }
-
-      const [entry, ...rest] = prev.undoStack;
-      const redoEntry: UndoEntry = {
-        content: prev.document.content,
-        timestamp: Date.now(),
-      };
-      const stats = computeTextStats(entry.content);
-      const isDirty = entry.content !== prev.document.savedContent;
-
-      return {
-        ...prev,
-        document: { ...prev.document, content: entry.content },
-        undoStack: rest,
-        redoStack: [redoEntry, ...prev.redoStack],
-        isDirty,
-        ...stats,
-      };
-    });
-  }, []);
-
-  const redo = useCallback(() => {
-    setState((prev) => {
-      if (prev.redoStack.length === 0 || !prev.document) {
-        return prev;
-      }
-
-      const [entry, ...rest] = prev.redoStack;
-      const undoEntry: UndoEntry = {
-        content: prev.document.content,
-        timestamp: Date.now(),
-      };
-      const stats = computeTextStats(entry.content);
-      const isDirty = entry.content !== prev.document.savedContent;
-
-      return {
-        ...prev,
-        document: { ...prev.document, content: entry.content },
-        redoStack: rest,
-        undoStack: [undoEntry, ...prev.undoStack],
-        isDirty,
-        ...stats,
-      };
-    });
-  }, []);
-
-  const canUndo = state.undoStack.length > 0;
-  const canRedo = state.redoStack.length > 0;
-
-  // ── Toggles ──────────────────────────────────────────
-
-  const togglePreview = useCallback(() => {
-    setState((prev) => ({ ...prev, showPreview: !prev.showPreview }));
-  }, []);
-
-  const toggleAutoSave = useCallback(() => {
-    setState((prev) => ({
-      ...prev,
-      autoSaveEnabled: !prev.autoSaveEnabled,
-    }));
-  }, []);
-
-  // ── Markdown Insert Helpers ──────────────────────────
-
-  const insertMarkdown = useCallback(
-    (before: string, after: string = "") => {
-      const textarea = textareaRef.current;
-
-      if (!textarea || !state.document) {
-        return;
-      }
-
-      const start = textarea.selectionStart;
-      const end = textarea.selectionEnd;
-      const content = state.document.content;
-      const selected = content.slice(start, end);
-      const replacement = `${before}${selected}${after}`;
-      const newContent =
-        content.slice(0, start) + replacement + content.slice(end);
-
-      updateContent(newContent);
-
-      // Restore cursor after React re-render
-      requestAnimationFrame(() => {
-        textarea.focus();
-        const cursorPos = selected
-          ? start + replacement.length
-          : start + before.length;
-
-        textarea.setSelectionRange(cursorPos, cursorPos);
-      });
-    },
-    [state.document, updateContent],
-  );
-
-  const insertBold = useCallback(() => insertMarkdown("**", "**"), [insertMarkdown]);
-  const insertItalic = useCallback(() => insertMarkdown("*", "*"), [insertMarkdown]);
-  const insertHeading = useCallback(() => insertMarkdown("## "), [insertMarkdown]);
-  const insertCode = useCallback(() => insertMarkdown("`", "`"), [insertMarkdown]);
-  const insertCodeBlock = useCallback(() => insertMarkdown("```\n", "\n```"), [insertMarkdown]);
-  const insertLink = useCallback(() => insertMarkdown("[", "](url)"), [insertMarkdown]);
-  const insertList = useCallback(() => insertMarkdown("- "), [insertMarkdown]);
-  const insertOrderedList = useCallback(() => insertMarkdown("1. "), [insertMarkdown]);
-  const insertQuote = useCallback(() => insertMarkdown("> "), [insertMarkdown]);
-
-  // ── Keyboard Shortcuts ───────────────────────────────
-
-  const handleKeyDown = useCallback(
-    (event: React.KeyboardEvent) => {
-      const isCmd = event.metaKey || event.ctrlKey;
-
-      if (isCmd && event.key === "s") {
-        event.preventDefault();
-        save();
-
-        return;
-      }
-
-      if (isCmd && event.key === "z" && !event.shiftKey) {
-        event.preventDefault();
-        undo();
-
-        return;
-      }
-
-      if (isCmd && event.key === "z" && event.shiftKey) {
-        event.preventDefault();
-        redo();
-
-        return;
-      }
-
-      if (isCmd && event.key === "y") {
-        event.preventDefault();
-        redo();
-
-        return;
-      }
-
-      if (isCmd && event.key === "p" && state.document?.mode === "markdown") {
-        event.preventDefault();
-        togglePreview();
-
-        return;
-      }
-
-      // Markdown shortcuts
-      if (isCmd && state.document?.mode === "markdown") {
-        if (event.key === "b") {
-          event.preventDefault();
-          insertBold();
-
-          return;
-        }
-
-        if (event.key === "i") {
-          event.preventDefault();
-          insertItalic();
-
-          return;
-        }
-      }
-    },
-    [save, undo, redo, togglePreview, insertBold, insertItalic, state.document?.mode],
-  );
-
-  // ── JSON Format ──────────────────────────────────────
-
-  const formatJSON = useCallback(() => {
-    if (!state.document || state.document.mode !== "json") {
+    if (!file || !source.length) {
       return;
     }
 
-    try {
-      const parsed = JSON.parse(state.document.content);
-      const formatted = JSON.stringify(parsed, null, 2);
+    const [next, ...rest] = source;
+    const other = [content, ...(from === "undo" ? redoStack : undoStack)];
 
-      updateContent(formatted);
-    } catch {
-      setState((prev) => ({
-        ...prev,
-        error: "Invalid JSON — cannot format.",
-      }));
+    setHistory({
+      fileId: file.id,
+      undo: from === "undo" ? rest : other,
+      redo: from === "undo" ? other : rest,
+    });
+    lastUndoAt.current = 0;
+    session.edit(next);
+  };
 
-      setTimeout(() => {
-        setState((prev) => ({ ...prev, error: null }));
-      }, 3000);
+  const undo = () => step("undo");
+  const redo = () => step("redo");
+
+  // ── The document as the views see it ────────────────
+
+  const document: EditorDocument | null = file
+    ? {
+        nodeId: file.id,
+        path: state.path as EditorDocument["path"],
+        name: file.name,
+        extension: file.extension,
+        mode: detectEditorMode(file.extension),
+        content,
+        savedContent: state.savedContent,
+        version: file.version,
+      }
+    : null;
+  const mode = document?.mode;
+  const previewShown = showPreview ?? mode === "markdown";
+
+  const togglePreview = () => setShowPreview(!previewShown);
+
+  const insertMarkdown = (before: string, after = "") => {
+    const textarea = textareaRef.current;
+
+    if (!textarea || !file) {
+      return;
     }
-  }, [state.document, updateContent]);
+
+    const { selectionStart: start, selectionEnd: end } = textarea;
+    const selected = content.slice(start, end);
+    const replacement = `${before}${selected}${after}`;
+
+    updateContent(content.slice(0, start) + replacement + content.slice(end));
+
+    requestAnimationFrame(() => {
+      const cursor = selected ? start + replacement.length : start + before.length;
+
+      textarea.focus();
+      textarea.setSelectionRange(cursor, cursor);
+    });
+  };
+
+  const handleKeyDown = (event: React.KeyboardEvent) => {
+    if (!(event.metaKey || event.ctrlKey)) {
+      return;
+    }
+
+    const key = event.key.toLowerCase();
+    const action =
+      key === "s"
+        ? () => void save()
+        : key === "z"
+          ? event.shiftKey
+            ? redo
+            : undo
+          : key === "y"
+            ? redo
+            : mode === "markdown" && key === "p"
+              ? togglePreview
+              : mode === "markdown" && key === "b"
+                ? () => insertMarkdown("**", "**")
+                : mode === "markdown" && key === "i"
+                  ? () => insertMarkdown("*", "*")
+                  : null;
+
+    if (action) {
+      // The canvas and the app frame both listen; act once.
+      event.preventDefault();
+      event.stopPropagation();
+      action();
+    }
+  };
+
+  // ── JSON ────────────────────────────────────────────
 
   const validateJSON = useMemo(() => {
-    if (!state.document || state.document.mode !== "json") {
+    if (mode !== "json") {
       return null;
     }
 
     try {
-      JSON.parse(state.document.content);
+      JSON.parse(content);
 
       return { valid: true, error: null };
-    } catch (e) {
-      return {
-        valid: false,
-        error: e instanceof SyntaxError ? e.message : "Invalid JSON",
-      };
+    } catch (error) {
+      return { valid: false, error: error instanceof SyntaxError ? error.message : "Invalid JSON" };
     }
-  }, [state.document]);
+  }, [mode, content]);
 
-  // ── Clear Error ──────────────────────────────────────
-
-  const clearError = useCallback(() => {
-    setState((prev) => ({ ...prev, error: null }));
-  }, []);
+  const formatJSON = () => {
+    try {
+      updateContent(JSON.stringify(JSON.parse(content), null, 2));
+      setFormatError(null);
+    } catch {
+      setFormatError("Invalid JSON, so it can't be formatted.");
+    }
+  };
 
   return {
-    // State
-    document: state.document,
-    isLoading: state.isLoading,
-    isSaving: state.isSaving,
-    isDirty: state.isDirty,
-    showPreview: state.showPreview,
-    wordCount: state.wordCount,
-    lineCount: state.lineCount,
-    charCount: state.charCount,
-    autoSaveEnabled: state.autoSaveEnabled,
+    document,
+    fsHydrated: ready,
+    isLoading: state.loading,
+    isSaving: state.saving,
+    isDirty,
+    problem,
+    closeBlocked: closeBlocked && isDirty,
+    showPreview: previewShown,
+    autoSaveEnabled,
     lastSavedAt: state.lastSavedAt,
-    error: state.error,
-    fsHydrated,
-
-    // Capabilities
-    canUndo,
-    canRedo,
+    error: state.error ?? formatError,
+    ...computeTextStats(content),
+    canUndo: undoStack.length > 0,
+    canRedo: redoStack.length > 0,
     validateJSON,
-
-    // Refs
     textareaRef,
 
-    // Actions
-    openFile,
     updateContent,
     save,
     undo,
     redo,
     togglePreview,
-    toggleAutoSave,
+    toggleAutoSave: () => setAutoSaveEnabled((enabled) => !enabled),
     formatJSON,
-    clearError,
+    clearError: () => {
+      setFormatError(null);
+      session.clearError();
+    },
     handleKeyDown,
 
-    // Markdown inserts
-    insertBold,
-    insertItalic,
-    insertHeading,
-    insertCode,
-    insertCodeBlock,
-    insertLink,
-    insertList,
-    insertOrderedList,
-    insertQuote,
+    reload: () => void session.reload(),
+    overwrite: () => void session.overwrite(),
+    restore: () => {
+      if (file) {
+        void files.restore(file.id);
+      }
+    },
+    saveCopy: () => {
+      void session.saveCopy(DIR_IDS.documents).then((id) => {
+        if (id) {
+          patchWindow({ fileId: id });
+        }
+      });
+    },
+    closeAnyway: () => {
+      session.discard();
+      closeWindow(windowId);
+    },
+
+    insertBold: () => insertMarkdown("**", "**"),
+    insertItalic: () => insertMarkdown("*", "*"),
+    insertHeading: () => insertMarkdown("## "),
+    insertCode: () => insertMarkdown("`", "`"),
+    insertLink: () => insertMarkdown("[", "](url)"),
+    insertList: () => insertMarkdown("- "),
+    insertOrderedList: () => insertMarkdown("1. "),
+    insertQuote: () => insertMarkdown("> "),
   };
 }

@@ -1,9 +1,7 @@
 import { useOSStore } from "@/processes";
 import { dispatchClockFocusRequest, type ClockFocusRequest } from "../os-events/clock-os-events";
-import { dispatchOpenFileRequest, type OpenFileRequest } from "../os-events/fs-os-events";
 import { dispatchNotesExternalRequest, type NotesExternalRequestDetail } from "../os-events/notes-os-events";
 import { dispatchSystemInfoExternalRequest, type SystemInfoExternalRequestDetail } from "../os-events/system-info-os-events";
-import { dispatchTerminalExternalRequest, type TerminalExternalRequestDetail } from "../os-events/terminal-os-events";
 
 export async function openAppById(appId: string) {
   return useOSStore.getState().activateApp(appId);
@@ -43,19 +41,6 @@ export function maximizeWindowById(windowId: string) {
   state.toggleWindowFullscreen(windowId, bounds);
 }
 
-export async function openEditorWithFile(detail: Omit<OpenFileRequest, "targetWindowId">) {
-  const windowId = await useOSStore.getState().activateApp("editor");
-
-  if (windowId) {
-    dispatchOpenFileRequest({
-      ...detail,
-      targetWindowId: windowId,
-    });
-  }
-
-  return windowId;
-}
-
 export async function openClockWithFocus(detail: ClockFocusRequest) {
   const windowId = await useOSStore.getState().activateApp("clock");
 
@@ -93,27 +78,6 @@ export async function openSystemInfoWithRequest(detail: SystemInfoExternalReques
   }
 
   return windowId;
-}
-
-export async function openTerminalWithRequest(detail: TerminalExternalRequestDetail) {
-  const windowId = await useOSStore.getState().activateApp("terminal");
-
-  if (windowId) {
-    dispatchTerminalExternalRequest({
-      ...detail,
-      targetWindowId: windowId,
-    });
-  }
-
-  return windowId;
-}
-
-export async function openTerminalWithCommand(command: string, options?: Omit<TerminalExternalRequestDetail, "command">) {
-  return openTerminalWithRequest({
-    command,
-    execute: options?.execute,
-    source: options?.source,
-  });
 }
 
 export function getRuntimeSnapshot() {

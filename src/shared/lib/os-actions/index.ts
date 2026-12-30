@@ -7,11 +7,8 @@ export {
   focusWindowById,
   restoreWindowById,
   maximizeWindowById,
-  openEditorWithFile,
   openClockWithFocus,
   openNotesWithRequest,
   openSystemInfoWithRequest,
-  openTerminalWithRequest,
-  openTerminalWithCommand,
   getRuntimeSnapshot,
 } from "./os-actions";

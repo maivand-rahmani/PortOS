@@ -1,9 +1,11 @@
 import type { AppConfig } from "@/entities/app";
 
+import { calcCommand } from "./commands";
 import CalculatorIcon from "./icon";
 
 export const calculatorAppConfig: AppConfig = {
   id: "calculator",
+  commands: [calcCommand],
   name: "Calculator",
   description: "Calculator with history.",
   icon: CalculatorIcon,

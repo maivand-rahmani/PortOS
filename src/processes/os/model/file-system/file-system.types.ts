@@ -13,7 +13,6 @@ export type FileSystemManagerState = {
   fsNodeMap: FileSystemNodeMap;
   fsChildMap: FileSystemChildMap;
   fsHydrated: boolean;
-  fsActiveFileId: string | null;
   fsClipboard: FileClipboard | null;
   fsSearchResults: FileSearchResult[];
   fsSearchQuery: string;
@@ -24,7 +23,6 @@ export const fileSystemManagerInitialState: FileSystemManagerState = {
   fsNodeMap: {},
   fsChildMap: {},
   fsHydrated: false,
-  fsActiveFileId: null,
   fsClipboard: null,
   fsSearchResults: [],
   fsSearchQuery: "",

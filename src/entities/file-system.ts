@@ -10,6 +10,8 @@ export type FileSystemNodeBase = {
   createdAt: string;
   updatedAt: string;
   isHidden: boolean;
+  /** Where a trashed node came from, so that it can be put back. */
+  trashedFrom?: { parentId: string; name: string };
 };
 
 export type FileNode = FileSystemNodeBase & {

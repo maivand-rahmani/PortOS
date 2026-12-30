@@ -1,4 +1,3 @@
-import { installedApps } from "@/apps";
 import type { AppConfig, AppConfigMap } from "@/entities/app";
 
 export type AppRegistryState = {
@@ -8,8 +7,9 @@ export type AppRegistryState = {
 };
 
 export const appRegistryInitialState: AppRegistryState = {
-  apps: installedApps,
-  appMap: indexAppConfigs(installedApps),
+  // Filled by `registerApps` from the entry point. The runtime knows no app.
+  apps: [],
+  appMap: {},
   loadedApps: {},
 };
 

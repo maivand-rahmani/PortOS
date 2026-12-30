@@ -9,7 +9,7 @@ import {
   loadCustomWallpaper,
 } from "@/apps/settings/model/settings.idb";
 import { applySettingsToDOM } from "./helpers";
-import { writeFsJsonAtPath } from "./fs-path-helpers";
+import { writeJsonAtPath } from "../../files/path-files";
 
 export type SettingsSlice = Pick<
   OSStore,
@@ -47,7 +47,7 @@ export const createSettingsSlice: StateCreator<OSStore, [], [], SettingsSlice> =
     set({ osSettings: next });
 
     try {
-      await writeFsJsonAtPath(get, PERSISTED_FILE_PATHS.settingsPreferences, next);
+      await writeJsonAtPath(PERSISTED_FILE_PATHS.settingsPreferences, next);
     } catch (error) {
       console.error("Settings persistence failed:", error);
       get().pushNotification({

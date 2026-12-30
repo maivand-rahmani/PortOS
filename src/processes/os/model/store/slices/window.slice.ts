@@ -27,7 +27,8 @@ import {
   removeWorkspaceModel,
   createFullscreenWorkspaceModel,
 } from "../../workspace-manager";
-import { stopProcessModel, buildProcessRecord } from "../../process-manager";
+import { stopProcessModel } from "../../process-manager";
+import { confirmWindowClose, disposeWindow } from "../../lifecycle";
 import { collapseSplitWorkspaceForWindow, DEFAULT_LAUNCH_BOUNDS } from "./helpers";
 
 export type WindowSlice = Pick<
@@ -55,6 +56,7 @@ export type WindowSlice = Pick<
   | "endWindowResize"
   | "resizeWindowsToBounds"
   | "closeWindow"
+  | "requestCloseWindow"
   | "terminateProcess"
   | "markWindowDirty"
   | "clearWindowDirty"
@@ -376,6 +378,8 @@ export const createWindowSlice: StateCreator<OSStore, [], [], WindowSlice> = (se
       return;
     }
 
+    disposeWindow(windowId);
+
     const collapsedSplit = targetWindow.isFullscreen
       ? collapseSplitWorkspaceForWindow({
           state,
@@ -413,7 +417,10 @@ export const createWindowSlice: StateCreator<OSStore, [], [], WindowSlice> = (se
 
     const nextDirtyWindows = new Set(state.dirtyWindows);
     nextDirtyWindows.delete(windowId);
+    const windowState = { ...get().windowState };
+    delete windowState[windowId];
     set({
+      windowState,
       windows: nextWindowState.state.windows,
       windowRecord: nextWindowState.state.windowRecord,
       currentWorkspaceId: fallbackWorkspaceId,
@@ -430,6 +437,21 @@ export const createWindowSlice: StateCreator<OSStore, [], [], WindowSlice> = (se
     });
   },
 
+  requestCloseWindow: async (windowId) => {
+    if (await confirmWindowClose(windowId)) {
+      get().closeWindow(windowId);
+      return;
+    }
+
+    // The app has something to show before it can close.
+    if (get().windowRecord[windowId]?.isMinimized) {
+      get().restoreWindow(windowId);
+    }
+
+    get().focusWindow(windowId);
+  },
+
+  // Force quit: the same cleanup as close, without asking.
   terminateProcess: (processId) => {
     const state = get();
     const targetProcess = state.processRecord[processId];
@@ -438,53 +460,16 @@ export const createWindowSlice: StateCreator<OSStore, [], [], WindowSlice> = (se
       return;
     }
 
-    const processWindow = targetProcess.windowId ? state.windowRecord[targetProcess.windowId] : undefined;
-    const collapsedSplit = processWindow?.isFullscreen
-      ? collapseSplitWorkspaceForWindow({
-          state,
-          windowId: processWindow.id,
-          bounds: {
-            width: window.innerWidth,
-            height: window.innerHeight,
-          },
-        })
-      : null;
-    const baseState = collapsedSplit
-      ? {
-          ...state,
-          windows: collapsedSplit.windows,
-          windowRecord: buildWindowRecord(collapsedSplit.windows),
-          workspaces: collapsedSplit.workspaces,
-          splitResizeState: collapsedSplit.splitResizeState,
-          activeWindowId: collapsedSplit.activeWindowId,
-        }
-      : state;
-    const nextProcessState = stopProcessModel(
-      { processes: baseState.processes, processRecord: baseState.processRecord },
-      processId,
-    );
-
-    if (!targetProcess.windowId) {
-      set({
-        processes: nextProcessState.processes,
-        processRecord: nextProcessState.processRecord,
-      });
+    if (targetProcess.windowId && state.windowRecord[targetProcess.windowId]) {
+      get().closeWindow(targetProcess.windowId);
       return;
     }
 
-    const nextWindowState = closeWindowModel(baseState, targetProcess.windowId);
-
-    set({
-      processes: nextProcessState.processes,
-      processRecord: nextProcessState.processRecord,
-      windows: nextWindowState.state.windows,
-      windowRecord: nextWindowState.state.windowRecord,
-      workspaces: baseState.workspaces,
-      splitResizeState: baseState.splitResizeState,
-      activeWindowId: nextWindowState.state.activeWindowId,
-      nextZIndex: nextWindowState.state.nextZIndex,
-      dragState: nextWindowState.state.dragState,
-      resizeState: nextWindowState.state.resizeState,
-    });
+    set(
+      stopProcessModel(
+        { processes: state.processes, processRecord: state.processRecord },
+        processId,
+      ),
+    );
   },
 });

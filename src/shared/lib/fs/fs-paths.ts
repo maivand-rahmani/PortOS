@@ -17,7 +17,6 @@ export const SYSTEM_APP_DIRECTORIES = {
 export const SYSTEM_USER_DIRECTORIES = {
   calculator: "/System/user/calculator" as AbsolutePath,
   docs: "/System/user/docs" as AbsolutePath,
-  notes: "/System/user/notes" as AbsolutePath,
   wallpapers: "/System/user/wallpapers" as AbsolutePath,
 } as const;
 
@@ -46,8 +45,8 @@ export const PERSISTED_FILE_PATHS = {
 export const LEGACY_FILE_PATHS = {
   calculatorTape: "/Documents/Calculator/tape.json" as AbsolutePath,
   clockPreferences: "/System/Preferences/clock.json" as AbsolutePath,
-  notesDirectory: "/Documents/Notes" as AbsolutePath,
   wallpaperPreferences: "/System/Preferences/wallpaper.json" as AbsolutePath,
 } as const;
 
+export const NOTES_DIRECTORY = "/Documents/Notes" as AbsolutePath;
 export const NOTES_FILE_EXTENSION = ".md" as const;

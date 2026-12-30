@@ -1,7 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
 import { useOSStore } from "@/processes";
-import { dispatchFilesFocusNodeRequest } from "@/shared/lib/os-events/files-os-events";
-import { openAppById } from "@/shared/lib/os-actions/os-actions";
 import type { WindowPosition } from "@/entities/window";
 import type {
   ContextMenuTarget,
@@ -284,11 +282,7 @@ export function useDesktopContextMenu() {
 
             const nodeId = getNodeIdFromTarget(target);
             if (nodeId) {
-              dispatchFilesFocusNodeRequest({
-                nodeId,
-                source: "desktop-context-menu",
-              });
-              await openAppById("files");
+              await useOSStore.getState().openNode(nodeId);
             }
             break;
           }
@@ -353,11 +347,7 @@ export function useDesktopContextMenu() {
             if (!target) break;
             const nodeId = getNodeIdFromTarget(target);
             if (nodeId) {
-              dispatchFilesFocusNodeRequest({
-                nodeId,
-                source: "desktop-context-menu",
-              });
-              await openAppById("files");
+              await useOSStore.getState().revealNode(nodeId);
             }
             break;
           }

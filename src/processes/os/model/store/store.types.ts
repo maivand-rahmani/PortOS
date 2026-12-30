@@ -73,7 +73,19 @@ export type OSStore = AppRegistryState &
     switchWorkspace: (workspaceId: WorkspaceId) => void;
     cycleWorkspace: (direction: 1 | -1) => void;
     createDesktop: () => void;
-    launchApp: (appId: string, bounds?: DesktopBounds) => Promise<string | null>;
+    appLoadErrors: Record<string, string>;
+    /** What each window's app needs to restore itself, such as an open file id. */
+    windowState: Record<string, Record<string, unknown>>;
+    registerApps: (apps: AppConfig[]) => void;
+    patchWindowState: (windowId: string, patch: Record<string, unknown>) => void;
+    launchApp: (
+      appId: string,
+      bounds?: DesktopBounds,
+      initialState?: Record<string, unknown>,
+    ) => Promise<string | null>;
+    openNode: (nodeId: string) => Promise<string | null>;
+    revealNode: (nodeId: string) => Promise<string | null>;
+    requestCloseWindow: (windowId: string) => Promise<void>;
     activateApp: (appId: string, bounds?: DesktopBounds) => Promise<string | null>;
     loadAppComponent: (appId: string) => Promise<LoadedAppMap[string] | null>;
     closeWindow: (windowId: string) => void;
@@ -125,8 +137,9 @@ export type OSStore = AppRegistryState &
       name: string,
     ) => Promise<FileSystemNode | null>;
     fsReadContent: (nodeId: string) => Promise<string | null>;
-    fsWriteContent: (nodeId: string, content: string) => Promise<void>;
     fsDeleteNode: (nodeId: string) => Promise<void>;
+    fsRestoreNode: (nodeId: string) => Promise<void>;
+    fsEmptyTrash: () => Promise<void>;
     fsRenameNode: (nodeId: string, newName: string) => Promise<void>;
     fsMoveNode: (nodeId: string, newParentId: string) => Promise<void>;
     fsCopyNode: (
@@ -139,7 +152,6 @@ export type OSStore = AppRegistryState &
     fsCopy: (nodeIds: string[]) => void;
     fsPaste: (targetParentId: string) => Promise<void>;
     fsClearClipboard: () => void;
-    fsSetActiveFile: (nodeId: string | null) => void;
     beginFileDrag: (nodeId: string, pointer: WindowPosition) => void;
     updateFileDrag: (pointer: WindowPosition) => void;
     setFileDropTarget: (target: FileDropTarget | null) => void;

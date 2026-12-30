@@ -2,10 +2,10 @@ import type { AppConfig } from "@/entities/app";
 import type { ProcessInstance } from "@/entities/process";
 import type { WindowInstance } from "@/entities/window";
 
+import { openAppWith } from "@/processes/os/sdk";
 import {
   focusWindowById,
   openNotesWithRequest,
-  openTerminalWithCommand,
   restoreWindowById,
   terminateProcessById,
 } from "@/shared/lib";
@@ -69,10 +69,7 @@ export async function handoffRuntimeTargetToTerminal(target: {
 }) {
   const command = target.window ? `focus ${target.window.id}` : target.process ? `kill ${target.process.id}` : "sysinfo";
 
-  return openTerminalWithCommand(command, {
-    execute: false,
-    source: "System Info target handoff",
-  });
+  return openAppWith("terminal", { prefill: command });
 }
 
 function buildIncidentSnapshotBody(

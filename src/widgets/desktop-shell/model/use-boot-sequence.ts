@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useReducedMotion } from "framer-motion";
 import { useOSStore } from "@/processes";
-import { runDataMigration } from "@/shared/lib/fs/fs-migration";
+import { runMigrations } from "@/processes/os/model/files/migrations";
 import { BOOT_PHASE_DURATIONS, BOOT_PROGRESS_KEYFRAMES, BOOT_SESSION_KEY } from "./desktop-shell.constants";
 import type { OSBootPhase } from "@/processes";
 
@@ -28,7 +28,7 @@ export function useBootSequence(
     if (typeof window !== "undefined" && sessionStorage.getItem(BOOT_SESSION_KEY)) {
       // Fast boot: skip cinematic sequence, still hydrate data
       const fastBootHydration = hydrateFileSystem()
-        .then(() => runDataMigration())
+        .then(() => runMigrations())
         .catch((err) => {
           console.error("Boot hydration failed:", err);
           useOSStore.getState().pushNotification({
@@ -84,7 +84,7 @@ export function useBootSequence(
 
     // Start hydration in parallel with logo animation
     const hydrationPromise = hydrateFileSystem()
-      .then(() => runDataMigration())
+      .then(() => runMigrations())
       .catch((err) => {
         console.error("Boot hydration failed:", err);
         useOSStore.getState().pushNotification({

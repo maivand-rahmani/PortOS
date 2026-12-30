@@ -1,9 +1,12 @@
 import type { AppConfig } from "@/entities/app";
 
+import { openFileCommand } from "../shared/open-command";
 import EditorIcon from "./icon";
 
 export const editorAppConfig: AppConfig = {
   id: "editor",
+  opens: ["txt", "md", "json", "csv", "html", "css", "ts", "tsx", "js", "jsx", "text/*"],
+  commands: [openFileCommand("edit", "Open a file in the Editor")],
   name: "Editor",
   description:
     "Document editor with support for plain text, Markdown, JSON, and code files.",

@@ -13,7 +13,7 @@ import {
   type SystemShortcutBinding,
 } from "@/processes";
 import type { Wallpaper } from "@/shared/lib/app-data/wallpapers";
-import * as idb from "@/shared/lib/fs/idb-storage";
+import { files } from "@/processes/os/model/files";
 
 import type { OSSettings } from "./settings.types";
 
@@ -94,7 +94,7 @@ export function useSettingsApp(): UseSettingsAppResult {
       return;
     }
 
-    const data = await idb.exportAll();
+    const data = await files.exportAll();
     const json = JSON.stringify(data, null, 2);
     const blob = new Blob([json], { type: "application/json" });
     const url = URL.createObjectURL(blob);
@@ -111,7 +111,7 @@ export function useSettingsApp(): UseSettingsAppResult {
       return;
     }
 
-    await idb.clearAll();
+    await files.clearAll();
     window.location.reload();
   }, []);
 

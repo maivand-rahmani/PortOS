@@ -1,5 +1,5 @@
 import { PERSISTED_FILE_PATHS } from "@/shared/lib/fs/fs-paths";
-import { readFsJsonAtPath } from "@/shared/lib/fs/fs-file-storage";
+import { readJsonAtPath } from "@/processes/os/model/files/path-files";
 
 import {
   DEFAULT_OS_SETTINGS,
@@ -82,7 +82,7 @@ function normalizeSettings(stored: Partial<OSSettings> | null | undefined): OSSe
 }
 
 async function readWallpaperPreferences(): Promise<WallpaperPreferences> {
-  const stored = await readFsJsonAtPath<WallpaperPreferences>(
+  const stored = await readJsonAtPath<WallpaperPreferences>(
     PERSISTED_FILE_PATHS.settingsWallpaper,
   );
 
@@ -96,7 +96,7 @@ async function readWallpaperPreferences(): Promise<WallpaperPreferences> {
 }
 
 export async function loadSettings(): Promise<OSSettings> {
-  const stored = await readFsJsonAtPath<Partial<OSSettings>>(
+  const stored = await readJsonAtPath<Partial<OSSettings>>(
     PERSISTED_FILE_PATHS.settingsPreferences,
   );
 

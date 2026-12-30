@@ -14,6 +14,7 @@ export function useSessionPersistence(desktopBounds: DesktopBounds | null) {
   const sessionHydrated = useOSStore((state) => state.sessionHydrated);
   const hydrateSession = useOSStore((state) => state.hydrateSession);
   const persistSessionSnapshot = useOSStore((state) => state.persistSessionSnapshot);
+  const windowState = useOSStore((state) => state.windowState);
 
   useEffect(() => {
     if (desktopBounds && !sessionHydrated) {
@@ -35,10 +36,11 @@ export function useSessionPersistence(desktopBounds: DesktopBounds | null) {
           windows: state.windows,
           activeWindowId: state.activeWindowId,
           currentWorkspaceId: state.currentWorkspaceId,
+          windowState: state.windowState,
         }),
       );
     }, 260);
 
     return () => window.clearTimeout(timeoutId);
-  }, [activeWindowId, bootPhase, currentWorkspaceId, persistSessionSnapshot, sessionHydrated, windows]);
+  }, [activeWindowId, bootPhase, currentWorkspaceId, persistSessionSnapshot, sessionHydrated, windowState, windows]);
 }
