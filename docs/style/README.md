@@ -16,6 +16,7 @@ All colours and sizes are CSS variables in `src/app/globals.css`, mapped into Ta
 | `mac-menu`, `mac-dock`, `mac-menubar` | Liquid Glass surfaces; their opacity follows `--glass` (Settings > Appearance) |
 | `shadow-control`, `shadow-mac-active`, `shadow-mac-idle` | glass controls and window depth |
 | `accent` | selection and primary actions |
+| `status-ok`, `status-wait`, `status-error` | state dots and error text |
 
 Every token has a light and a dark value, and dark is the default appearance. The font is the system stack (`--font-mac`), 13px by default.
 

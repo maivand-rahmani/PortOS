@@ -3,7 +3,7 @@ export type GuestEntry = {
   type: "file" | "dir";
   /** Stays the same when the file is renamed, so a rename is not seen as delete and create. */
   ino: number;
-  /** A file's content. Null when it can't be a PortOS file: not text, or too big. */
+  /** A file's content. Null when it isn't text, or is too big to look at. */
   text: string | null;
 };
 
@@ -17,3 +17,9 @@ export type Guest = {
   remove: (path: string) => Promise<void>;
   move: (from: string, to: string) => Promise<void>;
 };
+
+const MAX_COPIED = 2 * 1024 * 1024;
+
+/** Whether text written in Linux can become a PortOS file. */
+export const isCopyable = (text: string | null): text is string =>
+  text !== null && text.length <= MAX_COPIED && !text.includes("\0");

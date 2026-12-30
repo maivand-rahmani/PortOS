@@ -15,6 +15,7 @@ import { createFileSync } from "./sync";
 import type { Machine } from "./v86";
 
 const TICK_MS = 1500;
+const QUIET_MS = 300;
 /** A quiet system is still checked this often, for programs that write without printing. */
 const IDLE_MS = 10_000;
 const encoder = new TextEncoder();
@@ -62,6 +63,14 @@ const syncLatest = async () => {
   await syncLinuxFiles();
 };
 
+let soon: ReturnType<typeof setTimeout> | undefined;
+
+/** Syncs right after a terminal goes quiet, so a reload just after a command loses nothing. */
+const syncWhenQuiet = () => {
+  clearTimeout(soon);
+  soon = setTimeout(() => void syncLinuxFiles(), QUIET_MS);
+};
+
 const tick = async () => {
   if (filesChanged || consoles.some((target) => target.active) || Date.now() - lastSync > IDLE_MS) {
     await syncLinuxFiles();
@@ -96,6 +105,11 @@ const fail = (machine: Machine | null) => {
   }
 };
 
+const print = (port: number, byte: number) => {
+  receive(consoles[port], byte);
+  syncWhenQuiet();
+};
+
 async function boot() {
   useLinuxStatus.setState({ phase: "starting", step: "Loading the emulator", progress: 2, log: [], issues: [] });
 
@@ -114,10 +128,10 @@ async function boot() {
   machine.add_listener("download-error", () => fail(machine));
   // The first port prints the kernel's messages, then becomes a terminal.
   machine.add_listener("serial0-output-byte", (byte) =>
-    shellsStarted ? receive(consoles[0], byte) : bootLog(byte),
+    shellsStarted ? print(0, byte) : bootLog(byte),
   );
-  machine.add_listener("serial1-output-byte", (byte) => receive(consoles[1], byte));
-  machine.add_listener("serial2-output-byte", (byte) => receive(consoles[2], byte));
+  machine.add_listener("serial1-output-byte", (byte) => print(1, byte));
+  machine.add_listener("serial2-output-byte", (byte) => print(2, byte));
   machine.add_listener("virtio-console0-output-bytes", (bytes) => {
     const lines = (request + decoder.decode(bytes)).split("\n");
 

@@ -7,11 +7,13 @@
  */
 import { FsError, type FileService } from "../files";
 
-import type { Guest, GuestEntry } from "./guest";
+import { isCopyable, type Guest, type GuestEntry } from "./guest";
 import { readHostTree, type HostEntry } from "./host";
 import { copyPath, depth, isUnder, nameOf, parentOf } from "./paths";
 
 type Synced = { type: "file" | "dir"; id: string; version: number; ino: number; text: string };
+
+const NOT_COPIED = "not copied to PortOS, it isn't a text file under 2 MB.";
 
 type Pass = {
   host: Map<string, HostEntry>;
@@ -185,8 +187,9 @@ export function createFileSync(files: FileService, guest: Guest) {
             pass.host.delete(path);
             await files.trash(base.id);
           }
-        } else if (linux.text === null && base.type === "file") {
-          issues.push(`${path}: not copied to PortOS, it isn't a text file under 2 MB.`);
+        } else if (linuxChanged && !isCopyable(linux.text)) {
+          // Left as it is on both sides: PortOS can't take what Linux has now.
+          issues.push(`${path}: ${NOT_COPIED}`);
         } else if (hostChanged) {
           const text = await hostText(base.id);
 
@@ -220,8 +223,8 @@ export function createFileSync(files: FileService, guest: Guest) {
         }
 
         if (linux && entry.type === "file" && linux.text !== text) {
-          if (linux.text === null) {
-            throw new FsError("invalid", "Linux has a different file here that isn't text.");
+          if (!isCopyable(linux.text)) {
+            throw new FsError("invalid", "Linux has a different file here that PortOS can't take.");
           }
 
           await keepBoth(pass, path, entry.id, linux.text);
@@ -241,8 +244,8 @@ export function createFileSync(files: FileService, guest: Guest) {
         continue;
       }
 
-      if (entry.type === "file" && entry.text === null) {
-        issues.push(`${path}: not copied to PortOS, it isn't a text file under 2 MB.`);
+      if (entry.type === "file" && !isCopyable(entry.text)) {
+        issues.push(`${path}: ${NOT_COPIED}`);
         continue;
       }
 

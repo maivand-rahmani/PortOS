@@ -3,7 +3,8 @@ import type { Guest, GuestEntry } from "./guest";
 import { nameOf, parentOf } from "./paths";
 import type { GuestDisk } from "./v86";
 
-const MAX_BYTES = 2 * 1024 * 1024;
+/** Larger files aren't read on every pass. Far above what is copied to PortOS. */
+const MAX_BYTES = 16 * 1024 * 1024;
 const FILE_TYPE = 0o170000;
 const DIRECTORY = 0o040000;
 const REGULAR = 0o100000;
@@ -50,7 +51,7 @@ export function createGuestFs(disk: GuestDisk): GuestFs {
 
     const bytes = size ? await disk.Read(id, 0, size) : new Uint8Array();
 
-    if (!bytes || bytes.includes(0)) {
+    if (!bytes) {
       return null;
     }
 
