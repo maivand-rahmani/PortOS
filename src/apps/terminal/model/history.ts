@@ -1,5 +1,4 @@
-import { readJsonAtPath, writeJsonAtPath } from "@/processes/os/model/files/path-files";
-import { PERSISTED_FILE_PATHS } from "@/shared/lib/fs/fs-paths";
+import { PERSISTED_FILE_PATHS, readJsonAtPath, writeJsonAtPath } from "@/processes/os/sdk/files";
 
 const LIMIT = 200;
 

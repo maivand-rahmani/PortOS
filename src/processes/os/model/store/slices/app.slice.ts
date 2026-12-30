@@ -2,6 +2,7 @@ import type { StateCreator } from "zustand";
 import type { OSStore } from "../store.types";
 import type { AppConfig } from "@/entities/app";
 import { isTextMime } from "@/entities/file-system";
+import { isDefinedApp } from "../../../sdk/define-app";
 import { createAppRegistryModel, indexAppConfigs, loadAppModule } from "../../app-registry";
 import {
   createProcessManagerModel,
@@ -85,6 +86,12 @@ export const createAppSlice: StateCreator<OSStore, [], [], AppSlice> = (set, get
     windowState: {},
 
     registerApps: (apps) => {
+      const stranger = apps.find((app) => !isDefinedApp(app));
+
+      if (stranger) {
+        throw new Error(`App "${stranger.id}" was not made with defineApp().`);
+      }
+
       const appMap = indexAppConfigs(apps);
 
       if (Object.keys(appMap).length !== apps.length) {

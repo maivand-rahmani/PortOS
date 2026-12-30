@@ -1,5 +1,5 @@
 import type { AppCommand } from "@/entities/command";
-import { useOSStore } from "@/processes/os/model/store/store";
+import { openNode } from "@/processes/os/sdk/windows";
 
 /** A command that opens one file, creating it first when it doesn't exist. */
 export function openFileCommand(name: string, summary: string): AppCommand {
@@ -30,7 +30,7 @@ export function openFileCommand(name: string, summary: string): AppCommand {
         node = await files.createFile(parent.id, path.slice(slash + 1));
       }
 
-      await useOSStore.getState().openNode(node.id);
+      await openNode(node.id);
 
       return 0;
     },

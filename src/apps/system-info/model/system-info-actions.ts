@@ -2,13 +2,7 @@ import type { AppConfig } from "@/entities/app";
 import type { ProcessInstance } from "@/entities/process";
 import type { WindowInstance } from "@/entities/window";
 
-import { openAppWith } from "@/processes/os/sdk";
-import {
-  focusWindowById,
-  openNotesWithRequest,
-  restoreWindowById,
-  terminateProcessById,
-} from "@/shared/lib";
+import { openAppWith, showWindow, terminateProcess } from "@/processes/os/sdk";
 
 import type {
   RuntimeDiagnostic,
@@ -48,11 +42,7 @@ export async function spotlightRuntimeWindow(window: RuntimeWindowRow | null) {
     return;
   }
 
-  if (window.state === "Minimized") {
-    restoreWindowById(window.id);
-  }
-
-  focusWindowById(window.id);
+  showWindow(window.id);
 }
 
 export async function terminateRuntimeProcess(process: RuntimeProcessRow | null) {
@@ -60,7 +50,7 @@ export async function terminateRuntimeProcess(process: RuntimeProcessRow | null)
     return;
   }
 
-  terminateProcessById(process.id);
+  terminateProcess(process.id);
 }
 
 export async function handoffRuntimeTargetToTerminal(target: {
@@ -127,13 +117,15 @@ export async function exportIncidentSnapshotToNotes(
     minute: "2-digit",
   });
 
-  return openNotesWithRequest({
-    mode: "create",
-    title: `Incident Snapshot - ${timestamp}`,
-    body: buildIncidentSnapshotBody(context, diagnostic, target),
-    tags: ["system-info", "runtime", "incident"],
-    pinned: diagnostic?.severity === "critical",
-    selectAfterWrite: true,
-    source: "System Info incident snapshot",
+  return openAppWith("notes", {
+    request: {
+      mode: "create",
+      title: `Incident Snapshot - ${timestamp}`,
+      body: buildIncidentSnapshotBody(context, diagnostic, target),
+      tags: ["system-info", "runtime", "incident"],
+      pinned: diagnostic?.severity === "critical",
+      selectAfterWrite: true,
+      source: "System Info incident snapshot",
+    },
   });
 }

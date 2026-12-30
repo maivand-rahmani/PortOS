@@ -1,8 +1,8 @@
-import type { AppConfig } from "@/entities/app";
+import { defineApp } from "@/processes/os/sdk/define-app";
 
 import TerminalIcon from "./icon";
 
-export const terminalAppConfig: AppConfig = {
+export const terminalAppConfig = defineApp({
   id: "terminal",
   name: "Terminal",
   description: "Shell commands for files, windows, and processes.",
@@ -19,4 +19,4 @@ export const terminalAppConfig: AppConfig = {
 
     return { component: appModule.TerminalApp };
   },
-};
+});

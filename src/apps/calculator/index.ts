@@ -1,9 +1,9 @@
-import type { AppConfig } from "@/entities/app";
+import { defineApp } from "@/processes/os/sdk/define-app";
 
 import { calcCommand } from "./commands";
 import CalculatorIcon from "./icon";
 
-export const calculatorAppConfig: AppConfig = {
+export const calculatorAppConfig = defineApp({
   id: "calculator",
   commands: [calcCommand],
   name: "Calculator",
@@ -22,4 +22,4 @@ export const calculatorAppConfig: AppConfig = {
 
     return { component: appModule.CalculatorApp };
   },
-};
+});

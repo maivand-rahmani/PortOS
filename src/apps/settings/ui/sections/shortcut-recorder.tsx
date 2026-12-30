@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { ShortcutBinding, ShortcutModifier, ShortcutSequenceKey } from "@/processes";
+import type { ShortcutBinding, ShortcutModifier, ShortcutSequenceKey } from "@/processes/os/sdk";
 
 const MODIFIER_MAP: Record<string, ShortcutModifier> = {
   Meta: "meta",

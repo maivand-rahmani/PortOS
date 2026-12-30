@@ -3,7 +3,7 @@
 import { useMemo, useSyncExternalStore } from "react";
 
 import { useOSStore } from "@/processes";
-import { ACCENT_COLOR_MAP } from "@/apps/settings/model/settings.types";
+import { ACCENT_COLOR_MAP } from "@/processes/os/model/settings/settings.types";
 import type { GlassSettings } from "@/shared/ui/glass";
 
 function subscribeToTheme(onChange: () => void) {

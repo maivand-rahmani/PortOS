@@ -1,7 +1,7 @@
 // ── OS Settings Types ────────────────────────────────────────────────────────
 
-import type { SystemShortcutBindings } from "@/processes/os/model/shortcut-manager/shortcut-manager.types";
-import { DEFAULT_SYSTEM_SHORTCUT_BINDINGS } from "@/processes/os/model/shortcut-manager";
+import type { SystemShortcutBindings } from "../shortcut-manager/shortcut-manager.types";
+import { DEFAULT_SYSTEM_SHORTCUT_BINDINGS } from "../shortcut-manager";
 
 export type ColorScheme = "light" | "dark" | "system";
 

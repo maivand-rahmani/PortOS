@@ -4,7 +4,7 @@ import { createElement, useState } from "react";
 import { AppWindow, NotebookPen, OctagonX, SquareTerminal } from "lucide-react";
 
 import type { AppComponentProps } from "@/entities/app";
-import { useOSStore } from "@/processes";
+import { useAppIcon } from "@/processes/os/sdk";
 import { IconButton, Segmented, Toolbar, ToolbarGroup, ToolbarTitle } from "@/shared/ui/mac";
 
 import { useSystemInfoController } from "../model/use-system-info-controller";
@@ -13,14 +13,14 @@ import { SystemInfoTable } from "./system-info-table";
 type View = "processes" | "windows";
 
 function AppGlyph({ appId }: { appId: string }) {
-  const Icon = useOSStore((state) => state.apps.find((app) => app.id === appId)?.icon);
+  const Icon = useAppIcon(appId);
 
   return Icon ? createElement(Icon, { className: "h-4 w-4 shrink-0", "aria-hidden": true }) : null;
 }
 
 export function SystemInfoApp({ windowId }: AppComponentProps) {
   const [view, setView] = useState<View>("processes");
-  const controller = useSystemInfoController({ windowId });
+  const controller = useSystemInfoController();
   const { content, selectedProcess, setSelectedProcessId } = controller;
   const { headlineStats, processRows, windowRows } = content;
 

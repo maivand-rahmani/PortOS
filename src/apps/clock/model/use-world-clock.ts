@@ -1,11 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { useOSStore } from "@/processes";
-import {
-  CLOCK_FOCUS_REQUEST_EVENT,
-  type ClockFocusRequest,
-  consumeClockFocusRequest,
-} from "@/shared/lib/os-events/clock-os-events";
+import { useFileTree } from "@/processes/os/sdk";
 
 import {
   getBrowserTimeZone,
@@ -19,12 +14,11 @@ import { getClockTimeZoneOptions, getDefaultClockTimeZones, type ClockTimeZoneOp
 const clockOptions = getClockTimeZoneOptions();
 const defaultTimeZones = getDefaultClockTimeZones(clockOptions).map((city) => city.timeZone);
 
-export function useWorldClock(windowId: string) {
-  const fsHydrated = useOSStore((state) => state.fsHydrated);
+export function useWorldClock() {
+  const { ready: fsHydrated } = useFileTree();
   const [timeZones, setTimeZones] = useState<string[]>(defaultTimeZones);
   const [browserTimeZone, setBrowserTimeZone] = useState(getBrowserTimeZone);
   const [highlighted, setHighlighted] = useState<string | null>(null);
-  const [requested, setRequested] = useState<string | null>(null);
   const [query, setQuery] = useState("");
 
   useEffect(() => subscribeToBrowserTimeZone(() => setBrowserTimeZone(getBrowserTimeZone())), []);
@@ -44,24 +38,6 @@ export function useWorldClock(windowId: string) {
   }, [fsHydrated]);
 
   useEffect(() => {
-    const apply = (detail: ClockFocusRequest | null) => {
-      if (!detail?.timeZone || (detail.targetWindowId && detail.targetWindowId !== windowId)) {
-        return;
-      }
-
-      setRequested(detail.timeZone);
-      setHighlighted(detail.highlight === false ? null : detail.timeZone);
-      setQuery("");
-    };
-    const handle = (event: Event) => apply((event as CustomEvent<ClockFocusRequest>).detail);
-
-    apply(consumeClockFocusRequest(windowId));
-    window.addEventListener(CLOCK_FOCUS_REQUEST_EVENT, handle);
-
-    return () => window.removeEventListener(CLOCK_FOCUS_REQUEST_EVENT, handle);
-  }, [windowId]);
-
-  useEffect(() => {
     if (!highlighted) {
       return;
     }
@@ -71,14 +47,13 @@ export function useWorldClock(windowId: string) {
     return () => window.clearTimeout(timeoutId);
   }, [highlighted]);
 
-  const cities = useMemo(() => {
-    // A city asked for by another app is shown first, without being saved.
-    const shown = requested && !timeZones.includes(requested) ? [requested, ...timeZones] : timeZones;
-
-    return shown
-      .map((timeZone) => clockOptions.find((option) => option.timeZone === timeZone))
-      .filter((option): option is ClockTimeZoneOption => Boolean(option));
-  }, [requested, timeZones]);
+  const cities = useMemo(
+    () =>
+      timeZones
+        .map((timeZone) => clockOptions.find((option) => option.timeZone === timeZone))
+        .filter((option): option is ClockTimeZoneOption => Boolean(option)),
+    [timeZones],
+  );
 
   const results = useMemo(() => {
     const normalized = query.trim().toLowerCase();
@@ -104,10 +79,6 @@ export function useWorldClock(windowId: string) {
   };
 
   const removeCity = (timeZone: string) => {
-    if (requested === timeZone) {
-      setRequested(null);
-    }
-
     commit(timeZones.filter((item) => item !== timeZone));
   };
 

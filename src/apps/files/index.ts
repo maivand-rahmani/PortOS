@@ -1,8 +1,8 @@
-import type { AppConfig } from "@/entities/app";
+import { defineApp } from "@/processes/os/sdk/define-app";
 
 import FilesIcon from "./icon";
 
-export const filesAppConfig: AppConfig = {
+export const filesAppConfig = defineApp({
   id: "files",
   opensFolders: true,
   name: "Files",
@@ -21,4 +21,4 @@ export const filesAppConfig: AppConfig = {
 
     return { component: appModule.FilesApp };
   },
-};
+});

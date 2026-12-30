@@ -1,17 +1,15 @@
 import { useCallback, useMemo } from "react";
 
 import { isTextMime, type FileNode } from "@/entities/file-system";
-import { useOSStore } from "@/processes";
-import { getNodePath } from "@/processes/os/model/file-system";
+import { getNodePath, useFileManager, useFileTree } from "@/processes/os/sdk";
 
 const DOCUMENTS_DIR_ID = "dir-documents";
 const RECENT_LIMIT = 5;
 
 /** What the Editor offers before a file is open: a new document and recent files. */
 export function useEditorStart(openFile: (nodeId: string) => unknown) {
-  const fsNodes = useOSStore((s) => s.fsNodes);
-  const fsNodeMap = useOSStore((s) => s.fsNodeMap);
-  const fsCreateFile = useOSStore((s) => s.fsCreateFile);
+  const { nodes: fsNodes, nodeMap: fsNodeMap } = useFileTree();
+  const { createFile: fsCreateFile } = useFileManager();
 
   const recentFiles = useMemo(
     () =>

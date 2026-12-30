@@ -1,6 +1,5 @@
-import type { FileNode } from "../../../entities/file-system";
-import type { FsError } from "../../../processes/os/model/files/errors";
-import type { FileService } from "../../../processes/os/model/files/file-service";
+import type { FileNode } from "@/entities/file-system";
+import type { FileService, FsError } from "@/processes/os/sdk";
 
 /**
  * Why the file on disk and the open buffer can't simply be saved:

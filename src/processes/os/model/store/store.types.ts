@@ -1,7 +1,7 @@
 import type { AppConfig, AppConfigMap, LoadedAppMap } from "@/entities/app";
 import type { DesktopBounds } from "@/entities/window";
 import type { Wallpaper } from "@/shared/lib/app-data/wallpapers";
-import type { OSSettings } from "@/apps/settings/model/settings.types";
+import type { OSSettings } from "@/processes/os/model/settings/settings.types";
 import type { AppRegistryState } from "../app-registry";
 import type { ProcessManagerState } from "../process-manager";
 import type { WindowManagerState } from "../window-manager";

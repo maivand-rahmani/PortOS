@@ -27,7 +27,7 @@ export function ClockApp({ windowId }: AppComponentProps) {
   const [tab, setTab] = useState<(typeof TABS)[number]["value"]>("world");
   const [use24Hour, setUse24Hour] = useState(true);
   const now = useNow(1000);
-  const world = useWorldClock(windowId);
+  const world = useWorldClock();
   const planner = usePlanner(world.cities, world.browserTimeZone, use24Hour);
   const stopwatch = useStopwatch();
   const timer = useTimer();

@@ -5,12 +5,12 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import {
   addWindowCleanup,
   files,
+  useAppRequest,
   useCloseGuard,
   useFileTree,
   useIsActiveWindow,
   useUnsavedWork,
 } from "@/processes/os/sdk";
-import { NOTES_EXTERNAL_REQUEST_EVENT, consumeNotesExternalRequest } from "@/shared/lib";
 
 import { createNotesSaver } from "./notes-saver";
 import {
@@ -239,56 +239,30 @@ export function useNotesApp(windowId: string) {
     setEvent("Moved to Trash");
   };
 
-  useEffect(() => {
-    if (!notesHydrated) {
-      return;
+  // Other apps ask for notes to be written.
+  useAppRequest<NotesExternalRequestDetail>(windowId, notesHydrated, (detail) => {
+    let nextActiveNoteId: string | null = null;
+
+    updateNotes((current) => {
+      const result = applyNotesExternalRequest(current, detail);
+
+      nextActiveNoteId = detail.selectAfterWrite === false ? null : result.note.id;
+
+      return result.notes;
+    });
+
+    if (nextActiveNoteId) {
+      setActiveNoteId(nextActiveNoteId);
     }
 
-    const applyExternalRequest = (detail: NotesExternalRequestDetail | null) => {
-      if (!detail) {
-        return;
-      }
-
-      let nextActiveNoteId: string | null = null;
-
-      updateNotes((current) => {
-        const result = applyNotesExternalRequest(current, detail);
-
-        nextActiveNoteId = detail.selectAfterWrite === false ? null : result.note.id;
-
-        return result.notes;
-      });
-
-      if (nextActiveNoteId) {
-        setActiveNoteId(nextActiveNoteId);
-      }
-
-      setEvent(
-        detail.mode === "replace"
-          ? `Replaced from ${detail.source ?? "external request"}`
-          : detail.mode === "upsert"
+    setEvent(
+      detail.mode === "replace"
+        ? `Replaced from ${detail.source ?? "external request"}`
+        : detail.mode === "upsert"
           ? `Updated from ${detail.source ?? "external request"}`
           : `Added from ${detail.source ?? "external request"}`,
-      );
-    };
-
-    const handleExternalRequest = (event: Event) => {
-      const detail = (event as CustomEvent<NotesExternalRequestDetail>).detail;
-
-      if (detail.targetWindowId && detail.targetWindowId !== windowId) {
-        return;
-      }
-
-      applyExternalRequest(detail);
-    };
-
-    applyExternalRequest(consumeNotesExternalRequest(windowId));
-    window.addEventListener(NOTES_EXTERNAL_REQUEST_EVENT, handleExternalRequest);
-
-    return () => {
-      window.removeEventListener(NOTES_EXTERNAL_REQUEST_EVENT, handleExternalRequest);
-    };
-  }, [notesHydrated, updateNotes, windowId]);
+    );
+  });
 
   useEffect(() => {
     if (!isActiveWindow) {

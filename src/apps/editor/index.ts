@@ -1,9 +1,9 @@
-import type { AppConfig } from "@/entities/app";
+import { defineApp } from "@/processes/os/sdk/define-app";
 
 import { openFileCommand } from "../shared/open-command";
 import EditorIcon from "./icon";
 
-export const editorAppConfig: AppConfig = {
+export const editorAppConfig = defineApp({
   id: "editor",
   opens: ["txt", "md", "json", "csv", "html", "css", "ts", "tsx", "js", "jsx", "text/*"],
   commands: [openFileCommand("edit", "Open a file in the Editor")],
@@ -23,4 +23,4 @@ export const editorAppConfig: AppConfig = {
 
     return { component: appModule.EditorApp };
   },
-};
+});

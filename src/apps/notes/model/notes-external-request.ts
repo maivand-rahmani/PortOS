@@ -1,6 +1,6 @@
-import type { NotesExternalRequestDetail } from "@/shared/lib/os-events/notes-os-events";
+import type { NotesExternalRequestDetail } from "@/entities/notes-request";
 
-export type { NotesExternalRequestDetail } from "@/shared/lib/os-events/notes-os-events";
+export type { NotesExternalRequestDetail } from "@/entities/notes-request";
 
 import { createPrefilledNote, type NoteItem } from "./notes-storage";
 

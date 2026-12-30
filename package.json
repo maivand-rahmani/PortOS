@@ -4,6 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "check:apps": "eslint src/apps && tsx --test tests/app-boundaries.test.ts",
+    "prebuild": "npm run check:apps",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",

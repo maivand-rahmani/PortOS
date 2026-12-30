@@ -12,39 +12,5 @@ export {
   SYSTEM_USER_DIRECTORIES,
   SYSTEM_USER_ROOT,
 } from "./fs/fs-paths";
-export {
-  CLOCK_FOCUS_REQUEST_EVENT,
-  consumeClockFocusRequest,
-  dispatchClockFocusRequest,
-  type ClockFocusRequest,
-} from "./os-events/clock-os-events";
-export {
-  NOTES_EXTERNAL_REQUEST_EVENT,
-  consumeNotesExternalRequest,
-  dispatchNotesExternalRequest,
-  type NotesExternalRequestDetail,
-  type NotesExternalRequestMode,
-} from "./os-events/notes-os-events";
-export {
-  SYSTEM_INFO_EXTERNAL_REQUEST_EVENT,
-  consumeSystemInfoExternalRequest,
-  dispatchSystemInfoExternalRequest,
-  type SystemInfoExternalRequestDetail,
-  type SystemInfoExternalSection,
-} from "./os-events/system-info-os-events";
 export { calculateExpression } from "./app-data/app-logic";
 export { slugifyDocsHeading } from "./app-data/docs";
-export {
-  closeWindowById,
-  focusOrOpenAppById,
-  focusWindowById,
-  getRuntimeSnapshot,
-  maximizeWindowById,
-  minimizeWindowById,
-  openAppById,
-  openClockWithFocus,
-  openNotesWithRequest,
-  openSystemInfoWithRequest,
-  restoreWindowById,
-  terminateProcessById,
-} from "./os-actions/os-actions";

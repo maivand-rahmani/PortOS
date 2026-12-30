@@ -1,8 +1,8 @@
-import type { AppConfig } from "@/entities/app";
+import { defineApp } from "@/processes/os/sdk/define-app";
 
 import DocsIcon from "./icon";
 
-export const docsAppConfig: AppConfig = {
+export const docsAppConfig = defineApp({
   id: "docs",
   name: "Docs",
   description: "Project documentation viewer.",
@@ -20,4 +20,4 @@ export const docsAppConfig: AppConfig = {
 
     return { component: appModule.DocsApp };
   },
-};
+});

@@ -2,18 +2,20 @@
 
 import { useCallback, useMemo, useState } from "react";
 
-import { useOSStore } from "@/processes";
 import type {
   AbsolutePath,
   FileSystemNode,
 } from "@/entities/file-system";
 import {
-  getNodePath,
   getAncestors,
   getChildrenModel,
+  getNodePath,
   getRootNodesModel,
-} from "@/processes/os/model/file-system";
-import { openNode as openNodeInItsApp, useWindowState } from "@/processes/os/sdk";
+  openNode as openNodeInItsApp,
+  useFileManager,
+  useFileTree,
+  useWindowState,
+} from "@/processes/os/sdk";
 
 // ── Types ───────────────────────────────────────────────
 
@@ -97,27 +99,25 @@ const ROOT_DIR_IDS = [
 ];
 
 export function useFilesApp(windowId: string) {
-  const fsNodes = useOSStore((s) => s.fsNodes);
-  const fsNodeMap = useOSStore((s) => s.fsNodeMap);
-  const fsChildMap = useOSStore((s) => s.fsChildMap);
-  const fsHydrated = useOSStore((s) => s.fsHydrated);
-  const fsClipboard = useOSStore((s) => s.fsClipboard);
-  const fsSearchResults = useOSStore((s) => s.fsSearchResults);
-
-  const fsCreateFile = useOSStore((s) => s.fsCreateFile);
-  const fsCreateDirectory = useOSStore((s) => s.fsCreateDirectory);
-  const fsReadContent = useOSStore((s) => s.fsReadContent);
-  const fsRestoreNode = useOSStore((s) => s.fsRestoreNode);
-  const fsEmptyTrash = useOSStore((s) => s.fsEmptyTrash);
-  const fsDeleteNode = useOSStore((s) => s.fsDeleteNode);
-  const fsRenameNode = useOSStore((s) => s.fsRenameNode);
-  const fsMoveNode = useOSStore((s) => s.fsMoveNode);
-  const fsSearch = useOSStore((s) => s.fsSearch);
-  const fsClearSearch = useOSStore((s) => s.fsClearSearch);
-  const fsCut = useOSStore((s) => s.fsCut);
-  const fsCopy = useOSStore((s) => s.fsCopy);
-  const fsPaste = useOSStore((s) => s.fsPaste);
-  const beginFileDrag = useOSStore((s) => s.beginFileDrag);
+  const { nodes: fsNodes, nodeMap: fsNodeMap, childMap: fsChildMap, ready: fsHydrated } = useFileTree();
+  const {
+    clipboard: fsClipboard,
+    searchResults: fsSearchResults,
+    createFile: fsCreateFile,
+    createDirectory: fsCreateDirectory,
+    readText: fsReadContent,
+    restore: fsRestoreNode,
+    emptyTrash: fsEmptyTrash,
+    remove: fsDeleteNode,
+    rename: fsRenameNode,
+    move: fsMoveNode,
+    search: fsSearch,
+    clearSearch: fsClearSearch,
+    cut: fsCut,
+    copy: fsCopy,
+    paste: fsPaste,
+    beginDrag: beginFileDrag,
+  } = useFileManager();
 
   const [saved, patchWindow] = useWindowState<{
     directoryId: string | null;
