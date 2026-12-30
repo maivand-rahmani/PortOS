@@ -1,7 +1,6 @@
 {
   "name": "portos",
   "version": "0.1.0",
-  "author": { "name": "Maivand Rahmani", "url": "https://maivand.dev" },
   "private": true,
   "scripts": {
     "dev": "next dev",

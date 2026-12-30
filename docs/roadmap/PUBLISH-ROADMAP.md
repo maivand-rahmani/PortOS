@@ -1,4 +1,4 @@
-# Publish Roadmap - Portfolio OS
+# Publish Roadmap - PortOS
 
 > Production readiness roadmap to move from **58/100** → **~78/100** system readiness score.
 > Estimated effort: ~14 hours for a single developer.
@@ -29,7 +29,7 @@
 
 **Files:** `src/app/error.tsx` (MISSING), `src/app/global-error.tsx` (MISSING), `window-surface.tsx`
 
-**Issue:** No error.tsx, no global-error.tsx, no per-window error boundary exists. A single unhandled render error in any of the 14 apps will white-screen the entire OS.
+**Issue:** No error.tsx, no global-error.tsx, no per-window error boundary exists. A single unhandled render error in any app will white-screen the entire OS.
 
 **Fix:**
 1. Create `src/app/error.tsx` — Root error boundary for Next.js App Router
@@ -61,14 +61,14 @@
 
 **Files:** All API routes
 
-**Issue:** Zero rate limiting, throttling, or abuse mitigation on any API route. The docs/blog routes use readFileSync and can be used for server-side DoS.
+**Issue:** Zero rate limiting, throttling, or abuse mitigation on any API route. The docs route uses readFileSync and can be used for server-side DoS.
 
 **Fix:**
 1. Create `src/middleware.ts` with IP-based rate limiting
-2. Rate limits: 3 req/min for contact form
+2. Rate limits: 3 req/min for any route that accepts input
 3. Return 429 with `Retry-After` header when limit exceeded
 
-**Verification:** Use `bombardier` or similar to send 5 requests/min to the contact route, verify 429 on requests 4+.
+**Verification:** Use `bombardier` or similar to send 5 requests/min to it, verify 429 on requests 4+.
 
 ---
 
@@ -222,7 +222,6 @@
 | M-1 | No CORS/CSP headers | Next.js config | Add security headers |
 | M-2 | No offline detection | `use-desktop-shell.ts` | Add `navigator.onLine` listener with system notification |
 | M-3 | No `beforeunload` handler | Desktop shell | Warn on unsaved state |
-| M-4 | Contact form spam-vulnerable | Contact app | Add honeypot field + rate limiting |
 | M-5 | `Function()` in calculator | Calculator app | Replace with safe expression parser |
 | M-7 | 27 `bg-[var(--)]` Tailwind violations | Multiple files | Move to CSS classes in Tailwind config |
 | M-8 | 3 files >800 lines | Various | Split into smaller modules |
@@ -258,7 +257,6 @@
 | # | Issue | Files |
 |---|-------|-------|
 | L-1 | Empty `useDefaultShortcuts` stub | `use-default-shortcuts.ts` |
-| L-3 | Duplicate contact CSS | `contact.css` |
 | L-4 | Missing 9 README.md files | Various folders |
 | L-5 | Boot logo unbounded ripples | Boot animation |
 | L-6 | Raw `<img>` instead of `next/image` | Multiple files |

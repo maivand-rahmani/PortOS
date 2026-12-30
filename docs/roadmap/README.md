@@ -1,4 +1,4 @@
-# Roadmap - Project Portfolio OS
+# Roadmap - PortOS
 
 > This roadmap tracks every step of the project development, from setup to complete OS functionality. Each step has subtasks and a detailed description. Completed tasks can be marked with [x].
 
@@ -158,11 +158,7 @@
 * [ ] Add first batch of apps
   - [x] (easy-medium) system info (displays runtime state and allows real process termination)
   - [x] (easy) terminal (runs basic commands, basic navigation, and can open OS apps with `open <app-id>`)
-  - [x] (hard) portfolio (app showcasing projects)
-  - [x] (hard) resume (interactive resume)
   - [x] (easy) docs (project documentation viewer)
-  - [x] (easy) blog (personal blog reader)
-  - [x] (easy) contact (contact form and info)
   - [x] (easy) calculator (simple calculator app)
   - [x] (easy) notes (note-taking app)
   - [ ] (medium) weather (weather forecast app)
@@ -174,7 +170,7 @@
 
 Current installed app reality:
 
-- implemented: terminal, docs, blog, contact, portfolio, resume, system-info, calculator, notes, clock, settings
+- implemented: terminal, files, editor, notes, docs, system-info, calculator, clock, settings
 - not implemented yet: weather
 
 ---

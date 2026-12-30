@@ -460,7 +460,7 @@ export function useDesktopShell(): UseDesktopShellResult {
     windows,
   ]);
 
-  // ── The portfolio that may show PortOS inside itself waits for this ───────────
+  // ── The website that may show PortOS inside itself waits for this ───────────
   useEffect(tellPortfolioReady, []);
 
   // ── Boot sequence state machine ──────────────────────────────────────────────

@@ -1,10 +1,7 @@
 import { useOSStore } from "@/processes";
-import { dispatchBlogFocusRequest, type BlogFocusRequest } from "../os-events/blog-os-events";
 import { dispatchClockFocusRequest, type ClockFocusRequest } from "../os-events/clock-os-events";
 import { dispatchOpenFileRequest, type OpenFileRequest } from "../os-events/fs-os-events";
 import { dispatchNotesExternalRequest, type NotesExternalRequestDetail } from "../os-events/notes-os-events";
-import { dispatchPortfolioFocusRequest, type PortfolioFocusRequest } from "../os-events/portfolio-os-events";
-import { dispatchResumeFocusRequest, type ResumeFocusRequest } from "../os-events/resume-os-events";
 import { dispatchSystemInfoExternalRequest, type SystemInfoExternalRequestDetail } from "../os-events/system-info-os-events";
 import { dispatchTerminalExternalRequest, type TerminalExternalRequestDetail } from "../os-events/terminal-os-events";
 
@@ -59,19 +56,6 @@ export async function openEditorWithFile(detail: Omit<OpenFileRequest, "targetWi
   return windowId;
 }
 
-export async function openBlogWithFocus(detail: BlogFocusRequest) {
-  const windowId = await useOSStore.getState().activateApp("blog");
-
-  if (windowId) {
-    dispatchBlogFocusRequest({
-      ...detail,
-      targetWindowId: windowId,
-    });
-  }
-
-  return windowId;
-}
-
 export async function openClockWithFocus(detail: ClockFocusRequest) {
   const windowId = await useOSStore.getState().activateApp("clock");
 
@@ -90,32 +74,6 @@ export async function openNotesWithRequest(detail: NotesExternalRequestDetail) {
 
   if (windowId) {
     dispatchNotesExternalRequest({
-      ...detail,
-      targetWindowId: windowId,
-    });
-  }
-
-  return windowId;
-}
-
-export async function openResumeWithFocus(detail: ResumeFocusRequest) {
-  const windowId = await useOSStore.getState().activateApp("resume");
-
-  if (windowId) {
-    dispatchResumeFocusRequest({
-      ...detail,
-      targetWindowId: windowId,
-    });
-  }
-
-  return windowId;
-}
-
-export async function openPortfolioWithFocus(detail: PortfolioFocusRequest) {
-  const windowId = await useOSStore.getState().activateApp("portfolio");
-
-  if (windowId) {
-    dispatchPortfolioFocusRequest({
       ...detail,
       targetWindowId: windowId,
     });

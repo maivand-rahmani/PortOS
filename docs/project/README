@@ -1,6 +1,6 @@
 # Project Brief
 
-PortOS is a browser-based portfolio operating system built with Next.js, Zustand, Framer Motion, and Tailwind CSS.
+PortOS is an operating system in the browser, built with Next.js, Zustand, Framer Motion, and Tailwind CSS.
 
 ## Vision
 
@@ -43,26 +43,16 @@ The overall shell follows a macOS-inspired visual language, but apps are allowed
 The current installed app set is:
 
 - terminal
+- files
+- editor
+- notes
 - docs
-- blog
-- contact
-- portfolio
-- resume
 - system info
 - calculator
-- notes
 - clock
 - settings
-- boring-portfolio (only with `NEXT_PUBLIC_PORTFOLIO_ORIGIN`)
-
-Still not implemented from the broader roadmap:
-
-- weather
 
 ## Near-term Goals
 
-The next major milestone is refinement and depth rather than just adding the first batch:
-
-- improve guided portfolio flows and deeper app targeting
-- finish the remaining planned app(s)
 - keep polishing responsiveness, motion, and OS realism
+- deepen the installed apps

@@ -7,7 +7,6 @@ export const SYSTEM_SHARED_ROOT = "/System/shared" as AbsolutePath;
 export const SYSTEM_CACHE_ROOT = "/System/cache" as AbsolutePath;
 
 export const SYSTEM_APP_DIRECTORIES = {
-  blog: "/System/apps/blog" as AbsolutePath,
   calculator: "/System/apps/calculator" as AbsolutePath,
   clock: "/System/apps/clock" as AbsolutePath,
   settings: "/System/apps/settings" as AbsolutePath,
@@ -16,13 +15,9 @@ export const SYSTEM_APP_DIRECTORIES = {
 } as const;
 
 export const SYSTEM_USER_DIRECTORIES = {
-  blog: "/System/user/blog" as AbsolutePath,
   calculator: "/System/user/calculator" as AbsolutePath,
-  contact: "/System/user/contact" as AbsolutePath,
   docs: "/System/user/docs" as AbsolutePath,
   notes: "/System/user/notes" as AbsolutePath,
-  portfolio: "/System/user/portfolio" as AbsolutePath,
-  resume: "/System/user/resume" as AbsolutePath,
   wallpapers: "/System/user/wallpapers" as AbsolutePath,
 } as const;
 
@@ -39,7 +34,6 @@ export const SYSTEM_CACHE_DIRECTORIES = {
 } as const;
 
 export const PERSISTED_FILE_PATHS = {
-  blogReaderState: "/System/apps/blog/reader-state.json" as AbsolutePath,
   calculatorTape: "/System/apps/calculator/tape.json" as AbsolutePath,
   clockPreferences: "/System/apps/clock/preferences.json" as AbsolutePath,
   settingsPreferences: "/System/apps/settings/preferences.json" as AbsolutePath,
@@ -50,7 +44,6 @@ export const PERSISTED_FILE_PATHS = {
 } as const;
 
 export const LEGACY_FILE_PATHS = {
-  blogReaderState: "/Documents/Blog/reader-state.json" as AbsolutePath,
   calculatorTape: "/Documents/Calculator/tape.json" as AbsolutePath,
   clockPreferences: "/System/Preferences/clock.json" as AbsolutePath,
   notesDirectory: "/Documents/Notes" as AbsolutePath,

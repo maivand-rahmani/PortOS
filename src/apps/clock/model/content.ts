@@ -1,7 +1,7 @@
 import { getTimeZones } from "@vvo/tzdb";
 
 const DEFAULT_TIME_ZONES = [
-  "Europe/Moscow",
+  "Europe/London",
   "Asia/Dubai",
   "Asia/Tokyo",
   "America/New_York",

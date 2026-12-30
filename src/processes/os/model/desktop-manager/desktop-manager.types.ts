@@ -42,7 +42,7 @@ export type DesktopManagerState = {
   desktopIconPositions: DesktopIconMap;
   /** @deprecated Use desktopSelections[0] ?? null for single-selection compat */
   desktopSelection: string | null;
-  /** Multi-selection array — one item per entry like "app:blog" or "fs:<nodeId>" */
+  /** Multi-selection array — one item per entry like "app:notes" or "fs:<nodeId>" */
   desktopSelections: string[];
   /** Last clicked item (for shift+click range selection anchor) */
   desktopLastClicked: string | null;

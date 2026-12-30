@@ -198,7 +198,7 @@ export default function AppNameIcon(props: SVGProps<SVGSVGElement>) {
 - Use `filter` with `feDropShadow` for depth/glow using the app's tint as flood color
 - Add a semi-transparent white `rect` in the top-left corner for glass reflection
 - Use secondary strokes with fading `opacity` (0.9, 0.7, 0.55) for depth layering
-- All gradient/filter IDs must be unique per icon (prefix with app name: `contact-bg`, `blog-glow`, etc.)
+- All gradient/filter IDs must be unique per icon (prefix with app name: `notes-bg`, `clock-glow`, etc.)
 - `viewBox` must be `"0 0 24 24"`, component must accept and spread `SVGProps<SVGSVGElement>`
 - Stroke details: `strokeWidth="1.6"`, `strokeLinecap="round"`, `strokeLinejoin="round"`
 

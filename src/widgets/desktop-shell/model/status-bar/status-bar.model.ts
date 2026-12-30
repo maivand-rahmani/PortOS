@@ -40,7 +40,7 @@ function getProcessStatus(snapshot: StatusBarRuntimeSnapshot) {
 
   return {
     label: "Desktop Idle",
-    info: "No active app yet. Use the menu, dock, or Maivand to open one.",
+    info: "No active app yet. Use the menu, dock, or Spotlight to open one.",
   };
 }
 

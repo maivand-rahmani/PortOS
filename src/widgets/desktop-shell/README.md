@@ -1,6 +1,6 @@
 # desktop-shell
 
-macOS-style desktop shell widget for the main Portfolio OS page.
+macOS-style desktop shell widget for the main PortOS page.
 
 ## Folders and files
 

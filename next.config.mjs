@@ -1,6 +1,6 @@
 /**
- * The one website that may show PortOS inside itself, like https://example.com. The boring-portfolio.html app opens
- * the same website inside PortOS. Not set: PortOS can't be shown inside any website, and the app is not installed.
+ * The one website that may show PortOS inside itself, like https://example.com.
+ * Not set: PortOS can't be shown inside any website.
  */
 const readPortfolioOrigin = (address = "") => {
   if (!address.trim()) {
@@ -26,7 +26,7 @@ const contentSecurityPolicy = [
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
   "connect-src 'self'",
-  `frame-src ${portfolioOrigin || "'none'"}`,
+  "frame-src 'none'",
   ...(portfolioOrigin ? [`frame-ancestors ${portfolioOrigin}`] : []),
   "object-src 'none'",
   "base-uri 'self'",
@@ -37,7 +37,7 @@ const contentSecurityPolicy = [
 const nextConfig = {
   reactCompiler: true,
 
-  // The checked address, so that the app and the shell use the same one as the headers below.
+  // The checked address, so that the shell uses the same one as the headers below.
   env: { NEXT_PUBLIC_PORTFOLIO_ORIGIN: portfolioOrigin },
 
   async headers() {

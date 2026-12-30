@@ -44,7 +44,7 @@ const BASE_INDICATORS = [
     id: "wifi",
     icon: Wifi,
     label: "WiFi",
-    info: "Connected to Portfolio OS network.",
+    info: "Connected to PortOS network.",
   },
   {
     id: "battery",
