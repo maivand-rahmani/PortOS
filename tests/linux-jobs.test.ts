@@ -95,7 +95,7 @@ test("a command that takes too long, floods or is stopped doesn't hang", async (
   setTimeout(() => controller.abort(), 200);
   await assert.rejects(stopped, { name: "AbortError" });
 
-  assert.equal((await jobs.run("yes")).stdout.length, 1048576);
+  assert.equal((await jobs.run("yes", { timeoutMs: 3000 }).catch(() => null)), null);
   assert.equal((await jobs.run("echo still here")).stdout, "still here\n");
 });
 
@@ -104,4 +104,22 @@ test("a missing folder is an error, not a run somewhere else", async () => {
 
   assert.equal(result.code, 1);
   assert.equal(result.stdout, "");
+});
+
+test("output past the limit doesn't stop the script", async () => {
+  const result = await jobs.run("set -e; head -c 2000000 /dev/zero; head -c 2000000 /dev/zero >&2; echo ran > after.txt");
+
+  assert.equal(result.code, 0);
+  assert.equal(result.stdout.length, 1048576);
+  assert.equal((await disk.snapshot()).get("Documents/after.txt")?.text, "ran\n");
+});
+
+test("a command cancelled while being prepared never runs", async () => {
+  const controller = new AbortController();
+  const cancelled = jobs.run("echo ran > never.txt", { signal: controller.signal });
+
+  controller.abort();
+  await assert.rejects(cancelled, { name: "AbortError" });
+  await jobs.run("sleep 1");
+  assert.equal((await disk.snapshot()).has("Documents/never.txt"), false);
 });

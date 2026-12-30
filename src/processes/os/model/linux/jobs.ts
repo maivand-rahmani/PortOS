@@ -55,11 +55,13 @@ export function createJobs(disk: GuestFs, send: (line: string) => void) {
       const id = String((nextJob += 1));
       const folder = `${PRIVATE_FOLDER}/${id}`;
 
-      await disk.writeFile(`${folder}/command`, `${command}\n`);
-      await disk.writeFile(`${folder}/input`, options.input ?? "");
-      await disk.writeFile(`${folder}/cwd`, `/mnt/portos${options.cwd ?? "/Documents"}`);
-
       try {
+        await disk.writeFile(`${folder}/command`, `${command}\n`);
+        await disk.writeFile(`${folder}/input`, options.input ?? "");
+        await disk.writeFile(`${folder}/cwd`, `/mnt/portos${options.cwd ?? "/Documents"}`);
+        // It may have been cancelled while the files were written.
+        options.signal?.throwIfAborted();
+
         const done = finished(id, options);
 
         send(`run ${id}`);
