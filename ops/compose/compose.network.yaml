@@ -1,0 +1,12 @@
+# There the proxy finds PortOS as portos:3000.
+services:
+  web:
+    networks:
+      default:
+      neighbor:
+        aliases: [portos]
+
+networks:
+  neighbor:
+    external: true
+    name: ${PORTOS_NETWORK}

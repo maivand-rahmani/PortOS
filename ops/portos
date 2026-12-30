@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# PortOS on your own server: one command for everything. How it works: ops/README.md.
+set -euo pipefail
+
+OPS_DIR="$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")" && pwd)"
+for part in common settings proxy release doctor; do
+  # shellcheck source=/dev/null
+  . "$OPS_DIR/lib/$part.sh"
+done
+
+usage() {
+  cat <<'HELP'
+PortOS on its own server.
+
+  ops/portos start              start; the first time it asks for the domain
+  ops/portos stop               stop; settings and certificates stay
+  ops/portos restart            restart
+  ops/portos status             what runs, which version, does the site open
+  ops/portos logs [-f] [caddy]  log of PortOS, or of HTTPS (-f: follow)
+  ops/portos update             get the new version; if it doesn't come up, the old one stays
+  ops/portos rollback           back to the version that ran before this one
+  ops/portos doctor             find what is wrong and say how to fix it
+
+  ops/portos setup              ask the questions again; Enter keeps an answer
+  ops/portos set domain NAME    change the domain
+  ops/portos set portfolio URL  the website that may show PortOS inside itself (none: no website)
+  ops/portos set proxy own|other  who holds ports 80 and 443
+  ops/portos set port NUMBER    the port on 127.0.0.1
+  ops/portos set tls public|internal  internal: self-signed, only for trying without a domain
+  ops/portos config             show the settings
+  ops/portos proxy              what to add to a proxy that already holds ports 80 and 443
+HELP
+}
+
+# Read as a whole before it runs, because `update` replaces this file.
+main() {
+  local command="${1:-help}"
+  shift || true
+  case "$command" in
+    help | -h | --help) usage ;;
+    doctor)
+      load_settings
+      cmd_doctor
+      ;;
+    start | setup | set | update | finish-update | rollback | restart | stop)
+      need_tools
+      take_lock
+      load_settings
+      "cmd_${command//-/_}" "$@"
+      ;;
+    status | logs | config | proxy)
+      need_tools
+      load_settings
+      need_setup
+      "cmd_$command" "$@"
+      ;;
+    *) die "there is no command \"$command\". All commands: ops/portos help" ;;
+  esac
+}
+
+main "$@"
+exit
