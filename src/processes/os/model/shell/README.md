@@ -10,4 +10,4 @@ The command language behind Terminal. It uses the same file service and app regi
 - `index.ts`: the shared `shell`, including commands that apps register.
 
 Pipes pass whole output from one command to the next; they don't stream.
-There is no native Bash. That would be a separate PTY backend with an explicit way to import or mount files.
+This is not Bash. For real Bash, the `bash` command opens the Linux app (`src/apps/linux`), where PortOS files are mounted at `/mnt/portos`.

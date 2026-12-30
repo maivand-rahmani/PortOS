@@ -7,6 +7,7 @@ An operating system in the browser, built with Next.js.
 - `docs/`: project documentation, roadmap, and style rules.
 - `public/`: static assets served directly by Next.js.
 - `src/`: application source code, runtime layers, and app modules.
+- `scripts/`: tools run by hand, such as the builder for the Linux app's boot files.
 - `tests/`: unit tests, run with `npm test`.
 
 ## Notes

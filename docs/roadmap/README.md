@@ -220,10 +220,10 @@ Current in-progress runtime upgrade:
 - [x] Files, Editor, Desktop, Notes and Terminal on that service
 - [x] Apps keep running when hidden; failed loads can be retried
 - [x] Terminal shell with pipes, redirects, completion and app commands
-- [x] Public app API and one app registry
-- [ ] Faster window dragging with glass on
+- [x] Public app API and one app registry, enforced by lint, tests and the build
+- [x] Faster window dragging with glass on (Dock glass no longer redraws on pointer moves)
 - [ ] Watch Together (after this foundation)
-- [ ] Native Bash through an isolated backend (only if needed)
+- [x] Real Bash in a Linux machine inside the browser, with PortOS files mounted
 - [ ] New concept feature (not decided)
 
 ---

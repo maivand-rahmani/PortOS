@@ -14,6 +14,7 @@ Home for isolated application modules that the OS can load dynamically.
 - `files/`: file manager.
 - `editor/`: text and Markdown editor.
 - `terminal/`: command-line interface for app launching and basic shell commands.
+- `linux/`: real bash on a Linux kernel in the browser, with PortOS files mounted.
 - `docs/`: documentation reader for files in `docs/`.
 - `system-info/`: running processes and open windows.
 - `calculator/`: expression-based calculator.
