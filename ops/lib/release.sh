@@ -7,11 +7,17 @@
 release_of() { cat "$STATE_DIR/$1" 2>/dev/null || true; } # current | previous
 has_image() { [[ -n "$1" ]] && docker image inspect "portos:$1" >/dev/null 2>&1; }
 
-# A commit, "-changed" with edits of one's own, "-p<number>" with a portfolio.
+# Tells one set of edits from another, so that each gets its own image and the previous one stays to go back to.
+edits_fingerprint() {
+  { git_here diff --binary HEAD && (cd -- "$REPO_ROOT" && git ls-files -z --others --exclude-standard | xargs -0 -r cksum --); } |
+    cksum | cut -d' ' -f1
+}
+
+# A commit, "-changed<number>" with edits of one's own, "-p<number>" with a portfolio.
 release_in_folder() {
   local release
   release="$(git_here rev-parse --short=12 HEAD 2>/dev/null)" || die "$REPO_ROOT is not a git checkout, the version is unknown"
-  [[ -z "$(git_here status --porcelain)" ]] || release+=-changed
+  [[ -z "$(git_here status --porcelain)" ]] || release+="-changed$(edits_fingerprint)"
   [[ -z "$PORTOS_PORTFOLIO" ]] || release+="-p$(printf '%s' "$PORTOS_PORTFOLIO" | cksum | cut -d' ' -f1)"
   echo "$release"
 }
@@ -89,7 +95,7 @@ forget_old_images() {
 build_and_switch() {
   local release
   release="$(release_in_folder)"
-  if [[ "$release" == *-changed* ]] || ! has_image "$release"; then
+  if ! has_image "$release"; then
     build "$release" || die 'the site was not touched'
   fi
   try_release "$release" || die "version $release does not answer, so the site was not touched"

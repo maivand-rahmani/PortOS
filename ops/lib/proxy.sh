@@ -239,8 +239,12 @@ wait_for_dns() {
 page_here() { curl -fsS --noproxy 127.0.0.1 --max-time 10 "http://127.0.0.1:$PORTOS_PORT/" 2>/dev/null; }
 
 # The same page has to come over the domain, because another site of this server would answer too.
+# Both have to answer: two failed requests would otherwise look like two equal pages.
 same_page_over_https() { # what else curl has to know
-  cmp -s <(page_here) <(curl -fsS --noproxy "$PORTOS_DOMAIN" --max-time 10 "$@" "https://$PORTOS_DOMAIN/" 2>/dev/null)
+  local here there
+  here="$(page_here)" || return 1
+  there="$(curl -fsS --noproxy "$PORTOS_DOMAIN" --max-time 10 "$@" "https://$PORTOS_DOMAIN/" 2>/dev/null)" || return 1
+  [[ -n "$here" && "$here" == "$there" ]]
 }
 
 opens_here() {

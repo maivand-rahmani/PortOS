@@ -34,5 +34,30 @@ number="$(printf '%s' "$PORTOS_PORTFOLIO" | cksum | cut -d' ' -f1)"
 is 'same portfolio' "$(portfolio_changed "abc-changed-p$number" && echo yes || echo no)" no
 is 'portfolio added' "$(portfolio_changed abc && echo yes || echo no)" yes
 
+# Whether the site opens: both requests have to answer with the same page.
+opens() { same_page_over_https && echo yes || echo no; }
+PORTOS_PORT=3027
+curl() { return 7; }
+is 'nothing answers' "$(opens)" no
+curl() { [[ "$*" == *https://* ]] && return 7; echo page; }
+is 'only the server itself answers' "$(opens)" no
+curl() { echo page; }
+is 'same page on both' "$(opens)" yes
+curl() { [[ "$*" == *https://* ]] && echo other || echo page; }
+is 'another site answers' "$(opens)" no
+
+# Each set of edits gets its own version, the same edits the same one.
+REPO_ROOT="$(mktemp -d)"
+trap 'rm -rf "$REPO_ROOT"' EXIT
+PORTOS_PORTFOLIO=''
+git_here init -q && echo one >"$REPO_ROOT/a" && git_here add a &&
+  git_here -c user.name=t -c user.email=t@t commit -qm a
+clean="$(release_in_folder)"
+echo two >"$REPO_ROOT/a" && edited="$(release_in_folder)"
+echo three >"$REPO_ROOT/a" && again="$(release_in_folder)"
+is 'same edits, same version' "$(release_in_folder)" "$again"
+echo x >"$REPO_ROOT/new" && added="$(release_in_folder)"
+is 'every change is its own version' "$(printf '%s\n' "$clean" "$edited" "$again" "$added" | sort -u | wc -l)" 4
+
 ((failed == 0)) && echo '✓ ops/portos understands the answers'
 exit "$failed"
