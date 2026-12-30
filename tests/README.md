@@ -1,0 +1,7 @@
+# tests
+
+Run with `npm test`. They use in-memory storage.
+
+- `file-service.test.ts`: ids, atomic writes, conflicts, Trash.
+- `document-session.test.ts`: saving, failed saves, outside changes.
+- `shell.test.ts`: quoting, pipes, redirects, exit codes, Ctrl+C.

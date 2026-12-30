@@ -1,7 +1,6 @@
 # model
 
-Terminal-local state helpers, recent-command persistence, and external request integration.
+- `use-terminal.ts`: one window's shell session: output, input, Ctrl+C, completion, restore.
+- `history.ts`: command history saved to a file.
 
-## Files
-
-- `terminal-session.ts`: session entries, recent-command FS persistence, and terminal bridge request consumption.
+The command language is in `src/processes/os/model/shell/`.

@@ -212,7 +212,18 @@ Current in-progress runtime upgrade:
 - [x] Apps launcher and a Dock that shrinks for many apps
 - [x] Dark by default, Finder-style Files with Recents, Spotlight-style Apps panel, Downloads in the Dock
 - [x] Liquid glass across menus, panels and controls
-- [ ] Automated tests
+- [x] Automated tests for files, documents and the shell
+
+## Filesystem-first foundation
+
+- [x] One file service with stable ids, atomic writes and change events
+- [x] Files, Editor, Desktop, Notes and Terminal on that service
+- [x] Apps keep running when hidden; failed loads can be retried
+- [x] Terminal shell with pipes, redirects, completion and app commands
+- [x] Public app API and one app registry
+- [ ] Faster window dragging with glass on
+- [ ] Watch Together (after this foundation)
+- [ ] Native Bash through an isolated backend (only if needed)
 - [ ] New concept feature (not decided)
 
 ---

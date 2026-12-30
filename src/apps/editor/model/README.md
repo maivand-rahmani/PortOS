@@ -6,6 +6,8 @@ State management and pure logic for the Editor app.
 
 | File | Purpose |
 |------|---------|
-| `editor.types.ts` | Types (`EditorMode`, `EditorDocument`, `EditorState`, `UndoEntry`), mode detection, text stats, document factory, constants |
-| `use-editor.ts` | Main React hook — file open/save, undo/redo, auto-save, keyboard shortcuts, markdown insert helpers, `OpenFileRequest` consumption |
+| `editor.types.ts` | Editor types, mode detection, text stats, constants |
+| `use-editor.ts` | React hook: undo/redo, auto-save, shortcuts, markdown helpers |
+| `document-session.ts` | One open document: load, save and react to outside changes, one at a time |
+| `document-sessions.ts` | The session for each window, saved when the window closes |
 - `use-editor-start.ts`: new document and recent files for the start screen.
