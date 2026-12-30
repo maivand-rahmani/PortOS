@@ -1,7 +1,7 @@
 # window-surface
 
-Floating app window used by the desktop shell.
+A floating app window.
 
-## Files
-
-- `window-surface.tsx`: renders the draggable and edge-resizable macOS-style window frame plus the edge-to-edge fullscreen surface variant.
+- `window-surface.tsx`: window frame, title bar or unified chrome, dragging, and fullscreen.
+- `window-controls.tsx`: traffic lights and split-view buttons.
+- `window-resize-handles.tsx`: edge and corner resize areas.

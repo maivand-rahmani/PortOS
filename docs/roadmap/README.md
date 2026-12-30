@@ -202,6 +202,17 @@ Current in-progress runtime upgrade:
 
 ---
 
+## macOS redesign
+
+- [x] macOS-style menu bar, Dock, windows, and overlays
+- [x] All nine apps restyled, with new original icons
+- [x] Desktop shell split into small hooks and components
+- [x] Vulnerable and unused packages updated or removed
+- [ ] Automated tests
+- [ ] New concept feature (not decided)
+
+---
+
 ## 10. Production Readiness
 
 **Description:** Prepare the system for production release by addressing critical issues in error handling, data persistence, security, and performance.

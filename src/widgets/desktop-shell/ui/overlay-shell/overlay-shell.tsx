@@ -13,7 +13,6 @@ type OverlayShellProps = {
   isBooting: boolean;
   bootPhase: Exclude<OSBootPhase, "ready">;
   bootProgress: number;
-  bootMessages: string[];
   isAppSwitcherOpen: boolean;
   switcherApps: DockAppState[];
   selectedSwitcherAppId: string | null;
@@ -40,7 +39,6 @@ export function OverlayShell({
   isBooting,
   bootPhase,
   bootProgress,
-  bootMessages,
   isAppSwitcherOpen,
   switcherApps,
   selectedSwitcherAppId,
@@ -69,7 +67,6 @@ export function OverlayShell({
           <BootOverlay
             phase={bootPhase}
             progress={bootProgress}
-            messages={bootMessages}
           />
         ) : null}
       </AnimatePresence>

@@ -5,48 +5,15 @@ import ClockIcon from "./icon";
 export const clockAppConfig: AppConfig = {
   id: "clock",
   name: "Clock",
-  description: "A world clock app with search, favorites, spotlight focus, and planning tools.",
+  description: "World clock, meeting planner, stopwatch, and timer.",
   icon: ClockIcon,
-  tint: "#0f172a",
+  tint: "#1c1c1e",
   window: {
-    width: 1160,
-    height: 760,
-    minWidth: 920,
-    minHeight: 620,
-    launchMaximized: true,
-  },
-  statusBar: {
-    info: "Track saved cities, compare local offsets, and plan meetings.",
-    sections: [
-      {
-        id: "clock",
-        label: "Clock",
-        actions: [
-          {
-            id: "clock-new-window",
-            label: "New Window",
-            command: { type: "new-window" },
-            info: "Open another world clock view.",
-          },
-        ],
-      },
-      {
-        id: "related",
-        label: "Related",
-        actions: [
-          {
-            id: "clock-open-system-info",
-            label: "Open System Info",
-            command: { type: "open-app", appId: "system-info" },
-          },
-          {
-            id: "clock-open-settings",
-            label: "Open Settings",
-            command: { type: "open-app", appId: "settings" },
-          },
-        ],
-      },
-    ],
+    width: 760,
+    height: 540,
+    minWidth: 560,
+    minHeight: 420,
+    chrome: "unified",
   },
   load: async () => {
     const appModule = await import("./ui/clock-app");

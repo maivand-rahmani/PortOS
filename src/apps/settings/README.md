@@ -4,7 +4,7 @@ System preferences app for wallpaper, desktop-level shell controls, and system-l
 
 ## Files and folders
 
-- `index.ts`: app metadata, window config, and optional status bar actions.
+- `index.ts`: app metadata and window config.
 - `icon.tsx`: custom app icon for the Settings app.
-- `theme.css`: app-scoped visual styles.
+- `model/`: settings types, persistence, and state.
 - `ui/`: settings interface for wallpaper and shell preferences.

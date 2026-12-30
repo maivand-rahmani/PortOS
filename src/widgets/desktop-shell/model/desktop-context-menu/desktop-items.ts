@@ -1,7 +1,6 @@
-import type { AppConfig } from "@/entities/app";
 import type { FileSystemNode, FileSystemNodeMap, FileSystemChildMap } from "@/entities/file-system";
 import type { DesktopBounds, WindowPosition } from "@/entities/window";
-import type { DesktopItem, DesktopAppItem, DesktopFsItem } from "./desktop-context-menu.types";
+import type { DesktopItem, DesktopFsItem } from "./desktop-context-menu.types";
 import type { DesktopIconMap } from "../desktop-shell.types";
 import type { SortConfig } from "@/processes/os/model/desktop-manager";
 import {
@@ -16,7 +15,6 @@ import {
 const DESKTOP_DIRECTORY_ID = "dir-desktop";
 
 export type GetDesktopItemsParams = {
-  apps: AppConfig[];
   fsNodeMap: FileSystemNodeMap;
   fsChildMap: FileSystemChildMap;
   desktopIconPositions: DesktopIconMap;
@@ -75,8 +73,8 @@ function compareBySortConfig<T extends { name: string } & Partial<{ type: string
       cmp = a.name.localeCompare(b.name);
       break;
     case "type": {
-      const extA = "extension" in a ? (a as any).extension ?? "" : "";
-      const extB = "extension" in b ? (b as any).extension ?? "" : "";
+      const extA = "extension" in a ? a.extension ?? "" : "";
+      const extB = "extension" in b ? b.extension ?? "" : "";
       cmp = extA.localeCompare(extB);
       break;
     }
@@ -121,7 +119,7 @@ function findFreeGridIndex(
 }
 
 export function getDesktopItems(params: GetDesktopItemsParams): DesktopItem[] {
-  const { apps, fsNodeMap, fsChildMap, desktopIconPositions, desktopBounds, sortConfig, viewMode } = params;
+  const { fsNodeMap, fsChildMap, desktopIconPositions, desktopBounds, sortConfig, viewMode } = params;
 
   const iconConfig = getDesktopIconConfig(viewMode ?? "grid");
   const config = sortConfig ?? { key: "name" as const, direction: "asc" as const };
@@ -138,30 +136,6 @@ export function getDesktopItems(params: GetDesktopItemsParams): DesktopItem[] {
     : new Set<string>();
 
   let autoGridIndex = 0;
-
-  const sortedApps = [...apps].sort((a, b) => compareBySortConfig(a, b, config));
-
-  const appItems: DesktopAppItem[] = sortedApps.map((app) => {
-    const existingPosition = desktopIconPositions[app.id];
-
-    let position: WindowPosition;
-    if (existingPosition) {
-      position = existingPosition;
-    } else {
-      const freeIndex = findFreeGridIndex(autoGridIndex, occupiedCells, rows);
-      position = computeGridPosition(freeIndex, rows, desktopBounds, iconConfig.frame, iconConfig.spacing);
-      const row = freeIndex % rows;
-      const col = Math.floor(freeIndex / rows);
-      occupiedCells.add(`${row},${col}`);
-      autoGridIndex = freeIndex + 1;
-    }
-
-    return {
-      kind: "app",
-      app,
-      position,
-    };
-  });
 
   const desktopChildIds = fsChildMap[DESKTOP_DIRECTORY_ID] ?? [];
   const desktopNodes = desktopChildIds
@@ -192,7 +166,7 @@ export function getDesktopItems(params: GetDesktopItemsParams): DesktopItem[] {
     };
   });
 
-  items.push(...appItems, ...fsItems);
+  items.push(...fsItems);
 
   return items;
 }

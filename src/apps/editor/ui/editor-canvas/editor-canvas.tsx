@@ -99,7 +99,7 @@ export function EditorCanvas({
             color: "var(--editor-line-number)",
             fontSize: 12,
             lineHeight: "20px",
-            fontFamily: "var(--font-industrial-mono, monospace)",
+            fontFamily: "ui-monospace, 'SF Mono', Menlo, monospace",
           }}
         >
           {Array.from({ length: lineCount }, (_, i) => (
@@ -128,7 +128,7 @@ export function EditorCanvas({
           lineHeight: "20px",
           fontFamily:
             mode === "json" || mode === "code"
-              ? "var(--font-industrial-mono, monospace)"
+              ? "ui-monospace, 'SF Mono', Menlo, monospace"
               : "inherit",
           tabSize: 2,
           whiteSpace: "pre-wrap",

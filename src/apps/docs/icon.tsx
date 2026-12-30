@@ -4,31 +4,23 @@ export default function DocsIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 24 24" fill="none" {...props}>
       <defs>
-        <linearGradient id="docs-bg" x1="2" y1="3" x2="22" y2="21" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#60a5fa" />
-          <stop offset="100%" stopColor="#2563eb" />
+        <linearGradient id="docs-bg" x1="12" y1="1" x2="12" y2="23" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#62c6ff" />
+          <stop offset="100%" stopColor="#1579e6" />
         </linearGradient>
-        <linearGradient id="docs-spine" x1="12" y1="3" x2="12" y2="21" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#bfdbfe" />
-          <stop offset="100%" stopColor="#93c5fd" />
-        </linearGradient>
-        <radialGradient id="docs-glow" cx="8" cy="7" r="12" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.4" />
+        <radialGradient id="docs-glow" cx="8" cy="7" r="14" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.22" />
           <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
         </radialGradient>
-        <filter id="docs-shadow" x="-10%" y="-10%" width="130%" height="140%">
-          <feDropShadow dx="0" dy="1" stdDeviation="1.2" floodColor="#2563eb" floodOpacity="0.35" />
+        <filter id="docs-shadow" x="-10%" y="-10%" width="120%" height="130%">
+          <feDropShadow dx="0" dy="0.4" stdDeviation="0.5" floodColor="#000000" floodOpacity="0.3" />
         </filter>
       </defs>
-      <path d="M2 4.5C2 3.67 2.67 3 3.5 3h17c.83 0 1.5.67 1.5 1.5v15c0 .83-.67 1.5-1.5 1.5h-17C2.67 21 2 20.33 2 19.5z" fill="url(#docs-bg)" filter="url(#docs-shadow)" />
-      <path d="M2 4.5C2 3.67 2.67 3 3.5 3h17c.83 0 1.5.67 1.5 1.5v15c0 .83-.67 1.5-1.5 1.5h-17C2.67 21 2 20.33 2 19.5z" fill="url(#docs-glow)" />
-      <path d="M12 3v18" stroke="url(#docs-spine)" strokeWidth="1.4" />
-      <path d="M5 7h4" stroke="#dbeafe" strokeWidth="1.6" strokeLinecap="round" opacity="0.9" />
-      <path d="M5 11h4" stroke="#dbeafe" strokeWidth="1.6" strokeLinecap="round" opacity="0.7" />
-      <path d="M15 7h4" stroke="#dbeafe" strokeWidth="1.6" strokeLinecap="round" opacity="0.9" />
-      <path d="M15 11h4" stroke="#dbeafe" strokeWidth="1.6" strokeLinecap="round" opacity="0.7" />
-      <path d="M2 4.5C2 3.67 2.67 3 3.5 3h5l0 0" stroke="white" strokeWidth="0" />
-      <rect x="2" y="3" width="10" height="7" rx="3" fill="white" opacity="0.14" />
+      <rect x="1" y="1" width="22" height="22" rx="5.2" fill="url(#docs-bg)" filter="url(#docs-shadow)" />
+      <path d="M12 7c-1.9-1.4-4.4-1.8-7-1.2v11.6c2.6-.6 5.1-.2 7 1.2 1.9-1.4 4.4-1.8 7-1.2V5.8c-2.6-.6-5.1-.2-7 1.2z" fill="#ffffff" />
+      <path d="M12 7v11.6M7 9.2c1-.1 2 .1 2.8.5M7 12c1-.1 2 .1 2.8.5M14.2 9.7c.8-.4 1.8-.6 2.8-.5M14.2 12.5c.8-.4 1.8-.6 2.8-.5" stroke="#1579e6" strokeWidth="0.7" strokeLinecap="round" />
+      <rect x="1" y="1" width="22" height="22" rx="5.2" fill="url(#docs-glow)" />
+      <rect x="1.15" y="1.15" width="21.7" height="21.7" rx="5.05" stroke="#ffffff" strokeOpacity="0.18" strokeWidth="0.3" />
     </svg>
   );
 }

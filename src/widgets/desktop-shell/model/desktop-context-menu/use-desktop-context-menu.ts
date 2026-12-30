@@ -12,7 +12,6 @@ import type {
 import {
   getDesktopMenuItems,
   getFsItemMenuItems,
-  getAppItemMenuItems,
 } from "./desktop-context-menu.constants";
 import {
   computeGridLayout,
@@ -37,13 +36,6 @@ function formatFileSize(bytes: number): string {
   const i = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
   const value = bytes / Math.pow(1024, i);
   return `${i === 0 ? value : value.toFixed(1)} ${units[i]}`;
-}
-
-function getAppIdFromTarget(target: ContextMenuTarget): string | null {
-  if (target.kind === "desktop-item" && target.desktopItem.kind === "app") {
-    return target.desktopItem.app.id;
-  }
-  return null;
 }
 
 function computeDesktopGridPositions(
@@ -71,15 +63,10 @@ function computeDesktopGridPositions(
 }
 
 function buildDesktopItemMetadata(
-  apps: { id: string; name: string }[],
   fsNodeIds: string[],
   fsNodeMap: Record<string, { name: string; type: string; extension?: string; updatedAt: string }>,
 ): Record<string, SortItemMeta> {
   const metadata: Record<string, SortItemMeta> = {};
-
-  for (const app of apps) {
-    metadata[app.id] = { name: app.name, type: "app" };
-  }
 
   for (const id of fsNodeIds) {
     const node = fsNodeMap[id];
@@ -98,7 +85,6 @@ function buildDesktopItemMetadata(
 
 function executeDesktopCleanUp(
   store: {
-    apps: { id: string; name: string }[];
     fsChildMap: Record<string, string[]>;
     fsNodeMap: Record<string, { name: string; type: string; extension?: string; updatedAt: string; isHidden: boolean }>;
     desktopViewMode: ViewMode;
@@ -107,17 +93,16 @@ function executeDesktopCleanUp(
   },
   mode: "by-order" | "by-name" | "by-type" | "by-date",
 ) {
-  const appIds = store.apps.map((a) => a.id);
   const desktopChildIds = store.fsChildMap[DESKTOP_DIRECTORY_ID] ?? [];
   const fsNodeIds = desktopChildIds.filter((id) => {
     const node = store.fsNodeMap[id];
     return node != null && !node.isHidden;
   });
-  const allIds = [...appIds, ...fsNodeIds];
+  
 
-  const metadata = buildDesktopItemMetadata(store.apps, fsNodeIds, store.fsNodeMap);
+  const metadata = buildDesktopItemMetadata(fsNodeIds, store.fsNodeMap);
 
-  const sortedIds = sortItemsByCleanUpMode(allIds, mode, metadata);
+  const sortedIds = sortItemsByCleanUpMode(fsNodeIds, mode, metadata);
 
   const positions = computeDesktopGridPositions(sortedIds, store.desktopViewMode);
 
@@ -125,10 +110,7 @@ function executeDesktopCleanUp(
   store.persistDesktopPositions();
 }
 
-export function useDesktopContextMenu(opts: {
-  onOpenApp: (appId: string) => void;
-}) {
-  const { onOpenApp } = opts;
+export function useDesktopContextMenu() {
 
   const [contextMenuState, setContextMenuState] = useState<ContextMenuState>({
     isOpen: false,
@@ -169,9 +151,7 @@ export function useDesktopContextMenu(opts: {
       if (target.kind === "desktop") {
         items = getDesktopMenuItems(canPaste, currentSort, currentViewMode);
       } else if (target.kind === "desktop-item") {
-        if (target.desktopItem.kind === "app") {
-          items = getAppItemMenuItems();
-        } else if (target.desktopItem.kind === "fs-item") {
+        if (target.desktopItem.kind === "fs-item") {
           selectedFsCount = store.desktopSelections.filter(
             (id) => id in store.fsNodeMap,
           ).length;
@@ -302,12 +282,6 @@ export function useDesktopContextMenu(opts: {
           case "open": {
             if (!target) break;
 
-            const appId = getAppIdFromTarget(target);
-            if (appId) {
-              onOpenApp(appId);
-              break;
-            }
-
             const nodeId = getNodeIdFromTarget(target);
             if (nodeId) {
               dispatchFilesFocusNodeRequest({
@@ -398,7 +372,7 @@ export function useDesktopContextMenu(opts: {
         closeContextMenu();
       }
     },
-    [contextMenuState, onOpenApp, closeContextMenu],
+    [contextMenuState, closeContextMenu],
   );
 
   useEffect(() => {

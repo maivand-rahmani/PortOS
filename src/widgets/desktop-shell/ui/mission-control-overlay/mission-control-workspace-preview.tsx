@@ -15,7 +15,7 @@ export function MissionControlWorkspacePreview({
   onSelectWindow,
 }: MissionControlWorkspacePreviewProps) {
   return (
-    <div className="relative mx-auto mt-6 h-[62vh] w-full max-w-6xl overflow-hidden rounded-[40px] border border-white/12 bg-[linear-gradient(180deg,rgba(17,20,28,0.6),rgba(17,20,28,0.34))] shadow-[0_32px_90px_rgba(0,0,0,0.34)] backdrop-blur-2xl">
+    <div className="relative mx-auto mt-6 h-[62vh] w-full max-w-6xl overflow-hidden">
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={workspace?.workspace.id ?? "empty"}

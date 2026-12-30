@@ -1,8 +1,9 @@
 # ui
 
-Clock UI.
-
-## Files
-
-- `clock-app.tsx`: barrel export for the composed clock workspace and offline-safe clock font stack wiring.
-- `clock-app/`: split clock UI modules for spotlight, planner, favorites, search results, and analog dial rendering.
+- `clock-app.tsx`: toolbar tabs and the four sections.
+- `world-clock-view.tsx`, `analog-face.tsx`: saved cities as analog clocks.
+- `city-search.tsx`: adds a city.
+- `planner-view.tsx`: compares one moment across saved cities.
+- `stopwatch-view.tsx`: stopwatch with laps.
+- `timer-view.tsx`: countdown timer that sends a notification when done.
+- `round-button.tsx`: round stopwatch and timer button.

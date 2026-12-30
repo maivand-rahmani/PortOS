@@ -9,43 +9,11 @@ export const filesAppConfig: AppConfig = {
   icon: FilesIcon,
   tint: "#2563eb",
   window: {
-    width: 960,
-    height: 640,
-    minWidth: 640,
-    minHeight: 420,
-  },
-  statusBar: {
-    info: "Browse and manage files stored in PortOS.",
-    sections: [
-      {
-        id: "files",
-        label: "Files",
-        actions: [
-          {
-            id: "files-new-window",
-            label: "New Window",
-            command: { type: "new-window" },
-            info: "Open another Files window.",
-          },
-        ],
-      },
-      {
-        id: "related",
-        label: "Related",
-        actions: [
-          {
-            id: "files-open-notes",
-            label: "Open Notes",
-            command: { type: "open-app", appId: "notes" },
-          },
-          {
-            id: "files-open-terminal",
-            label: "Open Terminal",
-            command: { type: "open-app", appId: "terminal" },
-          },
-        ],
-      },
-    ],
+    width: 820,
+    height: 520,
+    minWidth: 560,
+    minHeight: 360,
+    chrome: "unified",
   },
   load: async () => {
     const appModule = await import("./ui/files-app/files-app");

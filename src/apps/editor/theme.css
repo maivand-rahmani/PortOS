@@ -1,21 +1,22 @@
+/* The editor's local variables resolve to the shared macOS tokens. */
 .editor-app {
-  --editor-bg: #faf5ff;
-  --editor-canvas-bg: #ffffff;
-  --editor-toolbar-bg: #f5f3ff;
-  --editor-border: #e9d5ff;
-  --editor-text: #1e1b4b;
-  --editor-text-secondary: #6b7280;
-  --editor-accent: #7c3aed;
-  --editor-accent-light: #ede9fe;
-  --editor-hover: #f3f0ff;
-  --editor-caret: #7c3aed;
-  --editor-selection: rgba(124, 58, 237, 0.15);
-  --editor-line-number: #c4b5fd;
-  --editor-gutter-bg: #faf5ff;
-  --editor-status-bg: #f5f3ff;
-  --editor-dirty-indicator: #f59e0b;
-  --editor-saved-indicator: #22c55e;
+  --editor-bg: var(--mac-content);
+  --editor-canvas-bg: var(--mac-content);
+  --editor-toolbar-bg: var(--mac-toolbar);
+  --editor-border: var(--mac-separator);
+  --editor-text: var(--mac-label);
+  --editor-text-secondary: var(--mac-secondary);
+  --editor-accent: var(--accent);
+  --editor-accent-light: var(--mac-fill);
+  --editor-hover: var(--mac-fill);
+  --editor-caret: var(--accent);
+  --editor-selection: color-mix(in srgb, var(--accent) 30%, transparent);
+  --editor-line-number: var(--mac-tertiary);
+  --editor-gutter-bg: var(--mac-content);
+  --editor-status-bg: var(--mac-toolbar);
+  --editor-dirty-indicator: #ff9f0a;
+  --editor-saved-indicator: #30d158;
   --editor-toolbar-height: 38px;
-  --editor-status-height: 26px;
-  --editor-preview-border: #e9d5ff;
+  --editor-status-height: 24px;
+  --editor-preview-border: var(--mac-separator);
 }

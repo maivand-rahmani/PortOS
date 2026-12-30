@@ -106,7 +106,8 @@ export function useEditor(processId: string, windowId: string) {
     const request = consumeOpenFileRequest(windowId);
 
     if (request) {
-      openFile(request.nodeId);
+      // Deferred so the load does not set state while the effect is running.
+      queueMicrotask(() => void openFile(request.nodeId));
     }
   }, [fsHydrated, windowId, openFile]);
 
@@ -195,10 +196,14 @@ export function useEditor(processId: string, windowId: string) {
   // ── Save on unmount if dirty ─────────────────────────
 
   const stateRef = useRef(state);
-  stateRef.current = state;
+  useEffect(() => {
+    stateRef.current = state;
+  }, [state]);
 
   const saveRef = useRef(save);
-  saveRef.current = save;
+  useEffect(() => {
+    saveRef.current = save;
+  }, [save]);
 
   useEffect(() => {
     return () => {

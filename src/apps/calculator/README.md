@@ -5,6 +5,5 @@ Compact calculator app with real expression evaluation, a persistent working tap
 ## Folders and files
 
 - `index.ts`: app metadata and lazy loader.
-- `theme.css`: local calculator styling.
 - `model/`: expression input rules, tape persistence, and calculator state orchestration.
-- `ui/`: calculator workspace, tape, action bar, and keypad rendering.
+- `ui/`: display, keypad, and history panel.

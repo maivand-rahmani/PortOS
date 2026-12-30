@@ -51,7 +51,7 @@ export const ACCENT_COLOR_MAP: Record<AccentColor, { label: string; value: strin
 // ── Dock Icon Size Map ────────────────────────────────────────────────────────
 
 export const DOCK_ICON_SIZE_MAP: Record<DockIconSize, { label: string; px: number }> = {
-  small: { label: "Small", px: 48 },
-  medium: { label: "Medium", px: 56 },
+  small: { label: "Small", px: 44 },
+  medium: { label: "Medium", px: 52 },
   large: { label: "Large", px: 64 },
 };

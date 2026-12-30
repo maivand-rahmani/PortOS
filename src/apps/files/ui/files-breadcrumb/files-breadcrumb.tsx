@@ -19,7 +19,7 @@ export function FilesBreadcrumb({ trail, onNavigate }: FilesBreadcrumbProps) {
         className="flex items-center gap-1 rounded px-1.5 py-0.5 text-files-text-secondary transition-colors hover:bg-files-hover hover:text-files-text"
       >
         <HardDrive className="h-3 w-3" />
-        <span>Root</span>
+        <span>PortOS HD</span>
       </button>
 
       {trail.map((node) => (

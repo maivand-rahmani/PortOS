@@ -193,7 +193,7 @@ function ListRow({
             onChange={(e) => onSetRenameValue(e.target.value)}
             onBlur={onCommitRename}
             onKeyDown={handleRenameKeyDown}
-            className="min-w-0 flex-1 rounded border border-files-accent bg-white px-1 py-0.5 text-[12px] text-files-text outline-none"
+            className="min-w-0 flex-1 rounded border border-files-accent bg-mac-control px-1 py-0.5 text-[12px] text-files-text outline-none"
             onClick={(e) => e.stopPropagation()}
           />
         ) : (

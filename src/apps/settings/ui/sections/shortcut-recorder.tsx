@@ -138,7 +138,7 @@ export function ShortcutRecorder({
   return (
     <div
       ref={containerRef}
-      className="flex h-[38px] items-center gap-2 rounded-lg border border-accent/40 bg-accent/10 px-3 shadow-[0_0_0_1px_rgba(10,132,255,0.2)_inset]"
+      className="flex h-7 items-center gap-2 rounded-md border border-accent/40 bg-accent/10 px-2"
     >
       {sequenceSteps.length > 0 ? (
         <div className="flex items-center gap-1.5 text-sm font-medium text-accent">

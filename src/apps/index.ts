@@ -10,15 +10,16 @@ import { settingsAppConfig } from "./settings";
 import { systemInfoAppConfig } from "./system-info";
 import { terminalAppConfig } from "./terminal";
 
+/** Dock order. */
 export const installedApps: AppConfig[] = [
+  filesAppConfig,
+  notesAppConfig,
+  editorAppConfig,
   terminalAppConfig,
+  calculatorAppConfig,
+  clockAppConfig,
   docsAppConfig,
   systemInfoAppConfig,
-  calculatorAppConfig,
-  notesAppConfig,
-  clockAppConfig,
-  editorAppConfig,
-  filesAppConfig,
   settingsAppConfig,
 ];
 

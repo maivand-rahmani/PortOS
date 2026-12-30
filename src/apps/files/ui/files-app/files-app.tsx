@@ -14,16 +14,14 @@ import { FilesList } from "../files-list/files-list";
 import { FilesPreview } from "../files-preview/files-preview";
 import { FilesContextMenu } from "../files-context-menu/files-context-menu";
 
-import "../../theme.css";
-
 export function FilesApp({ windowId }: AppComponentProps) {
   const reduceMotion = useReducedMotion();
   const files = useFilesApp(windowId);
 
   if (!files.fsHydrated) {
     return (
-      <div className="files-app flex h-full items-center justify-center bg-files-bg text-[13px] text-files-text-secondary">
-        Loading file system...
+      <div className="flex h-full items-center justify-center bg-files-bg text-[13px] text-files-text-secondary">
+        Loading…
       </div>
     );
   }
@@ -42,7 +40,7 @@ export function FilesApp({ windowId }: AppComponentProps) {
       initial={reduceMotion ? undefined : { opacity: 0, scale: 0.98 }}
       animate={reduceMotion ? undefined : { opacity: 1, scale: 1 }}
       transition={{ duration: 0.2, ease: "easeOut" }}
-      className="files-app flex h-full flex-col overflow-hidden bg-files-bg"
+      className="flex h-full flex-col overflow-hidden bg-files-bg"
       tabIndex={0}
       onKeyDown={files.handleKeyDown}
     >
@@ -56,8 +54,8 @@ export function FilesApp({ windowId }: AppComponentProps) {
 
         {/* Main content area */}
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-          {/* Toolbar */}
           <FilesToolbar
+            title={files.breadcrumbTrail.at(-1)?.name ?? "PortOS HD"}
             viewMode={files.viewMode}
             searchQuery={files.searchQuery}
             showHidden={files.showHidden}
@@ -65,7 +63,6 @@ export function FilesApp({ windowId }: AppComponentProps) {
             canCreate={canCreate}
             onSetViewMode={files.setViewMode}
             onSetSearchQuery={files.setSearchQuery}
-            onClearSearch={files.clearSearch}
             onToggleHidden={files.toggleHidden}
             onNavigateUp={files.navigateUp}
             onCreateFile={files.createNewFile}
@@ -138,7 +135,7 @@ export function FilesApp({ windowId }: AppComponentProps) {
           </div>
 
           {/* Status bar */}
-          <div className="flex h-[var(--files-statusbar-height)] items-center border-t border-files-border px-3 text-[11px] text-files-text-secondary">
+          <div className="flex h-6 shrink-0 justify-center items-center border-t border-files-border px-3 text-[11px] text-files-text-secondary">
             <span>
               {displayNodes.length} item{displayNodes.length !== 1 ? "s" : ""}
             </span>

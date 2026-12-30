@@ -81,7 +81,7 @@ export function FilesContextMenu({
   return (
     <div
       ref={menuRef}
-      className="fixed z-50 min-w-[180px] rounded-lg border border-files-border bg-white py-1 shadow-xl"
+      className="fixed z-50 min-w-[180px] rounded-lg border border-files-border bg-mac-menu p-1 shadow-xl backdrop-blur-2xl"
       style={adjustedStyle}
     >
       {nodeId ? (

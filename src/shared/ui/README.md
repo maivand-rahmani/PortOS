@@ -2,13 +2,9 @@
 
 Shared interface primitives.
 
-## Planned contents
+## Contents
 
-- buttons
-- cards and panels
-- design-system CSS and font exports
-- `industrial-fonts.ts`: shared offline-safe industrial font class/family references backed by global CSS variables
-- window frames
-- inputs and layout primitives
+- `mac/`: macOS-style building blocks used by all apps.
+- `window-error-boundary.tsx`: keeps one crashing app from taking down the desktop.
 
-Components in this folder should stay generic enough to support multiple widgets and apps.
+Components here stay generic enough to support multiple widgets and apps.

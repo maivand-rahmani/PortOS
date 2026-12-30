@@ -4,45 +4,25 @@ export default function EditorIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 24 24" fill="none" {...props}>
       <defs>
-        <linearGradient id="editor-bg" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#a78bfa" />
-          <stop offset="100%" stopColor="#7c3aed" />
+        <linearGradient id="editor-bg" x1="12" y1="1" x2="12" y2="23" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#eef1f6" />
+          <stop offset="100%" stopColor="#cfd5df" />
         </linearGradient>
-        <radialGradient id="editor-glow" cx="8" cy="7" r="12" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.4" />
+        <radialGradient id="editor-glow" cx="8" cy="7" r="14" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.22" />
           <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
         </radialGradient>
-        <filter id="editor-shadow" x="-10%" y="-10%" width="130%" height="140%">
-          <feDropShadow dx="0" dy="1" stdDeviation="1.2" floodColor="#5b21b6" floodOpacity="0.35" />
+        <filter id="editor-shadow" x="-10%" y="-10%" width="120%" height="130%">
+          <feDropShadow dx="0" dy="0.4" stdDeviation="0.5" floodColor="#000000" floodOpacity="0.3" />
         </filter>
       </defs>
-      {/* Document body */}
-      <rect
-        x="4"
-        y="2"
-        width="16"
-        height="20"
-        rx="3"
-        fill="url(#editor-bg)"
-        filter="url(#editor-shadow)"
-      />
-      {/* Specular glow */}
-      <rect
-        x="4"
-        y="2"
-        width="16"
-        height="20"
-        rx="3"
-        fill="url(#editor-glow)"
-      />
-      {/* Text lines */}
-      <path d="M8 7h8" stroke="#e9d5ff" strokeWidth="1.6" strokeLinecap="round" opacity="0.9" />
-      <path d="M8 10.5h6" stroke="#e9d5ff" strokeWidth="1.6" strokeLinecap="round" opacity="0.7" />
-      <path d="M8 14h7" stroke="#e9d5ff" strokeWidth="1.6" strokeLinecap="round" opacity="0.55" />
-      {/* Cursor / caret accent */}
-      <path d="M15 14v3" stroke="#c4b5fd" strokeWidth="1.8" strokeLinecap="round" opacity="0.85" />
-      {/* Glass highlight */}
-      <rect x="4" y="2" width="10" height="7" rx="3" fill="white" opacity="0.14" />
+      <rect x="1" y="1" width="22" height="22" rx="5.2" fill="url(#editor-bg)" filter="url(#editor-shadow)" />
+      <rect x="5" y="3.8" width="12" height="16.4" rx="1.4" fill="#ffffff" />
+      <path d="M7.4 8h7.2M7.4 10.8h7.2M7.4 13.6h4.4" stroke="#8e8e93" strokeWidth="0.8" strokeLinecap="round" />
+      <path d="M19.2 7.6l-7 9.4-.6 2.4 2.1-1.3 7-9.4z" fill="#ff9f0a" />
+      <path d="M12.2 17l1.5 1.1" stroke="#7a4a00" strokeWidth="0.6" />
+      <rect x="1" y="1" width="22" height="22" rx="5.2" fill="url(#editor-glow)" />
+      <rect x="1.15" y="1.15" width="21.7" height="21.7" rx="5.05" stroke="#ffffff" strokeOpacity="0.18" strokeWidth="0.3" />
     </svg>
   );
 }

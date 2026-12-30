@@ -4,19 +4,21 @@ Home for isolated application modules that the OS can load dynamically.
 
 ## Expected app structure
 
-- `index.ts`: app metadata and exported `appConfig`, including optional declarative `statusBar` sections for shell actions.
+- `index.ts`: app metadata and exported `appConfig`.
 - `ui/`: application-specific interface.
 - `model/`: local app state and non-system logic.
 - `assets/` or icon files: visual assets for the app.
 
 ## Current folders
 
+- `files/`: file manager.
+- `editor/`: text and Markdown editor.
 - `terminal/`: command-line interface for app launching and basic shell commands.
 - `docs/`: documentation reader for files in `docs/`.
-- `system-info/`: live runtime metrics and process controls using real OS state.
+- `system-info/`: running processes and open windows.
 - `calculator/`: expression-based calculator.
 - `notes/`: local note-taking workspace.
-- `clock/`: multi-timezone clock interface.
+- `clock/`: world clock, planner, stopwatch, and timer.
 - `settings/`: system preferences and wallpaper controls.
 
 Each app folder must include its own `README.md` that explains what the app does and what its internal folders contain.

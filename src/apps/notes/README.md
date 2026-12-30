@@ -1,13 +1,12 @@
 # notes
 
-Hand-drawn notebook-style notes app with local persistence, tagging, pinning, filtered browsing, external note intake, and lightweight checklist tracking.
+Three-column notes app with local persistence, tagging, pinning, filtered browsing, external note intake, and lightweight checklist tracking.
 
 ## Folders and files
 
-- `index.ts`: app metadata, status bar actions, and lazy loader.
+- `index.ts`: app metadata and lazy loader.
 - `model/`: note types, normalization, browser persistence, and external request helpers.
-- `theme.css`: notebook paper texture and ruled-page visuals for the app shell.
-- `ui/`: sketch-style notes workspace with sidebar filters, page duplication, and progress-aware editing.
+- `ui/`: sidebar, note list, and editor.
 
 ## External integration
 

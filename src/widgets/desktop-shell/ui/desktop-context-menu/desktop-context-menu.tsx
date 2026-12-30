@@ -28,10 +28,10 @@ export function DesktopContextMenu({
   currentViewMode: _currentViewMode,
 }: DesktopContextMenuProps) {
   const adjustedPosition = useMemo(() => {
-    const menuWidth = 260;
+    const menuWidth = 220;
     const padding = 8;
-    const estimatedItemHeight = 36;
-    const menuPadding = 16;
+    const estimatedItemHeight = 22;
+    const menuPadding = 8;
     const separatorCount = state.items.filter(
       (i) => i.kind === "separator",
     ).length;
@@ -62,14 +62,14 @@ export function DesktopContextMenu({
     <AnimatePresence>
       {state.isOpen && (
         <motion.div
-          initial={{ opacity: 0, y: 10, scale: 0.98 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: 8, scale: 0.98 }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
           transition={{ duration: 0.16, ease: "easeOut" }}
-          className="pointer-events-auto absolute z-[600] w-[260px] rounded-[24px] border border-white/35 bg-[linear-gradient(180deg,rgba(36,43,57,0.82),rgba(19,24,34,0.88))] p-2 text-white shadow-[0_24px_80px_rgba(3,8,18,0.42)] backdrop-blur-2xl"
+          className="pointer-events-auto absolute z-[600] w-[220px] rounded-lg border border-mac-separator bg-mac-menu p-1 text-mac-label shadow-[0_10px_40px_rgba(0,0,0,0.3)] backdrop-blur-2xl"
           style={{ left: adjustedPosition.x, top: adjustedPosition.y }}
         >
-          <div className="space-y-1">
+          <div>
             {state.items.map((item) => renderMenuItem(item, onAction))}
           </div>
         </motion.div>

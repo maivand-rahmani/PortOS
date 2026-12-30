@@ -51,7 +51,6 @@ export function DockShell({
         minimizedWindows={minimizedWindows}
         apps={apps}
         autohide={!isFullscreenWorkspace && dockAutohide}
-        isFullscreen={isFullscreenWorkspace}
         onActivateApp={onActivateApp}
         onOpenMenu={onOpenMenu}
         onRestoreWindow={onRestoreWindow}

@@ -4,27 +4,23 @@ export default function TerminalIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 24 24" fill="none" {...props}>
       <defs>
-        <linearGradient id="term-bg" x1="2" y1="3" x2="22" y2="21" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#4ade80" />
-          <stop offset="100%" stopColor="#16a34a" />
+        <linearGradient id="terminal-bg" x1="12" y1="1" x2="12" y2="23" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#d8d8dc" />
+          <stop offset="100%" stopColor="#8e8e93" />
         </linearGradient>
-        <linearGradient id="term-prompt" x1="6" y1="9" x2="10" y2="15" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#dcfce7" />
-          <stop offset="100%" stopColor="#bbf7d0" />
-        </linearGradient>
-        <radialGradient id="term-glow" cx="8" cy="7" r="12" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.4" />
+        <radialGradient id="terminal-glow" cx="8" cy="7" r="14" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.22" />
           <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
         </radialGradient>
-        <filter id="term-shadow" x="-10%" y="-10%" width="130%" height="140%">
-          <feDropShadow dx="0" dy="1" stdDeviation="1.2" floodColor="#16a34a" floodOpacity="0.35" />
+        <filter id="terminal-shadow" x="-10%" y="-10%" width="120%" height="130%">
+          <feDropShadow dx="0" dy="0.4" stdDeviation="0.5" floodColor="#000000" floodOpacity="0.3" />
         </filter>
       </defs>
-      <rect x="2" y="3" width="20" height="18" rx="3" fill="url(#term-bg)" filter="url(#term-shadow)" />
-      <rect x="2" y="3" width="20" height="18" rx="3" fill="url(#term-glow)" />
-      <path d="M6 9l4 3-4 3" stroke="url(#term-prompt)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M12 15h6" stroke="#dcfce7" strokeWidth="1.8" strokeLinecap="round" opacity="0.85" />
-      <rect x="2" y="3" width="10" height="7" rx="3" fill="white" opacity="0.14" />
+      <rect x="1" y="1" width="22" height="22" rx="5.2" fill="url(#terminal-bg)" filter="url(#terminal-shadow)" />
+      <rect x="2.6" y="2.6" width="18.8" height="18.8" rx="3.8" fill="#1c1c1e" />
+      <path d="M5.6 6.4l3 2.4-3 2.4M10 11.6h4.2" stroke="#ffffff" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+      <rect x="1" y="1" width="22" height="22" rx="5.2" fill="url(#terminal-glow)" />
+      <rect x="1.15" y="1.15" width="21.7" height="21.7" rx="5.05" stroke="#ffffff" strokeOpacity="0.18" strokeWidth="0.3" />
     </svg>
   );
 }

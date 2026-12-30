@@ -1,31 +1,39 @@
 import { cn } from "@/shared/lib";
 
-import { calculatorKeys } from "../model/content";
+type Key = { value: string; label: string; tone: "function" | "digit" | "operator" };
 
-type CalculatorKeypadProps = {
-  onKey: (value: string) => void;
+const fn = (value: string, label = value): Key => ({ value, label, tone: "function" });
+const digit = (value: string): Key => ({ value, label: value, tone: "digit" });
+const op = (value: string, label = value): Key => ({ value, label, tone: "operator" });
+
+const KEYS: Key[] = [
+  fn("AC"), fn("("), fn(")"), op("/", "÷"),
+  digit("7"), digit("8"), digit("9"), op("*", "×"),
+  digit("4"), digit("5"), digit("6"), op("-", "−"),
+  digit("1"), digit("2"), digit("3"), op("+"),
+  fn("%"), digit("0"), digit("."), op("="),
+];
+
+const TONES = {
+  function: "bg-[#5c5c60]",
+  digit: "bg-[#48484b]",
+  operator: "bg-[#ff9f0a] text-[22px]",
 };
 
-export function CalculatorKeypad({ onKey }: CalculatorKeypadProps) {
+export function CalculatorKeypad({ onKey }: { onKey: (value: string) => void }) {
   return (
-    <section className="grid gap-3">
-      {calculatorKeys.map((row) => (
-        <div key={row.join("-")} className="grid grid-cols-4 gap-3">
-          {row.map((key) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => onKey(key)}
-              className={cn(
-                "min-h-14 cursor-pointer rounded-[22px] border border-orange-200 bg-white/78 px-4 py-4 text-lg font-semibold text-orange-950 shadow-[0_10px_24px_rgba(251,146,60,0.12)] transition duration-150 hover:-translate-y-0.5",
-                key === "=" && "bg-orange-500 text-white",
-              )}
-            >
-              {key}
-            </button>
-          ))}
-        </div>
+    <div className="grid grid-cols-4 grid-rows-5 gap-px bg-[#2c2c2e]">
+      {KEYS.map((key) => (
+        <button
+          key={key.value}
+          type="button"
+          tabIndex={-1}
+          onClick={() => onKey(key.value)}
+          className={cn("h-12 text-[18px] text-white active:brightness-150", TONES[key.tone])}
+        >
+          {key.label}
+        </button>
       ))}
-    </section>
+    </div>
   );
 }

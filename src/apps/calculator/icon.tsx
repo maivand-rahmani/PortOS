@@ -4,30 +4,34 @@ export default function CalculatorIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 24 24" fill="none" {...props}>
       <defs>
-        <linearGradient id="calc-bg" x1="4" y1="2" x2="20" y2="22" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#fb923c" />
-          <stop offset="100%" stopColor="#ea580c" />
+        <linearGradient id="calculator-bg" x1="12" y1="1" x2="12" y2="23" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#5a5a5e" />
+          <stop offset="100%" stopColor="#1c1c1e" />
         </linearGradient>
-        <linearGradient id="calc-screen" x1="7" y1="5" x2="17" y2="9" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#fff7ed" />
-          <stop offset="100%" stopColor="#ffedd5" />
-        </linearGradient>
-        <radialGradient id="calc-glow" cx="8" cy="6" r="12" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.45" />
+        <radialGradient id="calculator-glow" cx="8" cy="7" r="14" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.22" />
           <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
         </radialGradient>
-        <filter id="calc-shadow" x="-10%" y="-10%" width="130%" height="140%">
-          <feDropShadow dx="0" dy="1" stdDeviation="1.2" floodColor="#ea580c" floodOpacity="0.35" />
+        <filter id="calculator-shadow" x="-10%" y="-10%" width="120%" height="130%">
+          <feDropShadow dx="0" dy="0.4" stdDeviation="0.5" floodColor="#000000" floodOpacity="0.3" />
         </filter>
       </defs>
-      <rect x="4" y="2" width="16" height="20" rx="3" fill="url(#calc-bg)" filter="url(#calc-shadow)" />
-      <rect x="4" y="2" width="16" height="20" rx="3" fill="url(#calc-glow)" />
-      <rect x="7" y="5" width="10" height="4" rx="1.5" fill="url(#calc-screen)" />
-      <circle cx="9" cy="13" r="1.2" fill="#ffedd5" opacity="0.9" />
-      <circle cx="15" cy="13" r="1.2" fill="#ffedd5" opacity="0.9" />
-      <circle cx="9" cy="17" r="1.2" fill="#ffedd5" opacity="0.9" />
-      <circle cx="15" cy="17" r="1.2" fill="#ffedd5" opacity="0.9" />
-      <rect x="4" y="2" width="8" height="6" rx="3" fill="white" opacity="0.14" />
+      <rect x="1" y="1" width="22" height="22" rx="5.2" fill="url(#calculator-bg)" filter="url(#calculator-shadow)" />
+      <rect x="5.2" y="3.8" width="13.6" height="4.2" rx="1.2" fill="#d1d1d6" />
+      <circle cx="6.6" cy="10.799999999999999" r="1.45" fill="#a5a5aa" />
+      <circle cx="10.2" cy="10.799999999999999" r="1.45" fill="#a5a5aa" />
+      <circle cx="13.8" cy="10.799999999999999" r="1.45" fill="#a5a5aa" />
+      <circle cx="17.4" cy="10.799999999999999" r="1.45" fill="#ff9f0a" />
+      <circle cx="6.6" cy="14.6" r="1.45" fill="#636366" />
+      <circle cx="10.2" cy="14.6" r="1.45" fill="#636366" />
+      <circle cx="13.8" cy="14.6" r="1.45" fill="#636366" />
+      <circle cx="17.4" cy="14.6" r="1.45" fill="#ff9f0a" />
+      <circle cx="6.6" cy="18.400000000000002" r="1.45" fill="#636366" />
+      <circle cx="10.2" cy="18.400000000000002" r="1.45" fill="#636366" />
+      <circle cx="13.8" cy="18.400000000000002" r="1.45" fill="#636366" />
+      <circle cx="17.4" cy="18.400000000000002" r="1.45" fill="#ff9f0a" />
+      <rect x="1" y="1" width="22" height="22" rx="5.2" fill="url(#calculator-glow)" />
+      <rect x="1.15" y="1.15" width="21.7" height="21.7" rx="5.05" stroke="#ffffff" strokeOpacity="0.18" strokeWidth="0.3" />
     </svg>
   );
 }
