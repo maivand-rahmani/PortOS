@@ -33,7 +33,7 @@ out = {}
 
 def add(name, data=b'', mode=0o100755, rdev=(0,0)): out[name]=(mode,data,rdev)
 def d(name): add(name, mode=0o40755)
-for n in 'bin lib lib/modules proc sys dev etc tmp mnt mnt/portos root'.split(): d(n)
+for n in 'bin lib lib/modules proc sys dev etc run tmp mnt mnt/portos root'.split(): d(n)
 add('dev/console', mode=0o20600, rdev=(5,1))
 def read(path):
     if os.path.islink(path):
@@ -41,7 +41,7 @@ def read(path):
     with open(path, "rb") as f:
         return f.read()
 add('bin/busybox', read(R+'/bin/busybox'))
-for a in 'sh mount insmod setsid cttyhack ls cat cp mv rm mkdir rmdir grep sed awk head tail sort uniq wc find xargs touch echo pwd env stty clear less vi nano tar gzip du df ps kill sleep date whoami uname dirname basename cut tr tee diff patch md5sum sha256sum chmod ln sync poweroff reboot free top which printf seq yes od hexdump'.split():
+for a in 'sh mount insmod setsid cttyhack ls cat cp mv rm mkdir rmdir grep sed awk head tail sort uniq wc find xargs touch echo pwd env stty clear less vi nano tar gzip du df ps kill sleep date whoami uname dirname basename cut tr tee diff patch md5sum sha256sum chmod ln sync free top which printf tty realpath dmesg mktemp seq yes od hexdump'.split():
     add('bin/'+a, b'busybox', mode=0o120777)
 add('bin/bash', read(R+'/bin/bash'))
 L=R+'/lib/i386-linux-gnu/'
@@ -52,23 +52,12 @@ M=R+'/lib/modules/4.15.0-213-generic/kernel/'
 for i,m in enumerate(['fs/fscache/fscache.ko','net/9p/9pnet.ko','net/9p/9pnet_virtio.ko','fs/9p/9p.ko']):
     add('lib/modules/'+os.path.basename(m), read(M+m), mode=0o100644)
 add('etc/passwd', b'root:x:0:0:root:/mnt/portos/Documents:/bin/bash\n', 0o100644)
-add('etc/profile', b'export PATH=/bin\nexport HOME=/mnt/portos/Documents\nexport HISTFILE=/root/.bash_history\nexport TERM=xterm-256color\nPS1="\\\\u@linux:\\\\w\\\\$ "\ncd\n', 0o100644)
 add('etc/nsswitch.conf', b'passwd: files\ngroup: files\n', 0o100644)
 add('etc/group', b'root:x:0:\n', 0o100644)
-add('init', b'''#!/bin/sh
-mount -t proc proc /proc
-mount -t sysfs sys /sys
-mount -t devtmpfs dev /dev
-for m in fscache 9pnet 9pnet_virtio 9p; do insmod /lib/modules/$m.ko; done
-# The window size comes with the boot options, and later changes over the second serial port.
-for word in $(cat /proc/cmdline); do
-  case $word in portos.rows=*) rows=${word#*=};; portos.cols=*) cols=${word#*=};; esac
-done
-stty -F /dev/ttyS0 rows ${rows:-24} cols ${cols:-80}
-while read -r rows cols; do stty -F /dev/ttyS0 rows $rows cols $cols; done < /dev/ttyS1 &
-mount -t 9p -o trans=virtio,version=9p2000.L,cache=none host9p /mnt/portos
-exec setsid cttyhack /bin/bash --login
-''')
+HERE = os.path.dirname(os.path.abspath(__file__))
+add('init', read(os.path.join(HERE, 'init.sh')))
+add('etc/profile', read(os.path.join(HERE, 'profile.sh')), mode=0o100644)
+add('bin/open', read(os.path.join(HERE, 'open.sh')))
 def rec(name, mode, data, rdev, ino):
     h='070701'+''.join('%08X'%v for v in (ino,mode,0,0,1,0,len(data),0,0,rdev[0],rdev[1],len(name)+1,0))
     b=h.encode()+name.encode()+b'\0'; b+=b'\0'*(-len(b)%4); b+=data; b+=b'\0'*(-len(b)%4); return b

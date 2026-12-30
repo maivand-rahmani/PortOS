@@ -10,4 +10,4 @@ The command language behind Terminal. It uses the same file service and app regi
 - `index.ts`: the shared `shell`, including commands that apps register.
 
 Pipes pass whole output from one command to the next; they don't stream.
-This is not Bash. For real Bash, the `bash` command opens the Linux app (`src/apps/linux`), where PortOS files are mounted at `/mnt/portos`.
+This is not Bash. It is Terminal's PortOS side; the default side is real Bash on the system's Linux (`processes/os/model/linux`), and `bash` switches to it.

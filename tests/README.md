@@ -8,4 +8,4 @@ Run with `npm test`.
 - `document-session.test.ts`: saving, failed saves, outside changes.
 - `shell.test.ts`: quoting, pipes, redirects, exit codes, Ctrl+C.
 - `notes.test.ts`: deleting during a first save, conflict copies.
-- `linux-sync.test.ts`: the Linux app's two-way file sync, on the emulator's real shared folder.
+- `linux-sync.test.ts`: the two-way file sync with Linux, on the emulator's real shared folder.

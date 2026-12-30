@@ -1,6 +1,6 @@
 # public/linux
 
-What the Linux app boots, built by `scripts/linux-image/build.py`. The browser downloads it only when Linux is opened. These are other projects' programs, unchanged, under their own licenses:
+What PortOS's Linux boots, built by `scripts/linux-image/build.py`. The browser downloads it when PortOS opens. These are other projects' programs, unchanged, under their own licenses:
 
 | File | Contains | License | Source |
 | --- | --- | --- | --- |

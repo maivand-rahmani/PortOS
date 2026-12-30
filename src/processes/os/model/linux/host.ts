@@ -1,4 +1,4 @@
-import { DIR_IDS, type FileService } from "@/processes/os/sdk/files";
+import { DIR_IDS, type FileService } from "../files";
 
 /** One PortOS file or folder that Linux can see. */
 export type HostEntry = { type: "file" | "dir"; id: string; version: number };

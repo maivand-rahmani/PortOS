@@ -4,9 +4,9 @@ import { after, test } from "node:test";
 // The real shared folder of the emulator, without booting Linux.
 import { V86 } from "v86/build/libv86.mjs";
 
-import { createGuestFs } from "../src/apps/linux/model/guest-fs";
-import { createFileSync } from "../src/apps/linux/model/sync";
-import type { GuestDisk } from "../src/apps/linux/model/v86";
+import { createGuestFs } from "../src/processes/os/model/linux/guest-fs";
+import { createFileSync } from "../src/processes/os/model/linux/sync";
+import type { GuestDisk } from "../src/processes/os/model/linux/v86";
 import { DIR_IDS, files } from "../src/processes/os/model/files";
 
 const machines: { destroy: () => Promise<void> }[] = [];

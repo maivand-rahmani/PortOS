@@ -5,7 +5,7 @@
  * changed. Nothing is ever lost: a delete made in Linux goes to the Trash, and when both
  * sides changed a file, the Linux text is saved beside it as "name (Linux copy)".
  */
-import { FsError, type FileService } from "@/processes/os/sdk/files";
+import { FsError, type FileService } from "../files";
 
 import type { Guest, GuestEntry } from "./guest";
 import { readHostTree, type HostEntry } from "./host";
