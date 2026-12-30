@@ -36,11 +36,15 @@ Every token has a light and a dark value. The font is the system stack (`--font-
 
 ## Apps
 
-Build from `@/shared/ui/mac`: `Toolbar`, `ToolbarGroup`, `MacFolderIcon`, `MacDocumentIcon`, `Sidebar`, `IconButton`, `Button`, `Segmented`, `SearchField`, `Switch`, `Group`, `Row`. Follow the matching Mac app's layout (Finder, Notes, System Settings, Activity Monitor, Calculator, Clock, Terminal). Every control must do something real.
+Build from `@/shared/ui/mac`: `Toolbar`, `ToolbarGroup`, `MacFolderIcon`, `MacDocumentIcon`, `Sidebar`, `IconButton`, `Button`, `Segmented`, `SearchField`, `Switch`, `Slider`, `Group`, `Row`. Follow the matching Mac app's layout (Finder, Notes, System Settings, Activity Monitor, Calculator, Clock, Terminal). Every control must do something real.
 
 ## Icons
 
 Drawn on a 1024 grid scaled into the 24x24 viewBox: a continuous-corner tile with a small transparent margin, a drop shadow, a soft sheen and rim light, and detailed original art. See `AGENTS.md` for the component pattern.
+
+## Liquid glass
+
+Glass comes from the vendored kit in `src/shared/ui/liquid-glass` (never edited). Floating surfaces (Dock, menus, popovers, panels, notifications) get `data-glass-host` and `<GlassBackdrop />` as their first child. Switches, sliders and segmented controls come from `@/shared/ui/mac`, which uses the kit. Window content stays solid so it is easy to read.
 
 ## Motion and accessibility
 

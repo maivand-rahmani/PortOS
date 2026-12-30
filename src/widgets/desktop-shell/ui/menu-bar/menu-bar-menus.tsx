@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { GlassBackdrop } from "@/shared/ui/glass";
 import { Check } from "lucide-react";
 
 import { cn } from "@/shared/lib";
@@ -64,8 +65,10 @@ export function MenuBarMenus({ menus }: { menus: MenuBarMenu[] }) {
           {openId === menu.id ? (
             <div
               role="menu"
+              data-glass-host=""
               className="absolute left-0 top-full mt-px min-w-[220px] rounded-lg border border-mac-separator bg-mac-menu p-1 text-mac-label shadow-[0_10px_40px_rgba(0,0,0,0.3)] backdrop-blur-2xl"
             >
+              <GlassBackdrop />
               {menu.items.map((item) =>
                 item.kind === "separator" ? (
                   <div key={item.id} className="mx-2 my-1 h-px bg-mac-separator" />

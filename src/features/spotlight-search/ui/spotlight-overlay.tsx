@@ -1,5 +1,6 @@
 "use client";
 
+import { GlassBackdrop } from "@/shared/ui/glass";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 
@@ -283,9 +284,11 @@ function SpotlightOverlayContent({
       animate={{ opacity: 1, scale: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.96, y: -8 }}
       transition={{ type: "spring", stiffness: 500, damping: 32 }}
+      data-glass-host=""
       className="relative w-full max-w-[640px] overflow-hidden rounded-[24px] border border-mac-separator bg-mac-menu text-mac-label shadow-[0_24px_80px_rgba(0,0,0,0.35)] backdrop-blur-3xl"
       onKeyDown={handleKeyDown}
     >
+      <GlassBackdrop floating />
             {/* Search input row */}
             <div className="flex items-center gap-3 border-b border-mac-separator px-5 py-3.5">
               <svg

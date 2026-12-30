@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { GlassBackdrop } from "@/shared/ui/glass";
 import { motion, useMotionValue, useReducedMotion } from "framer-motion";
 
 import { cn } from "@/shared/lib";
@@ -55,8 +56,10 @@ export function MacDock({
         }}
         onPointerLeave={() => pointerX.set(Infinity)}
         style={sizing}
+        data-glass-host=""
         className="pointer-events-auto flex h-[calc(var(--dock-size)+16px)] items-end gap-1.5 rounded-[22px] border border-white/30 bg-mac-dock px-2 pb-2 shadow-[0_10px_40px_rgba(0,0,0,0.35)] backdrop-blur-2xl backdrop-saturate-150 dark:border-white/15 dark:bg-black/30"
       >
+        <GlassBackdrop floating tint="dock" />
         <DockAppButton name="Apps" icon={AppsIcon} pointerX={pointerX} onActivate={onToggleLauncher} />
 
         {dockApps.map((item) => (

@@ -1,5 +1,6 @@
 "use client";
 
+import { GlassBackdrop } from "@/shared/ui/glass";
 import { createElement, useState } from "react";
 
 import type { AppConfig } from "@/entities/app";
@@ -49,8 +50,10 @@ export function AppsLauncher({ apps, onOpenApp, onClose }: AppsLauncherProps) {
       <div
         role="dialog"
         aria-label="Apps"
+        data-glass-host=""
         className="flex max-h-[min(34rem,100%)] w-full max-w-[640px] flex-col gap-3 rounded-[24px] border border-mac-separator bg-mac-menu p-4 text-mac-label shadow-mac-active backdrop-blur-3xl backdrop-saturate-150"
       >
+        <GlassBackdrop floating />
         <SearchField
           autoFocus
           placeholder="Search Apps"

@@ -209,6 +209,8 @@ Current in-progress runtime upgrade:
 - [x] Desktop shell split into small hooks and components
 - [x] macOS 27 look: edge-to-edge sidebars, one window radius, glass controls, Liquid Glass slider, bridge wallpapers
 - [x] Vulnerable and unused packages updated or removed
+- [x] Apps launcher and a Dock that shrinks for many apps
+- [x] Liquid glass across menus, panels and controls
 - [ ] Automated tests
 - [ ] New concept feature (not decided)
 
