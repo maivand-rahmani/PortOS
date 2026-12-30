@@ -16,6 +16,7 @@ import {
   EyeOff,
   Braces,
   FileText,
+  Play,
 } from "lucide-react";
 import { cn } from "@/shared/lib/cn/cn";
 
@@ -32,6 +33,8 @@ type EditorToolbarProps = {
   showPreview: boolean;
   fileName: string;
   onSave: () => void;
+  /** Set when the file is a shell script. */
+  onRun?: () => void;
   onUndo: () => void;
   onRedo: () => void;
   onTogglePreview: () => void;
@@ -57,6 +60,7 @@ export function EditorToolbar({
   showPreview,
   fileName,
   onSave,
+  onRun,
   onUndo,
   onRedo,
   onTogglePreview,
@@ -206,6 +210,8 @@ export function EditorToolbar({
 
       {/* Spacer */}
       <div className="flex-1" />
+
+      {onRun && <ToolbarButton icon={<Play size={14} />} title="Run in Linux" onClick={onRun} active={false} />}
 
       {/* Preview toggle (markdown only) */}
       {mode === "markdown" && (

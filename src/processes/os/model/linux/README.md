@@ -6,6 +6,7 @@ PortOS's Linux: bash and BusyBox on a Linux kernel, run by the [v86](https://git
 - `machine.ts`: the emulator and what it boots, from `public/linux/`.
 - `boot-log.ts`, `status.ts`: what the startup screen shows.
 - `consoles.ts`: what each terminal has printed.
+- `jobs.ts`: commands apps run without a terminal (`runInLinux`).
 - `sync.ts`: keeps PortOS files and `/mnt/portos` the same. `host.ts` reads the PortOS side, `guest-fs.ts` the emulator's side. `tests/linux-sync.test.ts` runs it against the emulator's real shared folder.
 
 Apps use it through `processes/os/sdk`.

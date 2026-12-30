@@ -225,6 +225,7 @@ Current in-progress runtime upgrade:
 - [ ] Watch Together (after this foundation)
 - [x] Real Bash: Linux boots with PortOS inside the browser, is the default Terminal and has PortOS files mounted
 - [x] Startup screen that shows what is loading
+- [x] Apps can run Linux commands (`runInLinux`); the Editor runs shell scripts
 - [ ] New concept feature (not decided)
 
 ---
