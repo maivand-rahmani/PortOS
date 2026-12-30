@@ -19,6 +19,15 @@ export function NodeIcon({ node, size = 40 }: { node: FileSystemNode; size?: num
 
 // ── Formatted metadata ──────────────────────────────────
 
+/** The grey second line under a name: a file's size or a folder's item count. */
+export function describeNode(node: FileSystemNode, childCount: number): string {
+  if (node.type === "file") {
+    return formatFileSize(node.size);
+  }
+
+  return `${childCount} item${childCount === 1 ? "" : "s"}`;
+}
+
 export function formatFileSize(bytes: number): string {
   if (bytes === 0) {
     return "0 B";

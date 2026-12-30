@@ -41,6 +41,10 @@ export function maximizeWindowById(windowId: string) {
   state.toggleWindowFullscreen(windowId, bounds);
 }
 
+export async function openFolderInFiles(nodeId: string) {
+  return useOSStore.getState().openNode(nodeId);
+}
+
 export async function openClockWithFocus(detail: ClockFocusRequest) {
   const windowId = await useOSStore.getState().activateApp("clock");
 

@@ -30,7 +30,7 @@ export type OSSettings = {
 // ── Defaults ─────────────────────────────────────────────────────────────────
 
 export const DEFAULT_OS_SETTINGS: OSSettings = {
-  colorScheme: "light",
+  colorScheme: "dark",
   accentColor: "blue",
   dockIconSize: "medium",
   dockAutohide: false,

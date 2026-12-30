@@ -35,7 +35,7 @@ export function MenuBar({
       initial={false}
       animate={visible ? { y: 0, opacity: 1 } : { y: -30, opacity: 0 }}
       transition={{ duration: 0.25, ease: "easeOut" }}
-      className="absolute inset-x-0 top-0 z-[600] flex h-7 select-none items-center justify-between bg-mac-menubar px-2 text-[13px] font-medium text-white backdrop-blur-2xl backdrop-saturate-150 [text-shadow:0_0_2px_rgba(0,0,0,0.25)]"
+      className="absolute inset-x-0 top-0 z-[600] flex h-7 select-none items-center justify-between bg-linear-to-b from-mac-menubar to-transparent px-2 text-[13px] font-medium text-white backdrop-blur-2xl backdrop-saturate-150 [text-shadow:0_0_2px_rgba(0,0,0,0.25)]"
       onPointerDown={(event) => event.stopPropagation()}
       onContextMenu={(event) => event.preventDefault()}
     >
@@ -43,17 +43,16 @@ export function MenuBar({
 
       <div className="flex h-full shrink-0 items-center">
         <span className="hidden items-center gap-3 px-2 md:flex">
+          {isOnline ? (
+            <Wifi className="h-4 w-4" aria-label="Online" />
+          ) : (
+            <WifiOff className="h-4 w-4" aria-label="Offline" />
+          )}
           {battery ? (
-            <span className="flex items-center gap-1" title={battery.charging ? "Charging" : "On battery"}>
-              <span className="text-[12px]">{Math.round(battery.level * 100)}%</span>
-              <BatteryIcon className="h-4 w-4" aria-hidden="true" />
+            <span title={`${Math.round(battery.level * 100)}%, ${battery.charging ? "charging" : "on battery"}`}>
+              <BatteryIcon className="h-[18px] w-[18px]" aria-hidden="true" />
             </span>
           ) : null}
-          {isOnline ? (
-            <Wifi className="h-3.5 w-3.5" aria-label="Online" />
-          ) : (
-            <WifiOff className="h-3.5 w-3.5" aria-label="Offline" />
-          )}
         </span>
         <button
           type="button"

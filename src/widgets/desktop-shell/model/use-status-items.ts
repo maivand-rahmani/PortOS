@@ -76,8 +76,8 @@ export function useMenuClock() {
     return "";
   }
 
-  const date = now.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
-  const time = now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  const date = now.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+  const time = now.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 
   return `${date.replace(",", "")}  ${time}`;
 }

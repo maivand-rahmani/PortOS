@@ -7,7 +7,10 @@ import type { AppConfig } from "@/entities/app";
 import type { WindowInstance, WindowPosition } from "@/entities/window";
 
 import type { DockAppState } from "../../model/desktop-shell.types";
+import { openFolderInFiles } from "@/shared/lib/os-actions/os-actions";
+
 import { AppsIcon } from "../apps-launcher";
+import { DownloadsIcon } from "./downloads-icon";
 import { DockAppButton } from "../dock-app-button";
 import { DockMinimizedButton } from "../dock-minimized-button";
 
@@ -36,7 +39,7 @@ export function MacDock({
   const shouldReduceMotion = useReducedMotion();
   const pointerX = useMotionValue(Infinity);
   // Icons shrink, as on a Mac, so that any number of apps fits the screen.
-  const tileCount = dockApps.length + minimizedWindows.length + 1;
+  const tileCount = dockApps.length + minimizedWindows.length + 2;
   const sizing = {
     "--dock-size": `min(var(--dock-icon-size), calc((100vw - 80px) / ${tileCount} - 6px))`,
   } as CSSProperties;
@@ -75,7 +78,7 @@ export function MacDock({
           />
         ))}
 
-        {minimizedWindows.length > 0 ? <div className="mx-1 h-[var(--dock-size)] w-px bg-white/35" /> : null}
+        <div className="mx-1 h-[var(--dock-size)] w-px bg-white/35" />
 
         {minimizedWindows.map((window) => (
           <DockMinimizedButton
@@ -85,6 +88,13 @@ export function MacDock({
             onRestore={() => onRestoreWindow(window.id)}
           />
         ))}
+
+        <DockAppButton
+          name="Downloads"
+          icon={DownloadsIcon}
+          pointerX={pointerX}
+          onActivate={() => void openFolderInFiles("dir-downloads")}
+        />
       </motion.div>
     </footer>
   );

@@ -3,9 +3,10 @@
 import { useCallback, useRef, useEffect } from "react";
 
 import type { FileSystemNode } from "@/entities/file-system";
+import { useOSStore } from "@/processes";
 import { cn } from "@/shared/lib";
 
-import { NodeIcon } from "../files-shared/files-shared";
+import { describeNode, NodeIcon } from "../files-shared/files-shared";
 
 type FilesGridProps = {
   nodes: FileSystemNode[];
@@ -67,7 +68,7 @@ export function FilesGrid({
       onClick={handleBgClick}
       onContextMenu={handleBgContextMenu}
     >
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(100px,1fr))] content-start gap-x-1 gap-y-3">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(100px,1fr))] content-start gap-x-1 gap-y-4">
         {nodes.map((node) => (
           <GridItem
             key={node.id}
@@ -115,6 +116,7 @@ function GridItem({
   onItemPointerDown: (nodeId: string, event: React.PointerEvent) => void;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const childCount = useOSStore((state) => state.fsNodes.filter((entry) => entry.parentId === node.id).length);
 
   useEffect(() => {
     if (isRenaming && inputRef.current) {
@@ -188,7 +190,7 @@ function GridItem({
       ) : (
         <span
           className={cn(
-            "max-w-full truncate rounded px-1.5 text-center text-[12px] leading-4",
+            "line-clamp-2 max-w-full break-words rounded px-1.5 text-center text-[12px] leading-4",
             isSelected ? "bg-accent text-white" : "text-files-text",
           )}
           title={node.name}
@@ -196,6 +198,7 @@ function GridItem({
           {node.name}
         </span>
       )}
+      <span className="text-[11px] leading-3 text-files-text-secondary">{describeNode(node, childCount)}</span>
     </div>
   );
 }

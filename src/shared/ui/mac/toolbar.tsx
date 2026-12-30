@@ -15,7 +15,7 @@ export function Toolbar({ children, className, inset = false }: ToolbarProps) {
     <div
       data-window-drag
       className={cn(
-        "flex h-[52px] shrink-0 select-none items-center gap-2 border-b border-mac-separator bg-linear-to-b from-mac-toolbar to-mac-toolbar-shade px-3",
+        "flex h-[52px] shrink-0 select-none items-center gap-2 bg-mac-content px-3",
         inset && "pl-[84px]",
         className,
       )}

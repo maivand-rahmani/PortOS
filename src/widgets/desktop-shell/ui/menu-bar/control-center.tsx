@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { GlassBackdrop } from "@/shared/ui/glass";
-import { SlidersHorizontal } from "lucide-react";
 
 import { useOSStore } from "@/processes";
 import { Button, Switch } from "@/shared/ui/mac";
+
+import { ControlCenterIcon } from "./control-center-icon";
 
 export function ControlCenter({ onOpenSettings }: { onOpenSettings: () => void }) {
   const [isOpen, setOpen] = useState(false);
@@ -59,7 +60,7 @@ export function ControlCenter({ onOpenSettings }: { onOpenSettings: () => void }
         onClick={() => setOpen(!isOpen)}
         className="flex h-full items-center rounded px-2 hover:bg-white/20"
       >
-        <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+        <ControlCenterIcon />
       </button>
       {isOpen ? (
         <div data-glass-host="" className="absolute right-0 top-full mt-1 w-64 rounded-2xl border border-mac-separator bg-mac-menu p-3 text-mac-label shadow-[0_10px_40px_rgba(0,0,0,0.3)] backdrop-blur-2xl">

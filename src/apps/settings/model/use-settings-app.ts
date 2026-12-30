@@ -117,7 +117,7 @@ export function useSettingsApp(): UseSettingsAppResult {
 
   const resetSettings = useCallback(async () => {
     await updateSettingsAction({
-      colorScheme: "light",
+      colorScheme: "dark",
       accentColor: "blue",
       dockIconSize: "medium",
       dockAutohide: false,
