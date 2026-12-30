@@ -8,3 +8,4 @@ Run with `npm test`.
 - `document-session.test.ts`: saving, failed saves, outside changes.
 - `shell.test.ts`: quoting, pipes, redirects, exit codes, Ctrl+C.
 - `notes.test.ts`: deleting during a first save, conflict copies.
+- `watch-together.test.ts`: YouTube links, waiting for everyone, skip, reconnect, host-only control.

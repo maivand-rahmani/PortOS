@@ -222,7 +222,7 @@ Current in-progress runtime upgrade:
 - [x] Terminal shell with pipes, redirects, completion and app commands
 - [x] Public app API and one app registry
 - [ ] Faster window dragging with glass on
-- [ ] Watch Together (after this foundation)
+- [x] Watch Together: host-controlled YouTube rooms that wait for everyone (`src/apps/watch-together`)
 - [ ] Native Bash through an isolated backend (only if needed)
 - [ ] New concept feature (not decided)
 

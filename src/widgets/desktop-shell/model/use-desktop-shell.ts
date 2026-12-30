@@ -13,6 +13,7 @@ import { useDesktopItems } from "./use-desktop-items";
 import { useDesktopMarquee } from "./use-desktop-marquee";
 import { useDesktopPointerEvents } from "./use-desktop-pointer-events";
 import { useDock } from "./use-dock";
+import { useLaunchLink } from "./use-launch-link";
 import { useSessionPersistence } from "./use-session-persistence";
 import { useSplitView } from "./use-split-view";
 import { useSystemEvents } from "./use-system-events";
@@ -51,6 +52,7 @@ export function useDesktopShell() {
   );
   useSessionPersistence(desktopBounds);
   useSystemEvents();
+  useLaunchLink();
 
   useDesktopPointerEvents({
     desktopBounds,
