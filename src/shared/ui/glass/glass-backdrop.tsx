@@ -6,6 +6,12 @@ import { GlassLayer } from "../liquid-glass/glass-layer";
 
 import { useGlassSettings } from "./glass-settings";
 
+/**
+ * No light that follows the cursor. With it, every pointer move redrew the Dock's glass,
+ * which made dragging a window feel heavy. (One object, so the glass is never rebuilt.)
+ */
+const STILL_LIGHT = { cursorLight: false, pointerLight: false };
+
 const TINTS = { menu: "bg-mac-menu", dock: "bg-mac-dock", none: "" };
 
 /**
@@ -23,6 +29,7 @@ export function GlassBackdrop({ floating = false, tint = "menu" }: { floating?: 
         look={{ amount, adaptive: false }}
         floating={floating}
         swell={false}
+        optics={STILL_LIGHT}
         disabled={disabled}
       />
       {/* A tint over the glass keeps text readable over any wallpaper. */}
