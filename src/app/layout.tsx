@@ -4,8 +4,10 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "PortOS",
-  description: "A browser-based portfolio operating system built with Next.js.",
+  title: "PortOS by Maivand Rahmani",
+  description: "PortOS, a portfolio by Maivand Rahmani: an operating system in the browser. The current one is maivand.dev.",
+  authors: [{ name: "Maivand Rahmani", url: "https://maivand.dev" }],
+  creator: "Maivand Rahmani",
 };
 
 type RootLayoutProps = {
