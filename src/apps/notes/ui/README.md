@@ -1,7 +1,7 @@
 # ui
 
-Sketch-style Notes interface.
-
-## Files
-
-- `notes-app.tsx`: notebook workspace with sidebar filters, external note intake, page duplication, checklist progress, local note editing, and offline-safe sketch font classes.
+- `notes-app.tsx`: the three columns.
+- `notes-sidebar.tsx`: All, Pinned, Untagged, and tag filters.
+- `notes-list.tsx`: search and the note list.
+- `notes-editor.tsx`: toolbar, title, tags, and body.
+- `notes-checklist.tsx`: tappable checklist circles above the note body.

@@ -13,38 +13,8 @@ export type AppWindowConfig = WindowSize & {
   minWidth?: number;
   minHeight?: number;
   launchMaximized?: boolean;
-};
-
-export type AppStatusBarCommand =
-  | {
-      type: "new-window";
-    }
-  | {
-      type: "open-app";
-      appId: string;
-    }
-  | {
-      type: "open-url";
-      href: string;
-      target?: "_blank" | "_self";
-    };
-
-export type AppStatusBarAction = {
-  id: string;
-  label: string;
-  command: AppStatusBarCommand;
-  info?: string;
-};
-
-export type AppStatusBarSection = {
-  id: string;
-  label: string;
-  actions: AppStatusBarAction[];
-};
-
-export type AppStatusBarConfig = {
-  info?: string;
-  sections: AppStatusBarSection[];
+  /** "unified" removes the title bar; the app draws a toolbar marked `data-window-drag`. */
+  chrome?: "titlebar" | "unified";
 };
 
 export type LoadedAppModule = {
@@ -58,7 +28,6 @@ export type AppConfig = {
   icon: AppIcon;
   tint: string;
   window: AppWindowConfig;
-  statusBar?: AppStatusBarConfig;
   load: () => Promise<LoadedAppModule>;
 };
 

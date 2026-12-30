@@ -10,13 +10,30 @@ export type Wallpaper = {
 export const WALLPAPERS: Wallpaper[] = [
   {
     id: "default",
-    name: "Sierra",
+    name: "Golden Hour",
+    gradient: "linear-gradient(180deg,#4f648c 0%,#f2a94f 53%,#6f7287 62%,#252c40 100%)",
+    overlay: "url(/wallpapers/bridge-dusk.svg) center / cover no-repeat",
+    orb1: "rgba(120,160,255,0.16)",
+    orb2: "rgba(255,190,120,0.12)",
+  },
+  {
+    id: "bay-night",
+    name: "Bay Night",
     gradient:
-      "linear-gradient(160deg,#d6dbe8 0%,#b7c3da 18%,#7d93bb 38%,#53688f 57%,#1f3154 82%,#0b1628 100%)",
+      "linear-gradient(180deg,#050814 0%,#0d1636 36%,#24336b 60%,#4a4f86 68%,#111a3a 69%,#070b1c 100%)",
+    overlay: "url(/wallpapers/bridge-night.svg) center / cover no-repeat",
+    orb1: "rgba(90,120,255,0.16)",
+    orb2: "rgba(255,150,90,0.08)",
+  },
+  {
+    id: "dunes",
+    name: "Dunes",
+    gradient:
+      "linear-gradient(165deg,#16205a 0%,#3b3c98 26%,#8a56b8 46%,#e2739a 62%,#f7a46b 74%,#7b3f74 100%)",
     overlay:
-      "radial-gradient(circle at 18% 18%,rgba(255,255,255,0.42),transparent 18%),radial-gradient(circle at 74% 22%,rgba(255,255,255,0.18),transparent 16%),radial-gradient(circle at 50% 100%,rgba(106,162,255,0.35),transparent 38%)",
-    orb1: "rgba(255,255,255,0.12)",
-    orb2: "rgba(125,211,252,0.18)",
+      "radial-gradient(120% 55% at 10% 108%,#1c1745 0 42%,transparent 42.3%),radial-gradient(130% 60% at 95% 110%,#3a2463 0 46%,transparent 46.3%),radial-gradient(150% 70% at 55% 122%,#8d3f78 0 52%,transparent 52.3%)",
+    orb1: "rgba(120,160,255,0.22)",
+    orb2: "rgba(255,190,120,0.14)",
   },
   {
     id: "midnight",

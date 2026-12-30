@@ -5,42 +5,15 @@ import CalculatorIcon from "./icon";
 export const calculatorAppConfig: AppConfig = {
   id: "calculator",
   name: "Calculator",
-  description: "A compact calculator with reusable tape history and Notes handoff.",
+  description: "Calculator with history.",
   icon: CalculatorIcon,
   tint: "#f97316",
   window: {
-    width: 400,
-    height: 720,
-    minWidth: 340,
-    minHeight: 620,
-  },
-  statusBar: {
-    info: "Evaluate expressions, keep a working tape, and hand calculations off across the OS.",
-    sections: [
-      {
-        id: "calculator",
-        label: "Calculator",
-        actions: [
-          {
-            id: "calculator-new-window",
-            label: "New Window",
-            command: { type: "new-window" },
-            info: "Open a separate calculation pad.",
-          },
-        ],
-      },
-      {
-        id: "related",
-        label: "Related",
-        actions: [
-          {
-            id: "calculator-open-notes",
-            label: "Open Notes",
-            command: { type: "open-app", appId: "notes" },
-          },
-        ],
-      },
-    ],
+    width: 260,
+    height: 450,
+    minWidth: 260,
+    minHeight: 450,
+    chrome: "unified",
   },
   load: async () => {
     const appModule = await import("./ui/calculator-app");

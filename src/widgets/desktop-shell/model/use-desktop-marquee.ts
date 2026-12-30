@@ -112,9 +112,7 @@ export function useDesktopMarquee() {
             ),
           )
           .map((item) =>
-            item.kind === "app"
-              ? `app:${item.app.id}`
-              : `fs:${item.node.id}`,
+            `fs:${item.node.id}`,
           );
 
         onSelect(intersectedIds, startMetaRef.current);

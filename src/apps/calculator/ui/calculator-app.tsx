@@ -1,17 +1,17 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { History } from "lucide-react";
 
 import type { AppComponentProps } from "@/entities/app";
-import { useOSStore } from "@/processes";
 
 import { useCalculatorController } from "../model/use-calculator-controller";
-import { CalculatorActions } from "./calculator-actions";
 import { CalculatorDisplay } from "./calculator-display";
 import { CalculatorKeypad } from "./calculator-keypad";
 import { CalculatorTape } from "./calculator-tape";
 
-export function CalculatorApp({ processId, windowId }: AppComponentProps) {
+export function CalculatorApp(_props: AppComponentProps) {
+  const [showHistory, setShowHistory] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const {
     activeEntry,
@@ -63,17 +63,33 @@ export function CalculatorApp({ processId, windowId }: AppComponentProps) {
           handleKey("AC");
         }
       }}
-      className="calculator-app flex h-full min-h-0 flex-col gap-3 rounded-[24px] p-4 outline-none"
+      className="flex h-full min-h-0 flex-col bg-calc-bg outline-none"
     >
-      <CalculatorDisplay activeEntry={activeEntry} error={error} expression={expression} processId={processId} status={status} />
-      <CalculatorActions activeEntry={activeEntry} onCopy={copyResult} onSendToNotes={sendToNotes} />
-      <CalculatorTape
-        activeEntryId={activeEntry?.id ?? null}
-        entries={tape}
-        onClearTape={clearTape}
-        onSelectEntry={selectTapeEntry}
-        onTogglePin={togglePin}
-      />
+      <div data-window-drag className="flex h-[52px] shrink-0 items-center justify-end px-2">
+        <button
+          type="button"
+          aria-label="History"
+          aria-pressed={showHistory}
+          onClick={() => setShowHistory((value) => !value)}
+          className="rounded-md p-1.5 text-white/70 hover:bg-white/10"
+        >
+          <History className="h-4 w-4" />
+        </button>
+      </div>
+      {showHistory ? (
+        <CalculatorTape
+          activeEntryId={activeEntry?.id ?? null}
+          entries={tape}
+          message={status.message}
+          onClearTape={clearTape}
+          onCopy={() => void copyResult()}
+          onSendToNotes={() => void sendToNotes()}
+          onSelectEntry={selectTapeEntry}
+          onTogglePin={togglePin}
+        />
+      ) : (
+        <CalculatorDisplay error={error} expression={expression} />
+      )}
       <CalculatorKeypad onKey={handleKey} />
     </div>
   );

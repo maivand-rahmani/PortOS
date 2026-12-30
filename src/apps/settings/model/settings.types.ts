@@ -22,18 +22,21 @@ export type OSSettings = {
   dockAutohide: boolean;
   reduceMotion: boolean;
   reduceTransparency: boolean;
+  /** Liquid Glass opacity: 0 is clear, 100 is fully tinted. */
+  glassTint: number;
   shortcutBindings: SystemShortcutBindings;
 };
 
 // ── Defaults ─────────────────────────────────────────────────────────────────
 
 export const DEFAULT_OS_SETTINGS: OSSettings = {
-  colorScheme: "light",
+  colorScheme: "dark",
   accentColor: "blue",
   dockIconSize: "medium",
   dockAutohide: false,
   reduceMotion: false,
   reduceTransparency: false,
+  glassTint: 50,
   shortcutBindings: DEFAULT_SYSTEM_SHORTCUT_BINDINGS,
 };
 
@@ -51,7 +54,7 @@ export const ACCENT_COLOR_MAP: Record<AccentColor, { label: string; value: strin
 // ── Dock Icon Size Map ────────────────────────────────────────────────────────
 
 export const DOCK_ICON_SIZE_MAP: Record<DockIconSize, { label: string; px: number }> = {
-  small: { label: "Small", px: 48 },
-  medium: { label: "Medium", px: 56 },
+  small: { label: "Small", px: 44 },
+  medium: { label: "Medium", px: 52 },
   large: { label: "Large", px: 64 },
 };

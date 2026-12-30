@@ -3,7 +3,6 @@
 import { memo } from "react";
 import type { WindowPosition } from "@/entities/window";
 import type { DesktopItem } from "../../model/desktop-context-menu/desktop-context-menu.types";
-import { DesktopIcon } from "../desktop-icon";
 import { FsDesktopIcon } from "./fs-desktop-icon";
 
 type DesktopIconsProps = {
@@ -32,23 +31,7 @@ function DesktopIconsComponent({
   return (
     <div className="absolute inset-0 z-10">
       {items.map((item) => {
-        const itemId = item.kind === "app" ? `app:${item.app.id}` : `fs:${item.node.id}`;
-
-        if (item.kind === "app") {
-          return (
-            <DesktopIcon
-              key={itemId}
-              app={item.app}
-              isSelected={selectedItemIds.includes(itemId)}
-              position={item.position}
-              compact={compact}
-              onSelect={(event) => onSelectItem(itemId, event)}
-              onOpen={() => onOpenItem(itemId)}
-              onDragStart={(pointer) => onDragStart(itemId, pointer)}
-              onContextMenu={(event) => onContextMenuItem?.(itemId, event)}
-            />
-          );
-        }
+        const itemId = `fs:${item.node.id}`;
 
         const isDropTarget = dropTargetFolderId === item.node.id;
 

@@ -42,13 +42,13 @@ export class WindowErrorBoundary extends Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="flex h-full min-h-[260px] flex-col items-center justify-center gap-4 rounded-[24px] border border-black/10 bg-white/65 px-6 text-center text-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.75)]">
+        <div className="flex h-full min-h-[260px] flex-col items-center justify-center gap-4 bg-mac-content px-6 text-center text-mac-label">
           <div className="space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-muted">
+            <p className="font-semibold text-mac-secondary">
               App crashed
             </p>
-            <h3 className="text-xl font-semibold">{this.props.windowTitle}</h3>
-            <p className="max-w-sm text-sm text-muted">
+            <h3 className="text-[17px] font-semibold">{this.props.windowTitle}</h3>
+            <p className="max-w-sm text-mac-secondary">
               {this.props.appName} hit a render error. The rest of PortOS is still running.
             </p>
           </div>
@@ -57,7 +57,7 @@ export class WindowErrorBoundary extends Component<
             <button
               type="button"
               onClick={this.handleRetry}
-              className="inline-flex min-h-11 items-center justify-center rounded-full border border-white/40 bg-white/70 px-5 text-sm font-semibold text-foreground shadow-[0_10px_24px_rgba(15,23,42,0.14)] transition hover:bg-white/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
+              className="h-7 rounded-md bg-accent px-3 text-white"
             >
               Retry app
             </button>
@@ -66,7 +66,7 @@ export class WindowErrorBoundary extends Component<
               <button
                 type="button"
                 onClick={this.props.onClose}
-                className="inline-flex min-h-11 items-center justify-center rounded-full border border-black/10 bg-black/5 px-5 text-sm font-semibold text-foreground/80 transition hover:bg-black/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
+                className="h-7 rounded-md bg-mac-fill px-3"
               >
                 Close window
               </button>

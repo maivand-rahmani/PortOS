@@ -45,7 +45,9 @@ export function useEditor(processId: string, windowId: string) {
 
   const openFile = useCallback(
     async (nodeId: string) => {
-      const node = fsNodeMap[nodeId];
+      // Read the store directly: the file may have been created a moment ago.
+      const nodeMap = useOSStore.getState().fsNodeMap;
+      const node = nodeMap[nodeId];
 
       if (!node || node.type !== "file") {
         setState((prev) => ({
@@ -65,7 +67,7 @@ export function useEditor(processId: string, windowId: string) {
 
       try {
         const content = (await fsReadContent(nodeId)) ?? "";
-        const path = getNodePath(nodeId, fsNodeMap);
+        const path = getNodePath(nodeId, nodeMap);
         const doc = createEditorDocument(node as FileNode, path, content);
         const stats = computeTextStats(content);
 
@@ -91,7 +93,7 @@ export function useEditor(processId: string, windowId: string) {
         }));
       }
     },
-    [fsNodeMap, fsReadContent, fsSetActiveFile],
+    [fsReadContent, fsSetActiveFile],
   );
 
   // ── Consume OpenFileRequest on mount ─────────────────
@@ -106,7 +108,8 @@ export function useEditor(processId: string, windowId: string) {
     const request = consumeOpenFileRequest(windowId);
 
     if (request) {
-      openFile(request.nodeId);
+      // Deferred so the load does not set state while the effect is running.
+      queueMicrotask(() => void openFile(request.nodeId));
     }
   }, [fsHydrated, windowId, openFile]);
 
@@ -195,10 +198,14 @@ export function useEditor(processId: string, windowId: string) {
   // ── Save on unmount if dirty ─────────────────────────
 
   const stateRef = useRef(state);
-  stateRef.current = state;
+  useEffect(() => {
+    stateRef.current = state;
+  }, [state]);
 
   const saveRef = useRef(save);
-  saveRef.current = save;
+  useEffect(() => {
+    saveRef.current = save;
+  }, [save]);
 
   useEffect(() => {
     return () => {

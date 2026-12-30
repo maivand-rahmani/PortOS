@@ -31,7 +31,7 @@ function getDesktopKeyboardRows(
 }
 
 function getItemId(item: DesktopItem): string {
-  return item.kind === "app" ? `app:${item.app.id}` : `fs:${item.node.id}`;
+  return `fs:${item.node.id}`;
 }
 
 function isInputFocused(target: HTMLElement | null): boolean {

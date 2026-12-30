@@ -16,13 +16,34 @@
   --shadow-window: 0 32px 80px rgba(15, 23, 42, 0.2);
   --radius-panel: 24px;
   --radius-window: 32px;
-  --dock-icon-size: 56px;
+  --dock-icon-size: 52px;
+  --font-mac: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", system-ui, sans-serif;
+  --mac-window: #ececee;
+  --mac-content: #ffffff;
+  --mac-sidebar: #e6e7eb;
+  --mac-toolbar: #f6f6f8;
+  --mac-toolbar-shade: #ececef;
+  --mac-separator: rgba(0, 0, 0, 0.11);
+  --mac-label: rgba(0, 0, 0, 0.86);
+  --mac-secondary: rgba(0, 0, 0, 0.52);
+  --mac-tertiary: rgba(0, 0, 0, 0.28);
+  --mac-control: #ffffff;
+  --mac-fill: rgba(0, 0, 0, 0.055);
+  /* Liquid Glass: Settings > Appearance moves this from clear to tinted. */
+  --glass: 74%;
+  --mac-menu: color-mix(in srgb, #f4f4f6 var(--glass), transparent);
+  --mac-dock: color-mix(in srgb, #ffffff calc(var(--glass) * 0.42), transparent);
+  --mac-menubar: color-mix(in srgb, #101424 calc(var(--glass) * 0.42), transparent);
+  --shadow-control: 0 0 0 0.5px rgba(0, 0, 0, 0.14), inset 0 0.5px 0 0.5px rgba(255, 255, 255, 0.85), 0 1px 4px rgba(0, 0, 0, 0.09);
+  --shadow-mac-active: 0 0 0 0.5px rgba(0, 0, 0, 0.42), 0 28px 80px rgba(0, 0, 0, 0.52), 0 10px 24px rgba(0, 0, 0, 0.22);
+  --shadow-mac-idle: 0 0 0 0.5px rgba(0, 0, 0, 0.24), 0 8px 24px rgba(0, 0, 0, 0.2);
+  --radius-mac-window: 16px;
+  --calc-bg: #2c2c2e;
+  --calc-function: #5c5c60;
+  --calc-digit: #48484b;
+  --calc-operator: #ff9f0a;
   --font-display: "Plus Jakarta Sans", "Avenir Next", "SF Pro Display", "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
   --font-body: "DM Sans", "Avenir Next", "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
-  --font-industrial-sans: "Inter", "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
-  --font-industrial-mono: "JetBrains Mono", "SFMono-Regular", "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-  --font-clock-sans: "Fira Sans", "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
-  --font-clock-mono: "Fira Code", "SFMono-Regular", "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
   --font-marker: "Kalam", "Marker Felt", "Chalkboard SE", "Bradley Hand", cursive;
   --font-handwriting: "Patrick Hand", "Bradley Hand", "Segoe Print", "Comic Sans MS", cursive;
 }
@@ -36,9 +57,24 @@
   --border: rgba(255, 255, 255, 0.12);
   --shadow-panel: 0 24px 80px rgba(0, 0, 0, 0.36);
   --shadow-window: 0 32px 80px rgba(0, 0, 0, 0.48);
+  --mac-window: #2a2a2d;
+  --mac-content: #1e1e20;
+  --mac-sidebar: #2b2b2f;
+  --mac-toolbar: #323236;
+  --mac-toolbar-shade: #29292c;
+  --mac-separator: rgba(255, 255, 255, 0.11);
+  --mac-label: rgba(255, 255, 255, 0.89);
+  --mac-secondary: rgba(255, 255, 255, 0.56);
+  --mac-tertiary: rgba(255, 255, 255, 0.28);
+  --mac-control: rgba(255, 255, 255, 0.13);
+  --mac-fill: rgba(255, 255, 255, 0.08);
+  --mac-menu: color-mix(in srgb, #26262a var(--glass), transparent);
+  --mac-dock: color-mix(in srgb, #1c1c22 calc(var(--glass) * 0.6), transparent);
+  --shadow-control: 0 0 0 0.5px rgba(0, 0, 0, 0.5), inset 0 0.5px 0 0.5px rgba(255, 255, 255, 0.14), 0 1px 4px rgba(0, 0, 0, 0.3);
 }
 
 [data-reduced-transparency] {
+  --glass: 100% !important;
   --surface: rgba(242, 242, 247, 0.98);
   --window: rgba(255, 255, 255, 0.99);
   --border: rgba(0, 0, 0, 0.12);
@@ -57,6 +93,28 @@
 
 @theme inline {
   --color-background: var(--background);
+  --color-mac-window: var(--mac-window);
+  --color-mac-content: var(--mac-content);
+  --color-mac-sidebar: var(--mac-sidebar);
+  --color-mac-toolbar: var(--mac-toolbar);
+  --color-mac-separator: var(--mac-separator);
+  --color-mac-label: var(--mac-label);
+  --color-mac-secondary: var(--mac-secondary);
+  --color-mac-tertiary: var(--mac-tertiary);
+  --color-mac-control: var(--mac-control);
+  --color-mac-fill: var(--mac-fill);
+  --color-mac-menu: var(--mac-menu);
+  --color-mac-dock: var(--mac-dock);
+  --color-mac-menubar: var(--mac-menubar);
+  --color-mac-toolbar-shade: var(--mac-toolbar-shade);
+  --shadow-control: var(--shadow-control);
+  --shadow-mac-active: var(--shadow-mac-active);
+  --shadow-mac-idle: var(--shadow-mac-idle);
+  --radius-mac-window: var(--radius-mac-window);
+  --color-calc-bg: var(--calc-bg);
+  --color-calc-function: var(--calc-function);
+  --color-calc-digit: var(--calc-digit);
+  --color-calc-operator: var(--calc-operator);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-surface: var(--surface);
@@ -64,22 +122,21 @@
   --color-border: var(--border);
   --color-accent: var(--accent);
   --color-accent-secondary: var(--accent-secondary);
-  --font-sans: var(--font-body);
-  --font-mono: var(--font-industrial-mono);
+  --font-sans: var(--font-mac);
   --radius-panel: var(--radius-panel);
   --radius-window: var(--radius-window);
   --shadow-panel: var(--shadow-panel);
   --shadow-window: var(--shadow-window);
   --size-dock-icon: var(--dock-icon-size);
 
-  --color-files-bg: #f8fafc;
-  --color-files-sidebar-bg: #f1f5f9;
-  --color-files-border: #e2e8f0;
-  --color-files-text: #0f172a;
-  --color-files-text-secondary: #64748b;
-  --color-files-accent: #2563eb;
-  --color-files-accent-light: #dbeafe;
-  --color-files-hover: #e2e8f0;
+  --color-files-bg: var(--mac-content);
+  --color-files-sidebar-bg: var(--mac-sidebar);
+  --color-files-border: var(--mac-separator);
+  --color-files-text: var(--mac-label);
+  --color-files-text-secondary: var(--mac-secondary);
+  --color-files-accent: var(--accent);
+  --color-files-accent-light: var(--mac-fill);
+  --color-files-hover: var(--mac-fill);
   --color-files-selected-text: #ffffff;
 }
 
@@ -98,49 +155,24 @@ html[data-theme="dark"] {
 body {
   margin: 0;
   min-height: 100vh;
-  background:
-    radial-gradient(circle at top left, rgba(10, 132, 255, 0.18), transparent 28%),
-    radial-gradient(circle at top right, rgba(50, 215, 75, 0.18), transparent 26%),
-    linear-gradient(180deg, #fbfbfe 0%, #eef1f6 100%);
-  color: var(--foreground);
-  font-family: var(--font-body);
+  overflow: hidden;
+  background: #1b2a4a;
+  color: var(--mac-label);
+  font-family: var(--font-mac);
+  font-size: 13px;
 }
 
-button,
-input,
-textarea,
-select {
-  font: inherit;
+/* In the base layer, so that utility classes can still set size and weight. */
+@layer base {
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
 }
 
 ::selection {
   background: rgba(10, 132, 255, 0.2);
 }
 
-.font-display {
-  font-family: var(--font-display);
-}
-
-.font-industrial-sans {
-  font-family: var(--font-industrial-sans);
-}
-
-.font-industrial-mono {
-  font-family: var(--font-industrial-mono);
-}
-
-.font-clock-sans {
-  font-family: var(--font-clock-sans);
-}
-
-.font-clock-mono {
-  font-family: var(--font-clock-mono);
-}
-
-.font-marker {
-  font-family: var(--font-marker);
-}
-
-.font-handwriting {
-  font-family: var(--font-handwriting);
-}

@@ -1,7 +1,4 @@
 # ui
 
-Docs UI.
-
-## Files
-
-- `docs-app.tsx`: docs viewer using the real docs route.
+- `docs-app.tsx`: sidebar of documents and headings, and the reader.
+- `docs-markdown.tsx`: renders headings, lists, paragraphs, and inline code.

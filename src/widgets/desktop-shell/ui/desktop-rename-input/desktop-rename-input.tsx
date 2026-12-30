@@ -117,7 +117,7 @@ export function DesktopRenameInput({
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.95 }}
       transition={{ duration: 0.12, ease: "easeOut" }}
-      className="pointer-events-auto absolute z-[100] rounded-xl border border-white/35 bg-[linear-gradient(180deg,rgba(36,43,57,0.82),rgba(19,24,34,0.88))] px-3 py-2 backdrop-blur-2xl"
+      className="pointer-events-auto absolute z-[100] rounded-md border border-accent bg-mac-content px-1.5 py-1 text-mac-label shadow-lg"
       style={{
         left: position.x,
         top: position.y + 88,
@@ -130,7 +130,7 @@ export function DesktopRenameInput({
         onKeyDown={handleKeyDown}
         onChange={handleChange}
         spellCheck={false}
-        className="w-full bg-transparent text-xs font-medium leading-4 text-white/90 placeholder-white/50 outline-none ring-0 focus:ring-1 focus:ring-white/15"
+        className="w-full bg-transparent text-xs font-medium leading-4 outline-none"
         style={{ width: inputWidth }}
       />
       <span

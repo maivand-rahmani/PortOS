@@ -1,5 +1,4 @@
 export type {
-  DesktopAppItem,
   DesktopFsItem,
   DesktopItem,
   ContextMenuTarget,
@@ -29,7 +28,6 @@ export type {
 export {
   getDesktopMenuItems,
   getFsItemMenuItems,
-  getAppItemMenuItems,
   toggleSortDirection,
   DEFAULT_SORT_CONFIG,
   DEFAULT_VIEW_MODE,

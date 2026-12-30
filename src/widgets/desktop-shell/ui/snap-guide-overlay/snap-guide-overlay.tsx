@@ -30,7 +30,7 @@ export function SnapGuideOverlay({ zone, bounds }: SnapGuideOverlayProps) {
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.96 }}
           transition={{ type: "spring", stiffness: 400, damping: 30 }}
-          className="pointer-events-none absolute z-[9999] rounded-xl border border-white/20 bg-white/10 shadow-[0_0_40px_rgba(255,255,255,0.06)] backdrop-blur-md"
+          className="pointer-events-none absolute z-[9999] rounded-[10px] border border-white/40 bg-white/10 shadow-[0_0_40px_rgba(255,255,255,0.06)] backdrop-blur-md"
           style={{
             left: frame.position.x,
             top: frame.position.y,

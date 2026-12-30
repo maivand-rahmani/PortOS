@@ -15,14 +15,12 @@ export function getDesktopMenuItems(
       kind: "action",
       id: "new-folder",
       label: "New Folder",
-      icon: "📁",
       shortcut: "⌘⇧N",
     },
     {
       kind: "action",
       id: "new-file",
       label: "New File",
-      icon: "📄",
       shortcut: "⌘N",
     },
     { kind: "separator", key: "create-sep" },
@@ -36,7 +34,6 @@ export function getDesktopMenuItems(
       kind: "action",
       id: "paste",
       label: "Paste",
-      icon: "📋",
       shortcut: "⌘V",
       disabled: !canPaste,
     },
@@ -45,7 +42,6 @@ export function getDesktopMenuItems(
       kind: "submenu",
       id: "sort-by",
       label: "Sort By",
-      icon: "↕️",
       children: [
         {
           kind: "action",
@@ -71,7 +67,6 @@ export function getDesktopMenuItems(
       kind: "submenu",
       id: "view-mode",
       label: "View",
-      icon: "👁️",
       children: [
         {
           kind: "action",
@@ -123,7 +118,6 @@ export function getDesktopMenuItems(
       kind: "action",
       id: "change-wallpaper",
       label: "Change Wallpaper…",
-      icon: "🖼️",
     },
   ];
 }
@@ -138,21 +132,18 @@ export function getFsItemMenuItems(
       kind: "action",
       id: "open",
       label: "Open",
-      icon: "↗️",
     },
     { kind: "separator", key: "open-sep" },
     {
       kind: "action",
       id: "rename",
       label: "Rename",
-      icon: "✏️",
       shortcut: "⏎",
     },
     {
       kind: "action",
       id: "duplicate",
       label: isMulti ? `Duplicate ${selectedFsItemCount} Items` : "Duplicate",
-      icon: "📋",
       shortcut: "⌘D",
     },
     { kind: "separator", key: "actions-sep" },
@@ -160,7 +151,6 @@ export function getFsItemMenuItems(
       kind: "action",
       id: "get-info",
       label: "Get Info",
-      icon: "ℹ️",
       shortcut: "⌘I",
     },
     { kind: "separator", key: "info-sep" },
@@ -168,7 +158,6 @@ export function getFsItemMenuItems(
       kind: "action",
       id: "move-to-trash",
       label: isMulti ? `Move ${selectedFsItemCount} Items to Trash` : "Move to Trash",
-      icon: "🗑️",
       destructive: true,
       shortcut: "⌘⌫",
     },
@@ -177,18 +166,6 @@ export function getFsItemMenuItems(
       kind: "action",
       id: "reveal-in-files",
       label: "Reveal in Files",
-      icon: "🔍",
-    },
-  ];
-}
-
-export function getAppItemMenuItems(): ContextMenuItem[] {
-  return [
-    {
-      kind: "action",
-      id: "open",
-      label: "Open",
-      icon: "↗️",
     },
   ];
 }

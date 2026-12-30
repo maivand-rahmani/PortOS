@@ -3,9 +3,10 @@
 import { useCallback, useRef, useEffect } from "react";
 
 import type { FileSystemNode } from "@/entities/file-system";
+import { useOSStore } from "@/processes";
 import { cn } from "@/shared/lib";
 
-import { NodeIcon } from "../files-shared/files-shared";
+import { describeNode, NodeIcon } from "../files-shared/files-shared";
 
 type FilesGridProps = {
   nodes: FileSystemNode[];
@@ -67,7 +68,7 @@ export function FilesGrid({
       onClick={handleBgClick}
       onContextMenu={handleBgContextMenu}
     >
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(90px,1fr))] gap-1">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(100px,1fr))] content-start gap-x-1 gap-y-4">
         {nodes.map((node) => (
           <GridItem
             key={node.id}
@@ -115,6 +116,7 @@ function GridItem({
   onItemPointerDown: (nodeId: string, event: React.PointerEvent) => void;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const childCount = useOSStore((state) => state.fsNodes.filter((entry) => entry.parentId === node.id).length);
 
   useEffect(() => {
     if (isRenaming && inputRef.current) {
@@ -168,13 +170,12 @@ function GridItem({
       onPointerDown={(event) => onItemPointerDown(node.id, event)}
       onContextMenu={handleContextMenu}
       className={cn(
-        "flex cursor-pointer flex-col items-center gap-1 rounded-lg p-2 transition-colors",
-        isSelected
-          ? "bg-files-accent-light"
-          : "hover:bg-files-hover",
+        "flex cursor-default flex-col items-center gap-0.5 px-1",
       )}
     >
-      <NodeIcon node={node} size={40} />
+      <span className={cn("rounded-lg px-1.5 py-1", isSelected && "bg-files-hover")}>
+        <NodeIcon node={node} size={56} />
+      </span>
 
       {isRenaming ? (
         <input
@@ -183,20 +184,21 @@ function GridItem({
           onChange={(e) => onSetRenameValue(e.target.value)}
           onBlur={onCommitRename}
           onKeyDown={handleRenameKeyDown}
-          className="w-full rounded border border-files-accent bg-white px-1 py-0.5 text-center text-[11px] text-files-text outline-none"
+          className="w-full rounded border border-files-accent bg-mac-control px-1 py-0.5 text-center text-[11px] text-files-text outline-none"
           onClick={(e) => e.stopPropagation()}
         />
       ) : (
         <span
           className={cn(
-            "max-w-full truncate text-center text-[11px] leading-tight",
-            isSelected ? "text-files-accent" : "text-files-text",
+            "line-clamp-2 max-w-full break-words rounded px-1.5 text-center text-[12px] leading-4",
+            isSelected ? "bg-accent text-white" : "text-files-text",
           )}
           title={node.name}
         >
           {node.name}
         </span>
       )}
+      <span className="text-[11px] leading-3 text-files-text-secondary">{describeNode(node, childCount)}</span>
     </div>
   );
 }

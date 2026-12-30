@@ -27,21 +27,17 @@ export function DesktopContextMenuItem({
         onClick={() => onAction(item.id)}
         disabled={item.disabled}
         className={cn(
-          "flex w-full items-center gap-3 rounded-[12px] px-3 py-2 text-[13px] transition-colors duration-150",
-          item.destructive
-            ? "text-[#ffb4ae] hover:bg-[#ff5f57]/14"
-            : "hover:bg-white/12",
-          item.disabled && "pointer-events-none opacity-50",
+          "flex h-[22px] w-full items-center gap-2 rounded px-2.5 text-left text-[13px] hover:bg-accent hover:text-white",
+          item.disabled && "pointer-events-none opacity-40",
         )}
-        style={{ paddingLeft: `${12 + depth * 16}px` }}
+        style={{ paddingLeft: `${10 + depth * 12}px` }}
       >
-        {item.icon && <span className="text-[15px]">{item.icon}</span>}
         <span className="flex-1 text-left">{item.label}</span>
         {item.checked && (
-          <span className="text-[12px] text-white/60">✓</span>
+          <span className="text-[12px] opacity-60">✓</span>
         )}
         {!item.checked && item.shortcut && (
-          <span className="text-[11px] tracking-[0.18em] text-white/34">
+          <span className="text-[11px] opacity-50">
             {item.shortcut}
           </span>
         )}
@@ -68,16 +64,13 @@ function SubmenuItem({
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        className={cn(
-          "flex w-full items-center gap-3 rounded-[12px] px-3 py-2 text-[13px] transition-colors duration-150 hover:bg-white/12",
-        )}
-        style={{ paddingLeft: `${12 + depth * 16}px` }}
+        className="flex h-[22px] w-full items-center gap-2 rounded px-2.5 text-left text-[13px] hover:bg-accent hover:text-white"
+        style={{ paddingLeft: `${10 + depth * 12}px` }}
       >
-        {item.icon && <span className="text-[15px]">{item.icon}</span>}
         <span className="flex-1 text-left">{item.label}</span>
         <span
           className={cn(
-            "text-[12px] text-white/50 transition-transform duration-150",
+            "text-[12px] opacity-50 transition-transform duration-150",
             isOpen && "rotate-90",
           )}
         >

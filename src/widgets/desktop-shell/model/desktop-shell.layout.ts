@@ -27,20 +27,6 @@ function getDesktopIconRows(bounds: DesktopBounds | null) {
   return Math.max(1, Math.floor(usableHeight / DESKTOP_ICON_SPACING.y) + 1);
 }
 
-function getInitialDesktopIconPosition(index: number, bounds: DesktopBounds | null) {
-  const rows = getDesktopIconRows(bounds);
-  const row = index % rows;
-  const column = Math.floor(index / rows);
-  const baseX = bounds
-    ? bounds.width - DESKTOP_INSETS.right - DESKTOP_ICON_FRAME.width
-    : DESKTOP_INSETS.left;
-
-  return {
-    x: Math.max(DESKTOP_INSETS.left, baseX - column * DESKTOP_ICON_SPACING.x),
-    y: DESKTOP_INSETS.top + 20 + row * DESKTOP_ICON_SPACING.y,
-  };
-}
-
 export function clampDesktopIconPosition(
   position: WindowPosition,
   bounds: DesktopBounds,
@@ -149,33 +135,6 @@ export function resolveCollisionRightAligned(
   }
 
   return desiredCell;
-}
-
-export function syncDesktopIconPositions(
-  apps: AppConfig[],
-  bounds: DesktopBounds | null,
-  currentPositions: DesktopIconMap,
-): DesktopIconMap {
-  const nextPositions: DesktopIconMap = {};
-
-  const appIds = new Set(apps.map((a) => a.id));
-  for (const [key, pos] of Object.entries(currentPositions)) {
-    if (!appIds.has(key)) {
-      nextPositions[key] = bounds ? clampDesktopIconPosition(pos, bounds) : pos;
-    }
-  }
-
-  apps.forEach((app, index) => {
-    const existingPosition = currentPositions[app.id];
-
-    nextPositions[app.id] = existingPosition
-      ? bounds
-        ? clampDesktopIconPosition(existingPosition, bounds)
-        : existingPosition
-      : getInitialDesktopIconPosition(index, bounds);
-  });
-
-  return nextPositions;
 }
 
 export function getDockAppStates(

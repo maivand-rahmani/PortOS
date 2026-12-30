@@ -236,15 +236,15 @@ export function EditorPreview({ content }: EditorPreviewProps) {
           color: var(--editor-accent);
           padding: 0.15em 0.35em;
           border-radius: 4px;
-          font-family: var(--font-industrial-mono, monospace);
+          font-family: ui-monospace, "SF Mono", Menlo, monospace;
           font-size: 0.9em;
         }
         .ep-code-block {
-          background: #1e1b4b;
-          color: #e9d5ff;
+          background: var(--mac-fill);
+          color: var(--mac-label);
           padding: 0.8em 1em;
           border-radius: 8px;
-          font-family: var(--font-industrial-mono, monospace);
+          font-family: ui-monospace, "SF Mono", Menlo, monospace;
           font-size: 0.85em;
           line-height: 1.6;
           overflow-x: auto;

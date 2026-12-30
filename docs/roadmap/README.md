@@ -202,6 +202,21 @@ Current in-progress runtime upgrade:
 
 ---
 
+## macOS redesign
+
+- [x] macOS-style menu bar, Dock, windows, and overlays
+- [x] All nine apps restyled, with new original icons
+- [x] Desktop shell split into small hooks and components
+- [x] macOS 27 look: edge-to-edge sidebars, one window radius, glass controls, Liquid Glass slider, bridge wallpapers
+- [x] Vulnerable and unused packages updated or removed
+- [x] Apps launcher and a Dock that shrinks for many apps
+- [x] Dark by default, Finder-style Files with Recents, Spotlight-style Apps panel, Downloads in the Dock
+- [x] Liquid glass across menus, panels and controls
+- [ ] Automated tests
+- [ ] New concept feature (not decided)
+
+---
+
 ## 10. Production Readiness
 
 **Description:** Prepare the system for production release by addressing critical issues in error handling, data persistence, security, and performance.

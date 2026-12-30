@@ -1,63 +1,75 @@
-import type { DockAppState } from "../../model/desktop-shell.types";
+import { useRef } from "react";
+import { motion, useSpring, useTransform, type MotionValue } from "framer-motion";
+
 import { cn } from "@/shared/lib";
+import type { AppConfig } from "@/entities/app";
 import type { WindowPosition } from "@/entities/window";
 
+/** Distance in pixels over which the pointer magnifies neighbouring icons. */
+const MAGNIFY_RANGE = 130;
+const MAGNIFY_SCALE = 0.55;
+
 type DockAppButtonProps = {
-  item: DockAppState;
+  name: string;
+  icon: AppConfig["icon"];
+  openCount?: number;
+  isRunning?: boolean;
+  pointerX: MotionValue<number>;
   onActivate: () => void;
-  onOpenMenu: (anchor: WindowPosition) => void;
+  onOpenMenu?: (anchor: WindowPosition) => void;
 };
 
-export function DockAppButton({ item, onActivate, onOpenMenu }: DockAppButtonProps) {
-  const Icon = item.app.icon;
-  const label =
-    item.openCount > 0
-      ? `${item.app.name} - ${item.openCount} open`
-      : `${item.app.name} - closed`;
+export function DockAppButton({
+  name,
+  icon: Icon,
+  openCount = 0,
+  isRunning = false,
+  pointerX,
+  onActivate,
+  onOpenMenu,
+}: DockAppButtonProps) {
+  const ref = useRef<HTMLButtonElement>(null);
+  const scale = useSpring(
+    useTransform(pointerX, (x) => {
+      const rect = ref.current?.getBoundingClientRect();
+
+      if (!rect || !Number.isFinite(x)) {
+        return 1;
+      }
+
+      const distance = Math.abs(x - rect.left - rect.width / 2);
+
+      return 1 + MAGNIFY_SCALE * Math.max(0, 1 - distance / MAGNIFY_RANGE);
+    }),
+    { stiffness: 400, damping: 30 },
+  );
+  const width = useTransform(scale, (value) => `calc(var(--dock-size) * ${value})`);
 
   return (
-    <button
+    <motion.button
+      ref={ref}
       type="button"
+      style={{ width, height: width }}
       onClick={onActivate}
       onContextMenu={(event) => {
         event.preventDefault();
-        onOpenMenu({
-          x: event.clientX,
-          y: window.innerHeight - event.clientY,
-        });
+        onOpenMenu?.({ x: event.clientX, y: window.innerHeight - event.clientY });
       }}
-      className="group relative flex cursor-pointer flex-col items-center gap-2 rounded-2xl px-1 pb-1 pt-0 text-white transition duration-200 hover:-translate-y-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-      aria-label={label}
+      whileTap={{ filter: "brightness(0.7)" }}
+      className="group relative shrink-0 focus-visible:outline-2 focus-visible:outline-white"
+      aria-label={openCount > 0 ? `${name}, ${openCount} open` : name}
     >
-      <span className="pointer-events-none absolute -top-10 rounded-xl bg-black/65 px-2 py-1 text-[11px] font-medium text-white opacity-0 transition group-hover:opacity-100">
-        {item.app.name}
+      <span className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md bg-mac-menu px-2.5 py-1 text-[13px] text-mac-label opacity-0 shadow-lg backdrop-blur-xl group-hover:opacity-100 group-focus-visible:opacity-100">
+        {name}
       </span>
+      <Icon className="h-full w-full" aria-hidden="true" />
       <span
+        aria-hidden="true"
         className={cn(
-          "flex items-center justify-center rounded-[18px] border border-white/28 bg-white/22 shadow-[0_12px_24px_rgba(12,18,30,0.26)] backdrop-blur-xl transition duration-200",
-          "h-[var(--dock-icon-size)] w-[var(--dock-icon-size)]",
-          item.isFrontmost && "border-white/46 bg-white/28 shadow-[0_18px_32px_rgba(12,18,30,0.3)]",
+          "absolute -bottom-[7px] left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-black/70 dark:bg-white/85",
+          !isRunning && "hidden",
         )}
-      >
-        <Icon className="h-7 w-7" aria-hidden="true" />
-      </span>
-      <span className="flex items-center gap-1.5">
-        <span
-          className={cn(
-            "h-1.5 rounded-full bg-white/90 transition-all",
-            item.visibleCount > 0 ? "w-4 opacity-100" : "w-1.5 opacity-0",
-          )}
-        />
-        <span
-          className={cn(
-            "h-1.5 w-1.5 rounded-full bg-white/60 transition-opacity",
-            item.minimizedCount > 0 ? "opacity-100" : "opacity-0",
-          )}
-        />
-      </span>
-      <span className="sr-only">
-        {item.openCount} open, {item.visibleCount} visible, {item.minimizedCount} minimized
-      </span>
-    </button>
+      />
+    </motion.button>
   );
 }

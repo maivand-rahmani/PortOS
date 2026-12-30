@@ -1,75 +1,69 @@
 "use client";
 
-import { ChevronRight, Folder, HardDrive } from "lucide-react";
+import {
+  AppWindow,
+  ArrowDownCircle,
+  Clock3,
+  FileText,
+  Folder,
+  HardDrive,
+  LayoutTemplate,
+  Settings2,
+  type LucideIcon,
+} from "lucide-react";
 
 import type { FileSystemNode } from "@/entities/file-system";
-import { cn } from "@/shared/lib";
+import { Sidebar, SidebarItem, SidebarSection } from "@/shared/ui/mac";
 
 type FilesSidebarProps = {
   roots: FileSystemNode[];
   currentDirId: string | null;
   onNavigate: (nodeId: string | null) => void;
+  isRecents: boolean;
+  onShowRecents: () => void;
 };
 
-export function FilesSidebar({
-  roots,
-  currentDirId,
-  onNavigate,
-}: FilesSidebarProps) {
-  return (
-    <aside className="flex h-full min-h-0 w-[var(--files-sidebar-width)] flex-col border-r border-files-border bg-files-sidebar-bg">
-      <div className="px-3 pb-1 pt-3">
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-files-text-secondary">
-          Locations
-        </span>
-      </div>
+const ROOT_ICONS: Record<string, LucideIcon> = {
+  "dir-desktop": AppWindow,
+  "dir-documents": FileText,
+  "dir-downloads": ArrowDownCircle,
+  "dir-system": Settings2,
+  "dir-templates": LayoutTemplate,
+};
 
-      <nav className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-2 pb-2">
+export function FilesSidebar({ roots, currentDirId, onNavigate, isRecents, onShowRecents }: FilesSidebarProps) {
+  return (
+    <Sidebar className="w-[180px]">
+      <SidebarSection>
+        <SidebarItem icon={<Clock3 className="h-4 w-4" />} selected={isRecents} onClick={onShowRecents}>
+          Recents
+        </SidebarItem>
+      </SidebarSection>
+      <SidebarSection title="Favorites">
+        {roots.map((root) => {
+          const Icon = ROOT_ICONS[root.id] ?? Folder;
+
+          return (
+            <SidebarItem
+              key={root.id}
+              icon={<Icon className="h-4 w-4" />}
+              selected={currentDirId === root.id}
+              onClick={() => onNavigate(root.id)}
+            >
+              {root.name}
+            </SidebarItem>
+          );
+        })}
+      </SidebarSection>
+      <SidebarSection title="Locations">
         <SidebarItem
-          label="Root"
-          icon={<HardDrive className="h-4 w-4 text-files-text-secondary" />}
-          isActive={currentDirId === null}
+          icon={<HardDrive className="h-4 w-4" />}
+          selected={currentDirId === null && !isRecents}
           onClick={() => onNavigate(null)}
-        />
-
-        {roots.map((root) => (
-          <SidebarItem
-            key={root.id}
-            label={root.name}
-            icon={<Folder className="h-4 w-4 text-files-accent" />}
-            isActive={currentDirId === root.id}
-            onClick={() => onNavigate(root.id)}
-          />
-        ))}
-      </nav>
-    </aside>
-  );
-}
-
-function SidebarItem({
-  label,
-  icon,
-  isActive,
-  onClick,
-}: {
-  label: string;
-  icon: React.ReactNode;
-  isActive: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={cn(
-        "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] transition-colors",
-        isActive
-          ? "bg-files-accent text-files-selected-text"
-          : "text-files-text hover:bg-files-hover",
-      )}
-    >
-      {icon}
-      <span className="truncate">{label}</span>
-    </button>
+        >
+          PortOS HD
+        </SidebarItem>
+      </SidebarSection>
+    </Sidebar>
   );
 }

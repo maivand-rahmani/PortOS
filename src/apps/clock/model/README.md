@@ -1,10 +1,10 @@
 # model
 
-World clock timezone data helpers and filesystem-backed preferences.
-
-## Files
-
-- `content.ts`: builds searchable worldwide timezone options from `@vvo/tzdb` and defines the default clock wall set.
-- `time.ts`: shared clock math for analog hands, timezone comparison labels, and planner datetime helpers.
-
-Clock favorites and ordering are persisted through the UI helpers into `/System/apps/clock/preferences.json`.
+- `content.ts`: searchable time zones from `@vvo/tzdb` and the default cities.
+- `time.ts`: time zone math and labels.
+- `clock-helpers.ts`: saved cities in `/System/apps/clock/preferences.json` and planner formatting.
+- `use-world-clock.ts`: saved cities, search, and requests from other apps.
+- `use-planner.ts`, `use-stopwatch.ts`, `use-timer.ts`: state for each section.
+- `timer-store.ts`: the countdown, which keeps running while the window is minimized.
+- `use-now.ts`: ticking current time.
+- `format-duration.ts`: stopwatch and countdown text.

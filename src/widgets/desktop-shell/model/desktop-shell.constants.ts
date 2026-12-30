@@ -1,8 +1,8 @@
 export const DESKTOP_INSETS = {
-  top: 42,
-  right: 24,
-  bottom: 120,
-  left: 24,
+  top: 28,
+  right: 14,
+  bottom: 84,
+  left: 14,
 } as const;
 
 export const BOOT_PHASE_DURATIONS = {
@@ -14,7 +14,7 @@ export const BOOT_PHASE_DURATIONS = {
 
 export const BOOT_PROGRESS_KEYFRAMES = [
   { target: 25, duration: 400, message: "Initializing kernel..." },
-  { target: 45, duration: 800, message: "Loading app registry [14 modules]" },
+  { target: 45, duration: 800, message: "Loading app registry " },
   { target: 70, duration: 600, message: "Mounting file system..." },
   { target: 75, duration: 300, message: "Hydrating settings..." },
   { target: 88, duration: 300, message: "Starting window manager..." },
@@ -52,7 +52,7 @@ export function getDesktopIconConfig(mode: "grid" | "compact") {
 }
 
 export const DOCK_MENU = {
-  width: 260,
+  width: 220,
   safeMargin: 18,
   verticalOffset: 18,
 } as const;

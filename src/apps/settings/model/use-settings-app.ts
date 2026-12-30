@@ -117,12 +117,13 @@ export function useSettingsApp(): UseSettingsAppResult {
 
   const resetSettings = useCallback(async () => {
     await updateSettingsAction({
-      colorScheme: "light",
+      colorScheme: "dark",
       accentColor: "blue",
       dockIconSize: "medium",
       dockAutohide: false,
       reduceMotion: false,
       reduceTransparency: false,
+      glassTint: 50,
       shortcutBindings: DEFAULT_SYSTEM_SHORTCUT_BINDINGS,
     });
   }, [updateSettingsAction]);

@@ -1,12 +1,5 @@
-import type { AppConfig } from "@/entities/app";
 import type { FileSystemNode } from "@/entities/file-system";
 import type { WindowPosition } from "@/entities/window";
-
-export type DesktopAppItem = {
-  kind: "app";
-  app: AppConfig;
-  position: WindowPosition;
-};
 
 export type DesktopFsItem = {
   kind: "fs-item";
@@ -14,7 +7,7 @@ export type DesktopFsItem = {
   position: WindowPosition;
 };
 
-export type DesktopItem = DesktopAppItem | DesktopFsItem;
+export type DesktopItem = DesktopFsItem;
 
 export type ContextMenuTarget =
   | { kind: "desktop" }

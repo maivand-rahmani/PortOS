@@ -1,5 +1,6 @@
 "use client";
 
+import { GlassBackdrop } from "@/shared/ui/glass";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 
@@ -16,7 +17,7 @@ import {
 // ── Category icons (simple SVG inline) ──────────────────────────────────────
 
 function CategoryIcon({ category }: { category: string }) {
-  const className = "h-4 w-4 shrink-0 text-muted/70";
+  const className = "h-4 w-4 shrink-0 opacity-60";
 
   switch (category) {
     case "app":
@@ -78,10 +79,10 @@ function AppIconSmall({ app }: { app: AppConfig | undefined }) {
 function ShortcutBindingDisplay({ binding }: { binding: ShortcutBinding }) {
   if (binding.kind === "sequence") {
     return (
-      <span className="flex items-center gap-1.5 text-[11px] text-muted/50">
+      <span className="flex items-center gap-1.5 text-[11px] opacity-60">
         {binding.steps.map((step, i) => (
           <React.Fragment key={i}>
-            <kbd className="rounded border border-white/10 bg-white/5 px-1.5 py-0.5 font-sans font-medium uppercase">{step === "space" ? "Space" : step}</kbd>
+            <kbd className="rounded border border-mac-separator bg-mac-fill px-1.5 py-0.5 font-sans font-medium uppercase">{step === "space" ? "Space" : step}</kbd>
             {i < binding.steps.length - 1 && <span>then</span>}
           </React.Fragment>
         ))}
@@ -98,11 +99,11 @@ function ShortcutBindingDisplay({ binding }: { binding: ShortcutBinding }) {
   const keyLabel = binding.key.length === 1 ? binding.key.toUpperCase() : binding.key;
 
   return (
-    <span className="flex items-center gap-1 text-[11px] text-muted/50">
+    <span className="flex items-center gap-1 text-[11px] opacity-60">
       {symbols.map((sym, i) => (
-        <kbd key={`mod-${i}`} className="rounded border border-white/10 bg-white/5 px-1.5 py-0.5 font-sans font-medium">{sym}</kbd>
+        <kbd key={`mod-${i}`} className="rounded border border-mac-separator bg-mac-fill px-1.5 py-0.5 font-sans font-medium">{sym}</kbd>
       ))}
-      <kbd className="rounded border border-white/10 bg-white/5 px-1.5 py-0.5 font-sans font-medium">{keyLabel}</kbd>
+      <kbd className="rounded border border-mac-separator bg-mac-fill px-1.5 py-0.5 font-sans font-medium">{keyLabel}</kbd>
     </span>
   );
 }
@@ -132,10 +133,7 @@ export function SpotlightOverlay(props: SpotlightOverlayProps) {
             if (e.target === e.currentTarget) props.onClose();
           }}
         >
-          <div
-            className="absolute inset-0 bg-black/30 backdrop-blur-sm"
-            onPointerDown={props.onClose}
-          />
+          <div className="absolute inset-0" onPointerDown={props.onClose} />
           <SpotlightOverlayContent {...props} />
         </motion.div>
       ) : null}
@@ -286,15 +284,17 @@ function SpotlightOverlayContent({
       animate={{ opacity: 1, scale: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.96, y: -8 }}
       transition={{ type: "spring", stiffness: 500, damping: 32 }}
-      className="relative w-full max-w-[580px] overflow-hidden rounded-2xl border border-white/15 bg-surface/90 shadow-[0_24px_80px_rgba(0,0,0,0.35),0_0_0_1px_rgba(255,255,255,0.08)_inset] backdrop-blur-2xl"
+      data-glass-host=""
+      className="relative w-full max-w-[640px] overflow-hidden rounded-[24px] border border-mac-separator bg-mac-menu text-mac-label shadow-[0_24px_80px_rgba(0,0,0,0.35)] backdrop-blur-3xl"
       onKeyDown={handleKeyDown}
     >
+      <GlassBackdrop floating />
             {/* Search input row */}
-            <div className="flex items-center gap-3 border-b border-white/8 px-5 py-3.5">
+            <div className="flex items-center gap-3 border-b border-mac-separator px-5 py-3.5">
               <svg
                 viewBox="0 0 20 20"
                 fill="none"
-                className="h-5 w-5 shrink-0 text-muted/60"
+                className="h-5 w-5 shrink-0 text-mac-secondary"
               >
                 <circle cx="8.5" cy="8.5" r="5.5" stroke="currentColor" strokeWidth="1.5" />
                 <path d="M12.5 12.5L17 17" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
@@ -307,8 +307,9 @@ function SpotlightOverlayContent({
                   setQuery(e.target.value);
                   setSelectedIndex(0);
                 }}
-                placeholder="Search apps, files, shortcuts..."
-                className="flex-1 bg-transparent text-[15px] text-foreground placeholder:text-muted/40 outline-none"
+                placeholder="Spotlight Search"
+                autoFocus
+                className="flex-1 bg-transparent text-[22px] font-light placeholder:text-mac-tertiary outline-none"
                 autoComplete="off"
                 autoCorrect="off"
                 spellCheck={false}
@@ -320,14 +321,14 @@ function SpotlightOverlayContent({
                     setQuery("");
                     inputRef.current?.focus();
                   }}
-                  className="rounded-md p-0.5 text-muted/50 transition-colors hover:text-foreground"
+                  className="rounded-md p-0.5 text-mac-secondary transition-colors hover:text-mac-label"
                 >
                   <svg viewBox="0 0 16 16" fill="none" className="h-4 w-4">
                     <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
                   </svg>
                 </button>
               ) : (
-                <kbd className="rounded-md border border-white/10 bg-white/5 px-1.5 py-0.5 text-[11px] text-muted/50">
+                <kbd className="rounded-md border border-mac-separator bg-mac-fill px-1.5 py-0.5 text-[11px] opacity-60">
                   ESC
                 </kbd>
               )}
@@ -343,7 +344,7 @@ function SpotlightOverlayContent({
                   <div key={group.category} className="mb-1 last:mb-0">
                     <div className="flex items-center gap-2 px-3 py-1.5">
                       <CategoryIcon category={group.category} />
-                      <span className="text-[11px] font-medium uppercase tracking-wider text-muted/50">
+                      <span className="text-[11px] font-medium text-mac-secondary">
                         {group.label}
                       </span>
                     </div>
@@ -364,8 +365,8 @@ function SpotlightOverlayContent({
                           onPointerEnter={() => setSelectedIndex(globalIndex)}
                           className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition-colors ${
                             isSelected
-                              ? "bg-accent/20 text-foreground"
-                              : "text-foreground/80 hover:bg-white/5"
+                              ? "bg-accent text-white"
+                              : "text-mac-label"
                           }`}
                         >
                           {app ? (
@@ -380,13 +381,13 @@ function SpotlightOverlayContent({
                             {result.category === "shortcut" && result.binding ? (
                               <ShortcutBindingDisplay binding={result.binding} />
                             ) : result.detail ? (
-                              <div className="truncate text-[11px] text-muted/50">
+                              <div className="truncate text-[11px] opacity-60">
                                 {result.detail}
                               </div>
                             ) : null}
                           </div>
                           {isSelected ? (
-                            <kbd className="shrink-0 rounded border border-white/10 bg-white/5 px-1.5 py-0.5 text-[10px] text-muted/40">
+                            <kbd className="shrink-0 rounded border border-mac-separator bg-mac-fill px-1.5 py-0.5 text-[10px] text-mac-secondary">
                               Enter
                             </kbd>
                           ) : null}
@@ -397,32 +398,14 @@ function SpotlightOverlayContent({
                 ))}
               </div>
             ) : query.trim() ? (
-              <div className="px-5 py-8 text-center text-[13px] text-muted/40">
+              <div className="px-5 py-8 text-center text-[13px] text-mac-secondary">
                 No results for &ldquo;{query}&rdquo;
               </div>
             ) : (
-              <div className="px-5 py-8 text-center text-[13px] text-muted/40">
+              <div className="px-5 py-8 text-center text-[13px] text-mac-secondary">
                 Type to search across apps, files, and shortcuts
               </div>
             )}
-
-            {/* Footer hints */}
-            <div className="flex items-center justify-between border-t border-white/6 px-4 py-2 text-[10px] text-muted/30">
-              <div className="flex items-center gap-3">
-                <span>
-                  <kbd className="rounded border border-white/8 px-1 py-px">↑↓</kbd> navigate
-                </span>
-                <span>
-                  <kbd className="rounded border border-white/8 px-1 py-px">↵</kbd> open
-                </span>
-                <span>
-                  <kbd className="rounded border border-white/8 px-1 py-px">esc</kbd> close
-                </span>
-              </div>
-              {flatResults.length > 0 ? (
-                <span>{flatResults.length} result{flatResults.length !== 1 ? "s" : ""}</span>
-              ) : null}
-            </div>
           </motion.div>
   );
 }

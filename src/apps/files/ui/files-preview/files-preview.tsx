@@ -44,7 +44,7 @@ export function FilesPreview({ node, onClose, readContent }: FilesPreviewProps) 
   }, [canPreview, node.id, readContent]);
 
   return (
-    <div className="flex h-full w-[var(--files-preview-width)] flex-col border-l border-files-border bg-files-sidebar-bg">
+    <div className="flex h-full w-64 shrink-0 flex-col border-l border-files-border bg-files-sidebar-bg">
       {/* Header */}
       <div className="flex items-center justify-between border-b border-files-border px-3 py-2">
         <span className="text-[12px] font-medium text-files-text">

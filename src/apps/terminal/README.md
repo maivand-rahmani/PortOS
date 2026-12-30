@@ -6,7 +6,6 @@ Working terminal app with real command handling, runtime inspection, and app lau
 
 - `index.ts`: app metadata and lazy loader.
 - `model/`: terminal session helpers and external request bridge logic.
-- `theme.css`: local terminal theme.
 - `ui/`: terminal emulator component.
 
 The terminal supports command history, autocomplete, runtime inspection, opening registered apps, and runtime window/process control.

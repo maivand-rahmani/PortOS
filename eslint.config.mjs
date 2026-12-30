@@ -10,6 +10,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Vendored files that are kept byte for byte.
+    "src/shared/ui/liquid-glass/**",
   ]),
 ]);
 

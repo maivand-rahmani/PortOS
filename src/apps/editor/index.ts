@@ -10,43 +10,10 @@ export const editorAppConfig: AppConfig = {
   icon: EditorIcon,
   tint: "#7c3aed",
   window: {
-    width: 960,
-    height: 680,
-    minWidth: 560,
-    minHeight: 400,
-  },
-  statusBar: {
-    info: "Edit text files with syntax-aware tooling, live preview, and auto-save.",
-    sections: [
-      {
-        id: "editor",
-        label: "Editor",
-        actions: [
-          {
-            id: "editor-new-window",
-            label: "New Window",
-            command: { type: "new-window" },
-            info: "Open another Editor window.",
-          },
-        ],
-      },
-      {
-        id: "related",
-        label: "Related",
-        actions: [
-          {
-            id: "editor-open-files",
-            label: "Open Files",
-            command: { type: "open-app", appId: "files" },
-          },
-          {
-            id: "editor-open-terminal",
-            label: "Open Terminal",
-            command: { type: "open-app", appId: "terminal" },
-          },
-        ],
-      },
-    ],
+    width: 860,
+    height: 580,
+    minWidth: 520,
+    minHeight: 360,
   },
   load: async () => {
     const appModule = await import("./ui/editor-app/editor-app");
