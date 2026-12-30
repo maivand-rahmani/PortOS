@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+import { GlassBackdrop } from "@/shared/ui/glass";
 import { motion, useMotionValue, useReducedMotion } from "framer-motion";
 
 import { cn } from "@/shared/lib";
@@ -5,6 +7,7 @@ import type { AppConfig } from "@/entities/app";
 import type { WindowInstance, WindowPosition } from "@/entities/window";
 
 import type { DockAppState } from "../../model/desktop-shell.types";
+import { AppsIcon } from "../apps-launcher";
 import { DockAppButton } from "../dock-app-button";
 import { DockMinimizedButton } from "../dock-minimized-button";
 
@@ -16,6 +19,7 @@ type MacDockProps = {
   onActivateApp: (appId: string) => void;
   onOpenMenu: (appId: string, anchor: WindowPosition) => void;
   onRestoreWindow: (windowId: string) => void;
+  onToggleLauncher: () => void;
 };
 
 export function MacDock({
@@ -26,10 +30,16 @@ export function MacDock({
   onActivateApp,
   onOpenMenu,
   onRestoreWindow,
+  onToggleLauncher,
 }: MacDockProps) {
   const appMap = new Map(apps.map((app) => [app.id, app]));
   const shouldReduceMotion = useReducedMotion();
   const pointerX = useMotionValue(Infinity);
+  // Icons shrink, as on a Mac, so that any number of apps fits the screen.
+  const tileCount = dockApps.length + minimizedWindows.length + 1;
+  const sizing = {
+    "--dock-size": `min(var(--dock-icon-size), calc((100vw - 80px) / ${tileCount} - 6px))`,
+  } as CSSProperties;
 
   return (
     <footer
@@ -45,19 +55,27 @@ export function MacDock({
           }
         }}
         onPointerLeave={() => pointerX.set(Infinity)}
-        className="pointer-events-auto flex h-[calc(var(--dock-icon-size)+16px)] items-end gap-1.5 rounded-[22px] border border-white/30 bg-white/25 px-2 pb-2 shadow-[0_10px_40px_rgba(0,0,0,0.35)] backdrop-blur-2xl backdrop-saturate-150 dark:border-white/15 dark:bg-black/30"
+        style={sizing}
+        data-glass-host=""
+        className="pointer-events-auto flex h-[calc(var(--dock-size)+16px)] items-end gap-1.5 rounded-[22px] border border-white/30 bg-mac-dock px-2 pb-2 shadow-[0_10px_40px_rgba(0,0,0,0.35)] backdrop-blur-2xl backdrop-saturate-150 dark:border-white/15 dark:bg-black/30"
       >
+        <GlassBackdrop floating tint="dock" />
+        <DockAppButton name="Apps" icon={AppsIcon} pointerX={pointerX} onActivate={onToggleLauncher} />
+
         {dockApps.map((item) => (
           <DockAppButton
             key={item.app.id}
-            item={item}
+            name={item.app.name}
+            icon={item.app.icon}
+            openCount={item.openCount}
+            isRunning={item.isRunning}
             pointerX={pointerX}
             onActivate={() => onActivateApp(item.app.id)}
             onOpenMenu={(anchor) => onOpenMenu(item.app.id, anchor)}
           />
         ))}
 
-        {minimizedWindows.length > 0 ? <div className="mx-1 h-[var(--dock-icon-size)] w-px bg-white/35" /> : null}
+        {minimizedWindows.length > 0 ? <div className="mx-1 h-[var(--dock-size)] w-px bg-white/35" /> : null}
 
         {minimizedWindows.map((window) => (
           <DockMinimizedButton

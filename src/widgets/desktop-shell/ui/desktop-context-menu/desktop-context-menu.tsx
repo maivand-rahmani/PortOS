@@ -1,5 +1,6 @@
 "use client";
 
+import { GlassBackdrop } from "@/shared/ui/glass";
 import { useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import type {
@@ -66,9 +67,11 @@ export function DesktopContextMenu({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.16, ease: "easeOut" }}
+          data-glass-host=""
           className="pointer-events-auto absolute z-[600] w-[220px] rounded-lg border border-mac-separator bg-mac-menu p-1 text-mac-label shadow-[0_10px_40px_rgba(0,0,0,0.3)] backdrop-blur-2xl"
           style={{ left: adjustedPosition.x, top: adjustedPosition.y }}
         >
+          <GlassBackdrop />
           <div>
             {state.items.map((item) => renderMenuItem(item, onAction))}
           </div>

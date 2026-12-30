@@ -7,6 +7,7 @@ import { useIsActiveWindow } from "@/processes/os/sdk";
 import { cn } from "@/shared/lib/cn/cn";
 
 import { useTerminal } from "../model/use-terminal";
+import { PromptLine } from "./terminal-prompt";
 
 export function TerminalApp({ windowId }: AppComponentProps) {
   const terminal = useTerminal(windowId);
@@ -65,11 +66,15 @@ export function TerminalApp({ windowId }: AppComponentProps) {
           key={entry.id}
           className={cn("whitespace-pre-wrap break-words", entry.kind === "error" && "text-[#ff6b68]")}
         >
-          {entry.text.replace(/\n$/, "")}
+          {entry.kind === "command" ? <PromptLine text={entry.text} /> : entry.text.replace(/\n$/, "")}
         </div>
       ))}
       <div className="flex gap-2">
-        {terminal.prompt ? <span className="shrink-0 whitespace-pre">{terminal.prompt.trimEnd()}</span> : null}
+        {terminal.prompt ? (
+          <span className="shrink-0 whitespace-pre">
+            <PromptLine text={terminal.prompt.trimEnd()} />
+          </span>
+        ) : null}
         <input
           ref={inputRef}
           aria-label="Terminal command"

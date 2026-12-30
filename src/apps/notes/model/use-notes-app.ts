@@ -35,21 +35,23 @@ export function useNotesApp(windowId: string) {
   const [event, setEvent] = useState("Saved");
   const [notesHydrated, setNotesHydrated] = useState(false);
   const notesRef = useRef<NoteItem[]>([]);
-  const [saver] = useState(() =>
-    createNotesSaver((saved) => {
-      // Only where the note lives on disk; the text on screen may be newer.
-      notesRef.current = notesRef.current.map((note) =>
-        note.id === saved.id ? { ...note, fileId: saved.fileId, version: saved.version } : note,
-      );
-      setNotes(notesRef.current);
-    }),
-  );
+  const [saver] = useState(createNotesSaver);
   const saving = useSyncExternalStore(saver.subscribe, saver.getStatus, saver.getStatus);
   const saveStatus = saving.error ? `Couldn't save: ${saving.error}` : saving.unsaved ? "Saving…" : event;
 
   useUnsavedWork(windowId, saving.unsaved);
   useCloseGuard(windowId, () => saver.flush());
   useEffect(() => addWindowCleanup(windowId, () => void saver.flush()), [windowId, saver]);
+
+  useEffect(() => {
+    saver.onSaved((saved) => {
+      // Only where the note lives on disk; the text on screen may be newer.
+      notesRef.current = notesRef.current.map((note) =>
+        note.id === saved.id ? { ...note, fileId: saved.fileId, version: saved.version } : note,
+      );
+      setNotes(notesRef.current);
+    });
+  }, [saver]);
 
   const show = useCallback((next: NoteItem[]) => {
     notesRef.current = next;

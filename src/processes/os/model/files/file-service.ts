@@ -337,7 +337,7 @@ export function createFileService(storage: FsStorage, channel: ChangeChannel | n
         const nodes = [...tree.byId.values()];
         const created: string[] = [];
         let current = tree;
-        let parent: FileSystemNode | null = null;
+        let parent = null as FileSystemNode | null;
 
         for (const segment of path.split("/").filter(Boolean)) {
           let next: FileSystemNode | undefined = current.list(parent?.id ?? null).find((node) => node.name === segment);

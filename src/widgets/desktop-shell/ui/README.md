@@ -33,3 +33,4 @@ Visual building blocks for the macOS-style desktop shell.
 - `notification-shell/`: composes NotificationToasts and NotificationCenterPanel into a single shell section.
 
 Each UI folder should stay small and focused on one visible shell responsibility.
+- `apps-launcher/`: searchable grid of every app, opened from the Dock.

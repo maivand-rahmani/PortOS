@@ -35,7 +35,7 @@ export function MenuBar({
       initial={false}
       animate={visible ? { y: 0, opacity: 1 } : { y: -30, opacity: 0 }}
       transition={{ duration: 0.25, ease: "easeOut" }}
-      className="absolute inset-x-0 top-0 z-[600] flex h-7 select-none items-center justify-between bg-black/20 px-2 text-[13px] font-medium text-white backdrop-blur-2xl backdrop-saturate-150 [text-shadow:0_0_2px_rgba(0,0,0,0.25)]"
+      className="absolute inset-x-0 top-0 z-[600] flex h-7 select-none items-center justify-between bg-mac-menubar px-2 text-[13px] font-medium text-white backdrop-blur-2xl backdrop-saturate-150 [text-shadow:0_0_2px_rgba(0,0,0,0.25)]"
       onPointerDown={(event) => event.stopPropagation()}
       onContextMenu={(event) => event.preventDefault()}
     >

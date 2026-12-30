@@ -5,6 +5,7 @@ import type { AppComponentProps } from "@/entities/app";
 import { useEditor } from "../../model/use-editor";
 import { EditorNotice } from "../editor-notice/editor-notice";
 import { EditorToolbar } from "../editor-toolbar/editor-toolbar";
+import { EditorEmpty } from "../editor-empty/editor-empty";
 import { EditorCanvas } from "../editor-canvas/editor-canvas";
 import { EditorPreview } from "../editor-preview/editor-preview";
 import { EditorStatus } from "../editor-status/editor-status";
@@ -35,63 +36,7 @@ export function EditorApp({ windowId }: AppComponentProps) {
   // ── Empty state (no file open) ──────────────────────
 
   if (!editor.document) {
-    return (
-      <div
-        className="editor-app flex flex-col items-center justify-center w-full h-full select-none gap-2"
-        style={{ background: "var(--editor-bg)" }}
-      >
-        <div
-          className="w-12 h-12 rounded-xl flex items-center justify-center"
-          style={{ background: "var(--editor-accent-light)" }}
-        >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            className="w-6 h-6"
-            style={{ color: "var(--editor-accent)" }}
-          >
-            <path
-              d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M14 2v6h6M8 13h8M8 17h4"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </div>
-        <span
-          className="text-sm font-medium"
-          style={{ color: "var(--editor-text)" }}
-        >
-          No file open
-        </span>
-        <span
-          className="text-xs"
-          style={{ color: "var(--editor-text-secondary)" }}
-        >
-          Open a file from the Files app to start editing.
-        </span>
-
-        {editor.error && (
-          <div
-            className="mt-3 px-3 py-1.5 rounded-md text-xs"
-            style={{
-              background: "rgba(239, 68, 68, 0.1)",
-              color: "#ef4444",
-            }}
-          >
-            {editor.error}
-          </div>
-        )}
-      </div>
-    );
+    return <EditorEmpty error={editor.error} onOpen={editor.openFile} />;
   }
 
   // ── Editor layout ───────────────────────────────────

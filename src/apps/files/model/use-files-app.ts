@@ -29,6 +29,8 @@ export type FilesSortConfig = {
 export type FilesAppState = {
   currentDirId: string | null;
   currentPath: AbsolutePath;
+  backStack: (string | null)[];
+  forwardStack: (string | null)[];
   viewMode: FilesViewMode;
   sortConfig: FilesSortConfig;
   selectedNodeIds: Set<string>;
@@ -123,6 +125,8 @@ export function useFilesApp(windowId: string) {
     previewId: string | null;
   }>(windowId);
   const [local, setState] = useState<Omit<FilesAppState, "currentDirId" | "currentPath">>({
+    backStack: [],
+    forwardStack: [],
     viewMode: "grid",
     sortConfig: { key: "name", direction: "asc" },
     selectedNodeIds: new Set(),
@@ -222,23 +226,55 @@ export function useFilesApp(windowId: string) {
 
   // ── Navigation ──────────────────────────────────────
 
-  const navigateTo = useCallback(
-    (nodeId: string | null) => {
+  // Moves to a folder. History is only recorded for user navigation, so that
+  // Back and Forward can replay it without adding new entries.
+  const showDirectory = useCallback(
+    (nodeId: string | null, history: "push" | "back" | "forward") => {
       if (nodeId !== null && fsNodeMap[nodeId]?.type !== "directory") {
+        return;
+      }
+
+      if (history === "push" && nodeId === currentDirId) {
         return;
       }
 
       patchWindow({ directoryId: nodeId, selectedId: null, previewId: null });
       setState((prev) => ({
         ...prev,
-        selectedNodeIds: new Set(),
+        ...(history === "push"
+          ? { backStack: [...prev.backStack, currentDirId], forwardStack: [] }
+          : history === "back"
+            ? { backStack: prev.backStack.slice(0, -1), forwardStack: [...prev.forwardStack, currentDirId] }
+            : { backStack: [...prev.backStack, currentDirId], forwardStack: prev.forwardStack.slice(0, -1) }),
+        selectedNodeIds: new Set<string>(),
         renamingNodeId: null,
         previewNodeId: null,
         contextMenu: null,
       }));
     },
-    [fsNodeMap, patchWindow],
+    [currentDirId, fsNodeMap, patchWindow],
   );
+
+  const navigateTo = useCallback(
+    (nodeId: string | null) => showDirectory(nodeId, "push"),
+    [showDirectory],
+  );
+
+  const goBack = useCallback(() => {
+    const target = state.backStack.at(-1);
+
+    if (target !== undefined) {
+      showDirectory(target, "back");
+    }
+  }, [showDirectory, state.backStack]);
+
+  const goForward = useCallback(() => {
+    const target = state.forwardStack.at(-1);
+
+    if (target !== undefined) {
+      showDirectory(target, "forward");
+    }
+  }, [showDirectory, state.forwardStack]);
 
   const navigateUp = useCallback(() => {
     if (state.currentDirId === null) {
@@ -660,6 +696,10 @@ export function useFilesApp(windowId: string) {
     // Navigation
     navigateTo,
     navigateUp,
+    goBack,
+    goForward,
+    canGoBack: state.backStack.length > 0,
+    canGoForward: state.forwardStack.length > 0,
     openNode,
 
     // Trash

@@ -1,5 +1,6 @@
 "use client";
 
+import { GlassBackdrop } from "@/shared/ui/glass";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertCircle,
@@ -62,8 +63,10 @@ export function NotificationCenterPanel({
             animate={{ opacity: 1, x: 0, scale: 1 }}
             exit={{ opacity: 0, x: 24, scale: 0.98 }}
             transition={{ type: "spring", stiffness: 360, damping: 34 }}
+            data-glass-host=""
             className="fixed right-4 top-10 z-[9700] flex h-[min(42rem,calc(100vh-4rem))] w-[min(24rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border border-mac-separator bg-mac-menu text-mac-label shadow-[0_20px_60px_rgba(0,0,0,0.3)] backdrop-blur-3xl"
           >
+            <GlassBackdrop />
             <div className="flex items-start justify-between gap-3 border-b border-mac-separator px-4 py-4">
               <div>
                 <div className="text-[15px] font-semibold text-mac-label">Notification Center</div>

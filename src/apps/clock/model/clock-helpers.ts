@@ -1,6 +1,7 @@
 import type { ClockTimeZoneOption } from "./content";
 import { buildPlannerInputValue } from "./time";
-import { PERSISTED_FILE_PATHS, subscribeToFileSystemChanges } from "@/shared/lib";
+import { PERSISTED_FILE_PATHS } from "@/shared/lib";
+import { files } from "@/processes/os/sdk";
 import { readJsonAtPath, writeJsonAtPath } from "@/processes/os/model/files/path-files";
 
 const CLOCK_STORAGE_EVENT = "portos:clock-storage-change";
@@ -51,8 +52,8 @@ export function subscribeToClockStorage(onStoreChange: () => void) {
   }
 
   window.addEventListener(CLOCK_STORAGE_EVENT, onStoreChange);
-  const unsubscribeFs = subscribeToFileSystemChanges((detail) => {
-    if (detail.path === PERSISTED_FILE_PATHS.clockPreferences) {
+  const unsubscribeFs = files.subscribe((change) => {
+    if (change.paths.includes(PERSISTED_FILE_PATHS.clockPreferences)) {
       onStoreChange();
     }
   });

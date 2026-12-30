@@ -42,6 +42,8 @@ export function useEditor(windowId: string) {
 
   // ── Which file ──────────────────────────────────────
 
+  const openFile = useCallback((nodeId: string) => patchWindow({ fileId: nodeId }), [patchWindow]);
+
   useEffect(() => {
     if (!ready || !fileId) {
       return;
@@ -250,6 +252,7 @@ export function useEditor(windowId: string) {
     validateJSON,
     textareaRef,
 
+    openFile,
     updateContent,
     save,
     undo,

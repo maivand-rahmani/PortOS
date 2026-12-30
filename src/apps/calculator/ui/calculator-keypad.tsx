@@ -15,21 +15,24 @@ const KEYS: Key[] = [
 ];
 
 const TONES = {
-  function: "bg-[#5c5c60]",
-  digit: "bg-[#48484b]",
-  operator: "bg-[#ff9f0a] text-[22px]",
+  function: "bg-calc-function",
+  digit: "bg-calc-digit",
+  operator: "bg-calc-operator text-[24px]",
 };
 
 export function CalculatorKeypad({ onKey }: { onKey: (value: string) => void }) {
   return (
-    <div className="grid grid-cols-4 grid-rows-5 gap-px bg-[#2c2c2e]">
+    <div className="grid grid-cols-4 grid-rows-5 gap-2 px-2.5 pb-2.5 pt-1">
       {KEYS.map((key) => (
         <button
           key={key.value}
           type="button"
           tabIndex={-1}
           onClick={() => onKey(key.value)}
-          className={cn("h-12 text-[18px] text-white active:brightness-150", TONES[key.tone])}
+          className={cn(
+            "aspect-square w-full rounded-full text-[19px] text-white shadow-[inset_0_0.5px_0_rgba(255,255,255,0.28)] active:brightness-150",
+            TONES[key.tone],
+          )}
         >
           {key.label}
         </button>

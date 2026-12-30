@@ -55,7 +55,7 @@ export function createTree(nodes: FileSystemNode[]) {
   };
 
   const resolve = (path: string): FileSystemNode | null => {
-    let current: FileSystemNode | null = null;
+    let current = null as FileSystemNode | null;
 
     for (const segment of path.split("/").filter(Boolean)) {
       const next: FileSystemNode | undefined = list(current?.id ?? null).find((node) => node.name === segment);

@@ -3,6 +3,11 @@ import { Search } from "lucide-react";
 
 import { cn } from "@/shared/lib";
 
+import { useGlassSettings } from "../glass/glass-settings";
+import { Switch as GlassSwitch } from "../liquid-glass/controls/Switch";
+import { RangeSlider } from "../liquid-glass/controls/RangeSlider";
+import { GlassTabs } from "../liquid-glass/glass-tabs";
+
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: "default" | "primary" | "destructive";
 };
@@ -12,7 +17,7 @@ export function Button({ variant = "default", className, ...props }: ButtonProps
     <button
       type="button"
       className={cn(
-        "inline-flex h-7 items-center justify-center gap-1.5 rounded-md px-3 text-[13px] shadow-[0_0_0_0.5px_rgba(0,0,0,0.16),0_1px_1.5px_rgba(0,0,0,0.12)] active:brightness-95 disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-accent",
+        "inline-flex h-7 items-center justify-center gap-1.5 rounded-full px-3 text-[13px] shadow-control active:brightness-95 disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-accent",
         variant === "primary" ? "bg-accent text-white" : "bg-mac-control text-mac-label",
         variant === "destructive" && "text-red-500",
         className,
@@ -36,7 +41,7 @@ export function IconButton({
       title={label}
       aria-pressed={active}
       className={cn(
-        "inline-flex h-7 min-w-8 items-center justify-center gap-1 rounded-md px-1.5 text-mac-secondary hover:bg-mac-fill hover:text-mac-label disabled:pointer-events-none disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-accent",
+        "inline-flex h-7 min-w-8 items-center justify-center gap-1 rounded-full px-1.5 text-mac-secondary hover:bg-mac-fill hover:text-mac-label disabled:pointer-events-none disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-accent",
         active && "bg-mac-fill text-mac-label",
         className,
       )}
@@ -55,29 +60,14 @@ type SegmentedProps<T extends string> = {
 
 export function Segmented<T extends string>({ label, value, options, onChange, className }: SegmentedProps<T>) {
   return (
-    <div
-      role="radiogroup"
+    <GlassTabs<T>
       aria-label={label}
-      className={cn("inline-flex shrink-0 rounded-[7px] bg-mac-fill p-0.5", className)}
-    >
-      {options.map((option) => (
-        <button
-          key={option.value}
-          type="button"
-          role="radio"
-          aria-checked={option.value === value}
-          aria-label={option.title}
-          title={option.title}
-          onClick={() => onChange(option.value)}
-          className={cn(
-            "flex h-6 min-w-8 flex-1 items-center justify-center whitespace-nowrap rounded-[5px] px-2.5 text-[12px] text-mac-label focus-visible:outline-2 focus-visible:outline-accent",
-            option.value === value && "bg-mac-control font-medium shadow-[0_1px_3px_rgba(0,0,0,0.18)]",
-          )}
-        >
-          {option.label}
-        </button>
-      ))}
-    </div>
+      size="sm"
+      value={value}
+      onValueChange={onChange}
+      className={cn("shrink-0", className)}
+      options={options.map((option) => ({ value: option.value, label: option.label, "aria-label": option.title }))}
+    />
   );
 }
 
@@ -88,7 +78,7 @@ export function SearchField({ className, ...props }: InputHTMLAttributes<HTMLInp
       <input
         type="search"
         aria-label={props.placeholder ?? "Search"}
-        className="h-7 w-full rounded-md border border-mac-separator bg-mac-control pl-7 pr-2 text-[13px] text-mac-label outline-none placeholder:text-mac-tertiary focus:ring-3 focus:ring-accent/40"
+        className="h-8 w-full rounded-full bg-mac-control pl-7 pr-3 shadow-control text-[13px] text-mac-label outline-none placeholder:text-mac-tertiary focus:ring-3 focus:ring-accent/40"
         {...props}
       />
     </label>
@@ -96,24 +86,52 @@ export function SearchField({ className, ...props }: InputHTMLAttributes<HTMLInp
 }
 
 export function Switch({ checked, onChange, label }: { checked: boolean; onChange: (next: boolean) => void; label: string }) {
+  const { accent, dark } = useGlassSettings();
+
   return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={checked}
-      aria-label={label}
-      onClick={() => onChange(!checked)}
-      className={cn(
-        "relative h-[22px] w-[38px] shrink-0 rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
-        checked ? "bg-accent" : "bg-mac-tertiary",
-      )}
-    >
-      <span
-        className={cn(
-          "absolute top-0.5 h-[18px] w-[18px] rounded-full bg-white shadow transition-all",
-          checked ? "left-[18px]" : "left-0.5",
-        )}
+    // The row already shows the name, so the switch's own label is only for screen readers.
+    <span className="inline-flex shrink-0 [&_button]:shadow-[inset_0_0_0_1px_rgba(128,128,128,0.45)] [&_label]:sr-only [&>div]:gap-0">
+      <GlassSwitch
+        checked={checked}
+        onChange={onChange}
+        label={label}
+        size="sm"
+        color={accent}
+        theme={dark ? "dark" : "light"}
       />
-    </button>
+    </span>
+  );
+}
+
+/** Slider with a glass thumb. `label` names it for screen readers. */
+export function Slider({
+  value,
+  onChange,
+  label,
+  min = 0,
+  max = 100,
+}: {
+  value: number;
+  onChange: (next: number) => void;
+  label: string;
+  min?: number;
+  max?: number;
+}) {
+  const { accent, dark } = useGlassSettings();
+
+  return (
+    <div className="w-32 [&_label]:sr-only">
+      <RangeSlider
+        value={value}
+        onChange={onChange}
+        min={min}
+        max={max}
+        label={label}
+        showValue={false}
+        size="sm"
+        color={accent}
+        theme={dark ? "dark" : "light"}
+      />
+    </div>
   );
 }

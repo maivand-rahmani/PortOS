@@ -1,15 +1,22 @@
 "use client";
 
-import { useState } from "react";
+import { createElement, useState } from "react";
 import { AppWindow, NotebookPen, OctagonX, SquareTerminal } from "lucide-react";
 
 import type { AppComponentProps } from "@/entities/app";
-import { IconButton, Segmented, Toolbar, ToolbarTitle } from "@/shared/ui/mac";
+import { useOSStore } from "@/processes";
+import { IconButton, Segmented, Toolbar, ToolbarGroup, ToolbarTitle } from "@/shared/ui/mac";
 
 import { useSystemInfoController } from "../model/use-system-info-controller";
 import { SystemInfoTable } from "./system-info-table";
 
 type View = "processes" | "windows";
+
+function AppGlyph({ appId }: { appId: string }) {
+  const Icon = useOSStore((state) => state.apps.find((app) => app.id === appId)?.icon);
+
+  return Icon ? createElement(Icon, { className: "h-4 w-4 shrink-0", "aria-hidden": true }) : null;
+}
 
 export function SystemInfoApp({ windowId }: AppComponentProps) {
   const [view, setView] = useState<View>("processes");
@@ -21,26 +28,28 @@ export function SystemInfoApp({ windowId }: AppComponentProps) {
     <div className="flex h-full flex-col">
       <Toolbar inset>
         <ToolbarTitle title="System Info" subtitle="Running in PortOS" />
-        <IconButton
-          label="Quit process"
-          disabled={!selectedProcess?.isKillable}
-          onClick={() => void controller.terminateSelectedTarget()}
-        >
-          <OctagonX className="h-4 w-4" />
-        </IconButton>
-        <IconButton label="Show window" disabled={!selectedProcess} onClick={() => void controller.spotlightSelectedTarget()}>
-          <AppWindow className="h-4 w-4" />
-        </IconButton>
-        <IconButton
-          label="Inspect in Terminal"
-          disabled={!selectedProcess}
-          onClick={() => void controller.sendSelectedTargetToTerminal()}
-        >
-          <SquareTerminal className="h-4 w-4" />
-        </IconButton>
-        <IconButton label="Save report to Notes" onClick={() => void controller.exportSelectedIncident()}>
-          <NotebookPen className="h-4 w-4" />
-        </IconButton>
+        <ToolbarGroup>
+          <IconButton
+            label="Quit process"
+            disabled={!selectedProcess?.isKillable}
+            onClick={() => void controller.terminateSelectedTarget()}
+          >
+            <OctagonX className="h-4 w-4" />
+          </IconButton>
+          <IconButton label="Show window" disabled={!selectedProcess} onClick={() => void controller.spotlightSelectedTarget()}>
+            <AppWindow className="h-4 w-4" />
+          </IconButton>
+          <IconButton
+            label="Inspect in Terminal"
+            disabled={!selectedProcess}
+            onClick={() => void controller.sendSelectedTargetToTerminal()}
+          >
+            <SquareTerminal className="h-4 w-4" />
+          </IconButton>
+          <IconButton label="Save report to Notes" onClick={() => void controller.exportSelectedIncident()}>
+            <NotebookPen className="h-4 w-4" />
+          </IconButton>
+        </ToolbarGroup>
         <Segmented
           label="View"
           value={view}
@@ -60,7 +69,15 @@ export function SystemInfoApp({ windowId }: AppComponentProps) {
             onSelect={setSelectedProcessId}
             rows={processRows.map((process) => ({
               id: process.id,
-              cells: [process.name, process.windowState, process.uptimeLabel, process.startedLabel],
+              cells: [
+                <span key="name" className="flex items-center gap-1.5">
+                  <AppGlyph appId={process.appId} />
+                  {process.name}
+                </span>,
+                process.windowState,
+                process.uptimeLabel,
+                process.startedLabel,
+              ],
             }))}
           />
         ) : (

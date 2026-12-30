@@ -17,7 +17,7 @@ export function DockMinimizedButton({ window, app, onRestore }: DockMinimizedBut
       type="button"
       onClick={onRestore}
       aria-label={`Restore ${window.title}`}
-      className="group relative h-[var(--dock-icon-size)] w-[var(--dock-icon-size)] shrink-0 rounded-xl focus-visible:outline-2 focus-visible:outline-white"
+      className="group relative h-[var(--dock-size)] w-[var(--dock-size)] shrink-0 rounded-xl focus-visible:outline-2 focus-visible:outline-white"
     >
       <span className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md bg-mac-menu px-2.5 py-1 text-[13px] text-mac-label opacity-0 shadow-lg backdrop-blur-xl group-hover:opacity-100">
         {window.title}

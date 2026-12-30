@@ -58,6 +58,9 @@ export function applySettingsToDOM(settings: OSSettings): void {
     root.style.setProperty("--dock-icon-size", `${dockSize.px}px`);
   }
 
+  // Liquid Glass tint. Saved settings from before the slider have no value.
+  root.style.setProperty("--glass", `${48 + (settings.glassTint ?? 50) * 0.52}%`);
+
   // Reduced transparency
   if (settings.reduceTransparency) {
     root.setAttribute("data-reduced-transparency", "");

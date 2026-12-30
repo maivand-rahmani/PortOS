@@ -1,11 +1,6 @@
 export {
   calculateExpression,
   buildFormattedWorldClockTime,
-  runTerminalCommand,
-  type TerminalResult,
-  type TerminalWindowAction,
-  type TerminalWindowActionType,
-  type TerminalProcessAction,
 } from "./app-logic";
 export {
   slugifyDocsHeading,

@@ -35,3 +35,4 @@ Shell-level model layer for the desktop widget.
 The shell model now also owns shell-level launch flows such as cycling running apps through the app switcher overlay, switching virtual desktops, driving Mission Control and split-view selection, and debounced session persistence once the desktop is hydrated.
 
 Keep desktop coordination logic here so UI components stay small and focused.
+- `use-glass-preferences.ts`: tint, accent and theme for the liquid glass.

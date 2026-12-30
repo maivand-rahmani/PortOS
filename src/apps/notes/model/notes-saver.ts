@@ -12,7 +12,8 @@ type Pending = { note: NoteItem; previousTitle: string };
  * Saves edited notes, one write at a time. A note counts as saved only when the exact
  * text that was last typed is on disk.
  */
-export function createNotesSaver(onSaved: (note: NoteItem) => void) {
+export function createNotesSaver() {
+  let onSaved: (note: NoteItem) => void = () => {};
   const pending = new Map<string, Pending>();
   const listeners = new Set<() => void>();
   let status: SaverStatus = { unsaved: false, error: null };
@@ -69,6 +70,10 @@ export function createNotesSaver(onSaved: (note: NoteItem) => void) {
       };
     },
     getStatus: () => status,
+    /** Who to tell where a note ended up on disk. */
+    onSaved(listener: (note: NoteItem) => void) {
+      onSaved = listener;
+    },
     pending: (id: string) => pending.get(id)?.note,
     pendingNotes: () => [...pending.values()].map((entry) => entry.note),
     flush,

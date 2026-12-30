@@ -3,7 +3,7 @@
 import { Check } from "lucide-react";
 
 import { cn } from "@/shared/lib";
-import { Group, Row } from "@/shared/ui/mac";
+import { Group, Row, Slider } from "@/shared/ui/mac";
 
 import { ACCENT_COLOR_MAP, type AccentColor, type ColorScheme } from "../../model/settings.types";
 import type { UseSettingsAppResult } from "../../model/use-settings-app";
@@ -53,6 +53,15 @@ export function AppearanceSection({ osSettings, updateSettings }: AppearanceSect
             {osSettings.accentColor === id ? <Check className="h-3 w-3 stroke-3" aria-hidden="true" /> : null}
           </button>
         ))}
+      </Row>
+      <Row label="Liquid Glass" detail="From clear to fully tinted.">
+        <span className="text-[11px]">Clear</span>
+        <Slider
+          label="Liquid Glass tint"
+          value={osSettings.glassTint}
+          onChange={(glassTint) => void updateSettings({ glassTint })}
+        />
+        <span className="text-[11px]">Tinted</span>
       </Row>
     </Group>
   );

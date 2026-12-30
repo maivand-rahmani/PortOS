@@ -1,5 +1,6 @@
 "use client";
 
+import { GlassBackdrop } from "@/shared/ui/glass";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertCircle,
@@ -62,8 +63,10 @@ export function NotificationToasts({
               animate={{ opacity: 1, x: 0, scale: 1 }}
               exit={{ opacity: 0, x: 20, scale: 0.96 }}
               transition={{ type: "spring", stiffness: 340, damping: 30 }}
+              data-glass-host=""
               className="pointer-events-auto relative overflow-hidden rounded-2xl border border-mac-separator bg-mac-menu text-mac-label shadow-[0_10px_32px_rgba(0,0,0,0.25)] backdrop-blur-2xl"
             >
+              <GlassBackdrop />
               <button
                 type="button"
                 className="absolute right-3 top-3 inline-flex h-6 w-6 items-center justify-center rounded-full text-mac-secondary hover:bg-mac-fill hover:text-mac-label"

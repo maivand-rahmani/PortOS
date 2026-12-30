@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { GlassBackdrop } from "@/shared/ui/glass";
 import { SlidersHorizontal } from "lucide-react";
 
 import { useOSStore } from "@/processes";
@@ -61,7 +62,8 @@ export function ControlCenter({ onOpenSettings }: { onOpenSettings: () => void }
         <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
       </button>
       {isOpen ? (
-        <div className="absolute right-0 top-full mt-1 w-64 rounded-2xl border border-mac-separator bg-mac-menu p-3 text-mac-label shadow-[0_10px_40px_rgba(0,0,0,0.3)] backdrop-blur-2xl">
+        <div data-glass-host="" className="absolute right-0 top-full mt-1 w-64 rounded-2xl border border-mac-separator bg-mac-menu p-3 text-mac-label shadow-[0_10px_40px_rgba(0,0,0,0.3)] backdrop-blur-2xl">
+        <GlassBackdrop />
           {rows.map((row) => (
             <div key={row.label} className="flex h-9 items-center justify-between">
               <span>{row.label}</span>

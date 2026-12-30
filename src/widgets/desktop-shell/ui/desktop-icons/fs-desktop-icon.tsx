@@ -4,6 +4,7 @@ import { memo, useRef } from "react";
 import type { FileSystemNode } from "@/entities/file-system";
 import type { WindowPosition } from "@/entities/window";
 import { cn } from "@/shared/lib";
+import { MacDocumentIcon, MacFolderIcon } from "@/shared/ui/mac";
 
 const RENAME_CLICK_MIN = 300;
 const RENAME_CLICK_MAX = 800;
@@ -103,28 +104,14 @@ function FsDesktopIconComponent({
 export const FsDesktopIcon = memo(FsDesktopIconComponent);
 
 function FolderIcon({ compact = false }: { compact?: boolean }) {
-  return (
-    <svg viewBox="0 0 64 52" className={compact ? "h-9 w-11" : "h-[52px] w-16"} aria-hidden="true">
-      <path d="M3 9a5 5 0 0 1 5-5h14c2 0 3 .6 4.4 2l2.6 2.6h27a5 5 0 0 1 5 5V20H3z" fill="#3f9fe0" />
-      <rect x="3" y="14" width="58" height="35" rx="5" fill="#6cc4f7" />
-      <rect x="3" y="14" width="58" height="1.4" rx=".7" fill="#fff" opacity=".45" />
-    </svg>
-  );
+  return <MacFolderIcon className={compact ? "h-9 w-11" : "h-[52px] w-16"} />;
 }
 
 function FileIcon({ node, compact = false }: { node: FileSystemNode; compact?: boolean }) {
-  const ext = node.type === "file" ? node.extension.toUpperCase() : "";
-
   return (
-    <svg viewBox="0 0 44 56" className={compact ? "h-9 w-7" : "h-[52px] w-10"} aria-hidden="true">
-      <path d="M4 5a3 3 0 0 1 3-3h21l12 12v37a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z" fill="#fff" />
-      <path d="M28 2v9a3 3 0 0 0 3 3h9z" fill="#d4d7dd" />
-      <path d="M10 22h24M10 28h24M10 34h18" stroke="#c3c7ce" strokeWidth="2" />
-      {ext ? (
-        <text x="22" y="47" textAnchor="middle" fill="#6b7280" fontSize="9" fontWeight="700">
-          {ext}
-        </text>
-      ) : null}
-    </svg>
+    <MacDocumentIcon
+      extension={node.type === "file" ? node.extension : ""}
+      className={compact ? "h-9 w-7" : "h-[52px] w-10"}
+    />
   );
 }

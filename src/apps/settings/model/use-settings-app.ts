@@ -123,6 +123,7 @@ export function useSettingsApp(): UseSettingsAppResult {
       dockAutohide: false,
       reduceMotion: false,
       reduceTransparency: false,
+      glassTint: 50,
       shortcutBindings: DEFAULT_SYSTEM_SHORTCUT_BINDINGS,
     });
   }, [updateSettingsAction]);

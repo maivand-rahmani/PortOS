@@ -32,7 +32,7 @@ export function AppSwitcherOverlay({
             aria-label="App switcher"
             className="pointer-events-auto flex max-w-[calc(100vw-2rem)] flex-wrap justify-center gap-2 rounded-[28px] border border-white/20 bg-black/45 px-4 pb-7 pt-4 shadow-[0_28px_100px_rgba(0,0,0,0.4)] backdrop-blur-3xl"
           >
-            {apps.map((item) => {
+                        {apps.map((item) => {
               const Icon = item.app.icon;
               const isSelected = item.app.id === selectedAppId;
 

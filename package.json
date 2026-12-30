@@ -10,6 +10,8 @@
     "test": "tsx --test tests/*.test.ts"
   },
   "dependencies": {
+    "@ui-sdk/core": "0.1.0-beta.13",
+    "@ui-sdk/react": "0.1.0-beta.13",
     "@vvo/tzdb": "^6.198.0",
     "clsx": "^2.1.1",
     "dompurify": "^3.4.1",
