@@ -35,6 +35,7 @@ export function useNotesApp(windowId: string) {
   const [event, setEvent] = useState("Saved");
   const [notesHydrated, setNotesHydrated] = useState(false);
   const notesRef = useRef<NoteItem[]>([]);
+  const [reloads, setReloads] = useState(0);
   const [saver] = useState(createNotesSaver);
   const saving = useSyncExternalStore(saver.subscribe, saver.getStatus, saver.getStatus);
   const saveStatus = saving.error ? `Couldn't save: ${saving.error}` : saving.unsaved ? "Saving…" : event;
@@ -44,12 +45,24 @@ export function useNotesApp(windowId: string) {
   useEffect(() => addWindowCleanup(windowId, () => void saver.flush()), [windowId, saver]);
 
   useEffect(() => {
-    saver.onSaved((saved) => {
+    saver.onSaved((saved, previousId) => {
+      const copied = saved.id !== previousId;
+
       // Only where the note lives on disk; the text on screen may be newer.
-      notesRef.current = notesRef.current.map((note) =>
-        note.id === saved.id ? { ...note, fileId: saved.fileId, version: saved.version } : note,
-      );
+      notesRef.current = notesRef.current
+        .filter((note) => !copied || note.id !== saved.id)
+        .map((note) =>
+          note.id === previousId
+            ? { ...note, id: saved.id, title: copied ? saved.title : note.title, fileId: saved.fileId, version: saved.version }
+            : note,
+        );
       setNotes(notesRef.current);
+
+      if (copied) {
+        setActiveNoteId((current) => (current === previousId ? saved.id : current));
+        // Brings back the other version, which kept the old id.
+        setReloads((count) => count + 1);
+      }
     });
   }, [saver]);
 
@@ -92,7 +105,7 @@ export function useNotesApp(windowId: string) {
       cancelled = true;
       unsubscribe();
     };
-  }, [fsReady, saver, show]);
+  }, [fsReady, reloads, saver, show]);
 
   const availableTags = useMemo(
     () => Array.from(new Set(notes.flatMap((note) => note.tags))).sort((left, right) => left.localeCompare(right)),

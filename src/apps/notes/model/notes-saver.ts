@@ -13,8 +13,10 @@ type Pending = { note: NoteItem; previousTitle: string };
  * text that was last typed is on disk.
  */
 export function createNotesSaver() {
-  let onSaved: (note: NoteItem) => void = () => {};
+  let onSaved: (note: NoteItem, previousId: string) => void = () => {};
   const pending = new Map<string, Pending>();
+  /** Where each note was last written, for work queued before that was known. */
+  const onDisk = new Map<string, { fileId?: string; version?: number }>();
   const listeners = new Set<() => void>();
   let status: SaverStatus = { unsaved: false, error: null };
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -26,20 +28,33 @@ export function createNotesSaver() {
   };
 
   const writeAll = async () => {
-    for (const [id, entry] of [...pending]) {
+    for (const id of [...pending.keys()]) {
+      // Removed or saved since this pass started.
+      const entry = pending.get(id);
+
+      if (!entry) {
+        continue;
+      }
+
       try {
         const saved = await saveNote(entry.note, entry.previousTitle);
         const latest = pending.get(id);
+
+        onDisk.set(id, { fileId: saved.fileId, version: saved.version });
 
         if (latest === entry) {
           pending.delete(id);
         } else if (latest) {
           // Typed during the write: the next pass writes it on top of this one.
-          latest.note = { ...latest.note, fileId: saved.fileId, version: saved.version };
+          const title = latest.note.title === entry.note.title ? saved.title : latest.note.title;
+
+          latest.note = { ...latest.note, id: saved.id, title, fileId: saved.fileId, version: saved.version };
           latest.previousTitle = saved.title;
+          pending.delete(id);
+          pending.set(saved.id, latest);
         }
 
-        onSaved(saved);
+        onSaved(saved, id);
         publish(null);
       } catch (error) {
         publish(toFsError(error).message);
@@ -71,7 +86,7 @@ export function createNotesSaver() {
     },
     getStatus: () => status,
     /** Who to tell where a note ended up on disk. */
-    onSaved(listener: (note: NoteItem) => void) {
+    onSaved(listener: (note: NoteItem, previousId: string) => void) {
       onSaved = listener;
     },
     pending: (id: string) => pending.get(id)?.note,
@@ -96,7 +111,8 @@ export function createNotesSaver() {
       pending.delete(note.id);
       publish(null);
 
-      const result = queue.then(() => trashNote(latest));
+      // Read at run time: a first save that was in flight has named the file by then.
+      const result = queue.then(() => trashNote({ ...latest, ...onDisk.get(note.id) }));
 
       queue = result.catch((error: unknown) => {
         notify({ title: "Notes", body: toFsError(error).message, level: "warning", appId: "notes" });

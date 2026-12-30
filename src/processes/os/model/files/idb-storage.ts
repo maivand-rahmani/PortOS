@@ -35,13 +35,18 @@ export function createIdbStorage(): FsStorage {
   const fallback = createMemoryStorage();
 
   const connect = () => {
-    connection ??= openDatabase(() => {
-      connection = null;
-    }).catch((error: unknown) => {
-      console.warn("IndexedDB unavailable, files will not survive a reload:", error);
+    // `openDB` throws at once where IndexedDB is missing, so it runs inside the chain.
+    connection ??= Promise.resolve()
+      .then(() =>
+        openDatabase(() => {
+          connection = null;
+        }),
+      )
+      .catch((error: unknown) => {
+        console.warn("IndexedDB unavailable, files will not survive a reload:", error);
 
-      return null;
-    });
+        return null;
+      });
 
     return connection;
   };

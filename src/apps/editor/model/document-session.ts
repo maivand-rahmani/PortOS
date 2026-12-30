@@ -214,10 +214,20 @@ export function createDocumentSession(files: FileService) {
           return null;
         }
 
-        try {
-          const node = await files.createFile(folderId, state.file.name, state.content, "rename");
+        const { content } = state;
 
-          await adopt(node.id);
+        try {
+          const node = await files.createFile(folderId, state.file.name, content, "rename");
+
+          // Typing goes on during the write: keep the buffer, which may now be newer.
+          set({
+            file: node,
+            path: (await files.pathOf(node.id)) ?? "",
+            savedContent: content,
+            problem: null,
+            error: null,
+            lastSavedAt: new Date().toISOString(),
+          });
 
           return node.id;
         } catch (error) {

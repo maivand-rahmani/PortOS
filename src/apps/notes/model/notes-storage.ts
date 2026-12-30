@@ -167,11 +167,11 @@ export async function readStoredNotes(): Promise<NoteItem[]> {
  * goes to a second file, so that neither version is lost.
  */
 export async function saveNote(note: NoteItem, previousTitle?: string): Promise<NoteItem> {
-  const create = async (title: string) => {
+  const create = async (title: string, id = note.id) => {
     const file = await files.createFile(
       DIR_IDS.documentsNotes,
       fileNameFor(title),
-      serializeNote({ ...note, title }),
+      serializeNote({ ...note, id, title }),
       "rename",
     );
 
@@ -198,7 +198,14 @@ export async function saveNote(note: NoteItem, previousTitle?: string): Promise<
       throw error;
     }
 
-    return create(code === "conflict" ? `${note.title} (conflict copy)` : note.title);
+    if (code === "not-found") {
+      return create(note.title);
+    }
+
+    // The other version keeps the note's id; this one becomes a note of its own.
+    const id = crypto.randomUUID();
+
+    return { ...(await create(`${note.title} (conflict copy)`, id)), id };
   }
 }
 

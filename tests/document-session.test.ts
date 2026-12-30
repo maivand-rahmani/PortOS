@@ -130,3 +130,22 @@ test("trashed and deleted files keep the text", async () => {
 
   assert.equal((await files.readText(copy!)).content, "unsaved");
 });
+
+test("typing while a copy is saved is not lost", async () => {
+  const { files, file, session } = await setup();
+
+  session.edit("unsaved");
+  await files.remove(file.id);
+  await session.refresh();
+
+  const copy = session.saveCopy(DIR_IDS.documents);
+
+  queueMicrotask(() => session.edit("unsaved and more"));
+
+  const copyId = await copy;
+
+  assert.equal(session.getState().content, "unsaved and more");
+  assert.equal(session.isDirty(), true);
+  assert.equal(await session.save(), true);
+  assert.equal((await files.readText(copyId!)).content, "unsaved and more");
+});
