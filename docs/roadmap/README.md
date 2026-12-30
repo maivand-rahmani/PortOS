@@ -212,7 +212,19 @@ Current in-progress runtime upgrade:
 - [x] Apps launcher and a Dock that shrinks for many apps
 - [x] Dark by default, Finder-style Files with Recents, Spotlight-style Apps panel, Downloads in the Dock
 - [x] Liquid glass across menus, panels and controls
-- [ ] Automated tests
+- [x] Automated tests for files, documents and the shell
+
+## Filesystem-first foundation
+
+- [x] One file service with stable ids, atomic writes and change events
+- [x] Files, Editor, Desktop, Notes and Terminal on that service
+- [x] Apps keep running when hidden; failed loads can be retried
+- [x] Terminal shell with pipes, redirects, completion and app commands
+- [x] Public app API and one app registry, enforced by lint, tests and the build
+- [x] Faster window dragging with glass on (Dock glass no longer redraws on pointer moves)
+- [ ] Watch Together (after this foundation)
+- [x] Real Bash: Linux boots with PortOS inside the browser, is the default Terminal and has PortOS files mounted
+- [x] Startup screen that shows what is loading
 - [ ] New concept feature (not decided)
 
 ---

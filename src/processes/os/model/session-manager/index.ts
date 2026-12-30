@@ -136,6 +136,7 @@ export function serializeSessionModel(input: {
   windows: WindowInstance[];
   activeWindowId: string | null;
   currentWorkspaceId: PersistedSessionState["currentWorkspaceId"];
+  windowState?: Record<string, Record<string, unknown>>;
 }): PersistedSessionStateV4 {
   const orderedWindows = [...input.windows].sort((left, right) => left.zIndex - right.zIndex);
 
@@ -158,6 +159,7 @@ export function serializeSessionModel(input: {
       restoredFrame: window.restoredFrame,
       fullscreenRestoreWorkspaceId: window.fullscreenRestoreWorkspaceId,
       fullscreenRestoreMaximized: window.fullscreenRestoreMaximized,
+      appState: input.windowState?.[window.id],
     })),
     savedAt: new Date().toISOString(),
   };

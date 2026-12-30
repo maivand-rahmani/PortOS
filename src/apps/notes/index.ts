@@ -1,8 +1,8 @@
-import type { AppConfig } from "@/entities/app";
+import { defineApp } from "@/processes/os/sdk/define-app";
 
 import NotesIcon from "./icon";
 
-export const notesAppConfig: AppConfig = {
+export const notesAppConfig = defineApp({
   id: "notes",
   name: "Notes",
   description: "Notes with tags, pinning, and checklists, saved as files.",
@@ -20,4 +20,4 @@ export const notesAppConfig: AppConfig = {
 
     return { component: appModule.NotesApp };
   },
-};
+});

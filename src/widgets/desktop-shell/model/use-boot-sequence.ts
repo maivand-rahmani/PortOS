@@ -3,9 +3,13 @@
 import { useEffect } from "react";
 import { useReducedMotion } from "framer-motion";
 import { useOSStore } from "@/processes";
-import { runDataMigration } from "@/shared/lib/fs/fs-migration";
-import { BOOT_PHASE_DURATIONS, BOOT_PROGRESS_KEYFRAMES, BOOT_SESSION_KEY } from "./desktop-shell.constants";
+import { startLinux, useLinuxStatus, type LinuxStatus } from "@/processes/os/model/linux";
+import { runMigrations } from "@/processes/os/model/files/migrations";
+import { BOOT_PHASE_DURATIONS, BOOT_SESSION_KEY } from "./desktop-shell.constants";
 import type { OSBootPhase } from "@/processes";
+
+/** How much of the progress bar PortOS's own loading takes. */
+const SYSTEM_SHARE = 15;
 
 export function useBootSequence(
   bootPhase: OSBootPhase,
@@ -28,7 +32,7 @@ export function useBootSequence(
     if (typeof window !== "undefined" && sessionStorage.getItem(BOOT_SESSION_KEY)) {
       // Fast boot: skip cinematic sequence, still hydrate data
       const fastBootHydration = hydrateFileSystem()
-        .then(() => runDataMigration())
+        .then(() => runMigrations())
         .catch((err) => {
           console.error("Boot hydration failed:", err);
           useOSStore.getState().pushNotification({
@@ -39,7 +43,7 @@ export function useBootSequence(
           });
         });
 
-      void fastBootHydration;
+      void fastBootHydration.then(startLinux);
 
       const settingsPromise = hydrateSettings().catch((err) => {
         console.error("Settings hydration failed:", err);
@@ -84,7 +88,7 @@ export function useBootSequence(
 
     // Start hydration in parallel with logo animation
     const hydrationPromise = hydrateFileSystem()
-      .then(() => runDataMigration())
+      .then(() => runMigrations())
       .catch((err) => {
         console.error("Boot hydration failed:", err);
         useOSStore.getState().pushNotification({
@@ -105,44 +109,57 @@ export function useBootSequence(
       });
     });
 
+    addBootMessage("Loading your files and settings");
+
     const duration = shouldReduceMotion ? 200 : BOOT_PHASE_DURATIONS.logo;
     const timer = window.setTimeout(async () => {
       // Wait for hydration to complete before moving to init
       await Promise.all([hydrationPromise, settingsPromise]);
+      addBootMessage(`Loaded ${Object.keys(useOSStore.getState().appMap).length} apps`);
+      setBootProgress(SYSTEM_SHARE);
+      startLinux();
       setBootPhase("init");
     }, duration);
 
     return () => window.clearTimeout(timer);
-  }, [bootPhase, setBootPhase, hydrateFileSystem, hydrateSettings, shouldReduceMotion]);
+  }, [
+    bootPhase,
+    setBootPhase,
+    setBootProgress,
+    addBootMessage,
+    hydrateFileSystem,
+    hydrateSettings,
+    shouldReduceMotion,
+  ]);
 
+  // The rest of the bar follows Linux, which is the slow part.
   useEffect(() => {
     if (bootPhase !== "init") {
       return undefined;
     }
 
-    let cancelled = false;
+    const follow = ({ phase, progress }: LinuxStatus) => {
+      setBootProgress(Math.round(SYSTEM_SHARE + (progress * (100 - SYSTEM_SHARE)) / 100));
 
-    const runProgressSequence = async () => {
-      for (const keyframe of BOOT_PROGRESS_KEYFRAMES) {
-        if (cancelled) return;
-        addBootMessage(keyframe.message);
-        setBootProgress(keyframe.target);
-        await new Promise((resolve) =>
-          window.setTimeout(resolve, shouldReduceMotion ? 60 : keyframe.duration),
-        );
-      }
-
-      if (!cancelled) {
+      if (phase === "ready" || phase === "failed") {
         setBootPhase("reveal");
       }
-    };
 
-    void runProgressSequence();
-
-    return () => {
-      cancelled = true;
+      if (phase === "failed") {
+        useOSStore.getState().pushNotification({
+          title: "System",
+          body: "Linux couldn't start. Terminal's PortOS side still works.",
+          level: "warning",
+          appId: "system",
+        });
+      }
     };
-  }, [bootPhase, setBootPhase, setBootProgress, addBootMessage, shouldReduceMotion]);
+    const unsubscribe = useLinuxStatus.subscribe(follow);
+
+    follow(useLinuxStatus.getState());
+
+    return unsubscribe;
+  }, [bootPhase, setBootPhase, setBootProgress]);
 
   useEffect(() => {
     if (bootPhase !== "reveal") {

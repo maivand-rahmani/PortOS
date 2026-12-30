@@ -1,8 +1,8 @@
-import type { AppConfig } from "@/entities/app";
+import { defineApp } from "@/processes/os/sdk/define-app";
 
 import ClockIcon from "./icon";
 
-export const clockAppConfig: AppConfig = {
+export const clockAppConfig = defineApp({
   id: "clock",
   name: "Clock",
   description: "World clock, meeting planner, stopwatch, and timer.",
@@ -20,4 +20,4 @@ export const clockAppConfig: AppConfig = {
 
     return { component: appModule.ClockApp };
   },
-};
+});

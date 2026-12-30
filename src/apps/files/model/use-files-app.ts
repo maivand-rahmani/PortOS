@@ -1,24 +1,21 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 
-import { useOSStore } from "@/processes";
 import type {
   AbsolutePath,
   FileSystemNode,
 } from "@/entities/file-system";
-import { isTextMime } from "@/entities/file-system";
 import {
-  getNodePath,
   getAncestors,
   getChildrenModel,
+  getNodePath,
   getRootNodesModel,
-} from "@/processes/os/model/file-system";
-import {
-  consumeFilesFocusNodeRequest,
-  FILES_EVENTS,
-} from "@/shared/lib/os-events/files-os-events";
-import { openEditorWithFile } from "@/shared/lib/os-actions/os-actions";
+  openNode as openNodeInItsApp,
+  useFileManager,
+  useFileTree,
+  useWindowState,
+} from "@/processes/os/sdk";
 
 // ── Types ───────────────────────────────────────────────
 
@@ -96,34 +93,38 @@ const ROOT_DIR_IDS = [
   "dir-desktop",
   "dir-documents",
   "dir-downloads",
-  "dir-system",
   "dir-templates",
+  "dir-trash",
+  "dir-system",
 ];
 
 export function useFilesApp(windowId: string) {
-  const fsNodes = useOSStore((s) => s.fsNodes);
-  const fsNodeMap = useOSStore((s) => s.fsNodeMap);
-  const fsChildMap = useOSStore((s) => s.fsChildMap);
-  const fsHydrated = useOSStore((s) => s.fsHydrated);
-  const fsClipboard = useOSStore((s) => s.fsClipboard);
-  const fsSearchResults = useOSStore((s) => s.fsSearchResults);
+  const { nodes: fsNodes, nodeMap: fsNodeMap, childMap: fsChildMap, ready: fsHydrated } = useFileTree();
+  const {
+    clipboard: fsClipboard,
+    searchResults: fsSearchResults,
+    createFile: fsCreateFile,
+    createDirectory: fsCreateDirectory,
+    readText: fsReadContent,
+    restore: fsRestoreNode,
+    emptyTrash: fsEmptyTrash,
+    remove: fsDeleteNode,
+    rename: fsRenameNode,
+    move: fsMoveNode,
+    search: fsSearch,
+    clearSearch: fsClearSearch,
+    cut: fsCut,
+    copy: fsCopy,
+    paste: fsPaste,
+    beginDrag: beginFileDrag,
+  } = useFileManager();
 
-  const fsCreateFile = useOSStore((s) => s.fsCreateFile);
-  const fsCreateDirectory = useOSStore((s) => s.fsCreateDirectory);
-  const fsReadContent = useOSStore((s) => s.fsReadContent);
-  const fsDeleteNode = useOSStore((s) => s.fsDeleteNode);
-  const fsRenameNode = useOSStore((s) => s.fsRenameNode);
-  const fsMoveNode = useOSStore((s) => s.fsMoveNode);
-  const fsSearch = useOSStore((s) => s.fsSearch);
-  const fsClearSearch = useOSStore((s) => s.fsClearSearch);
-  const fsCut = useOSStore((s) => s.fsCut);
-  const fsCopy = useOSStore((s) => s.fsCopy);
-  const fsPaste = useOSStore((s) => s.fsPaste);
-  const beginFileDrag = useOSStore((s) => s.beginFileDrag);
-
-  const [state, setState] = useState<FilesAppState>({
-    currentDirId: null,
-    currentPath: "/",
+  const [saved, patchWindow] = useWindowState<{
+    directoryId: string | null;
+    selectedId: string | null;
+    previewId: string | null;
+  }>(windowId);
+  const [local, setState] = useState<Omit<FilesAppState, "currentDirId" | "currentPath">>({
     backStack: [],
     forwardStack: [],
     viewMode: "grid",
@@ -137,7 +138,26 @@ export function useFilesApp(windowId: string) {
     showHidden: false,
     contextMenu: null,
   });
-  const hasMountedRef = useRef(false);
+  // A folder that was deleted elsewhere falls back to the top level.
+  const currentDirId = saved.directoryId && fsNodeMap[saved.directoryId] ? saved.directoryId : null;
+  const state: FilesAppState = {
+    ...local,
+    currentDirId,
+    currentPath: currentDirId ? getNodePath(currentDirId, fsNodeMap) : "/",
+  };
+  const inTrash = state.currentPath === "/Trash" || state.currentPath.startsWith("/Trash/");
+
+  // "Show this file" requests arrive through the window state.
+  const [shown, setShown] = useState<{ selectedId?: string | null; previewId?: string | null }>({});
+
+  if (shown.selectedId !== saved.selectedId || shown.previewId !== saved.previewId) {
+    setShown({ selectedId: saved.selectedId, previewId: saved.previewId });
+    setState((prev) => ({
+      ...prev,
+      selectedNodeIds: new Set(saved.selectedId ? [saved.selectedId] : []),
+      previewNodeId: saved.previewId ?? null,
+    }));
+  }
 
   // ── Computed values ─────────────────────────────────
 
@@ -214,39 +234,25 @@ export function useFilesApp(windowId: string) {
         return;
       }
 
-      const path = nodeId === null ? "/" : getNodePath(nodeId, fsNodeMap);
+      if (history === "push" && nodeId === currentDirId) {
+        return;
+      }
 
-      setState((prev) => {
-        if (history === "push" && prev.currentDirId === nodeId) {
-          return prev;
-        }
-
-        const stacks =
-          history === "push"
-            ? { backStack: [...prev.backStack, prev.currentDirId], forwardStack: [] }
-            : history === "back"
-              ? {
-                  backStack: prev.backStack.slice(0, -1),
-                  forwardStack: [...prev.forwardStack, prev.currentDirId],
-                }
-              : {
-                  backStack: [...prev.backStack, prev.currentDirId],
-                  forwardStack: prev.forwardStack.slice(0, -1),
-                };
-
-        return {
-          ...prev,
-          ...stacks,
-          currentDirId: nodeId,
-          currentPath: path,
-          selectedNodeIds: new Set<string>(),
-          renamingNodeId: null,
-          previewNodeId: null,
-          contextMenu: null,
-        };
-      });
+      patchWindow({ directoryId: nodeId, selectedId: null, previewId: null });
+      setState((prev) => ({
+        ...prev,
+        ...(history === "push"
+          ? { backStack: [...prev.backStack, currentDirId], forwardStack: [] }
+          : history === "back"
+            ? { backStack: prev.backStack.slice(0, -1), forwardStack: [...prev.forwardStack, currentDirId] }
+            : { backStack: [...prev.backStack, currentDirId], forwardStack: prev.forwardStack.slice(0, -1) }),
+        selectedNodeIds: new Set<string>(),
+        renamingNodeId: null,
+        previewNodeId: null,
+        contextMenu: null,
+      }));
     },
-    [fsNodeMap],
+    [currentDirId, fsNodeMap, patchWindow],
   );
 
   const navigateTo = useCallback(
@@ -286,59 +292,11 @@ export function useFilesApp(windowId: string) {
 
   const openNode = useCallback(
     (nodeId: string) => {
-      const node = fsNodeMap[nodeId];
-
-      if (!node) {
-        return;
-      }
-
-      if (node.type === "directory") {
+      if (fsNodeMap[nodeId]?.type === "directory") {
         navigateTo(nodeId);
-      } else if (node.type === "file" && isTextMime(node.mimeType)) {
-        // Open editable text files in the Editor app
-        const path = getNodePath(nodeId, fsNodeMap);
-
-        openEditorWithFile({
-          nodeId,
-          path,
-          mode: "edit",
-          source: "files",
-        });
       } else {
-        // Non-text files open in the inline preview panel
-        setState((prev) => ({ ...prev, previewNodeId: nodeId }));
+        void openNodeInItsApp(nodeId);
       }
-    },
-    [fsNodeMap, navigateTo],
-  );
-
-  const focusNode = useCallback(
-    (nodeId: string) => {
-      const node = fsNodeMap[nodeId];
-
-      if (!node) {
-        return;
-      }
-
-      if (node.type === "directory") {
-        navigateTo(node.id);
-
-        return;
-      }
-
-      const parentId = node.parentId;
-      const currentPath = parentId ? getNodePath(parentId, fsNodeMap) : "/";
-
-      setState((prev) => ({
-        ...prev,
-        currentDirId: parentId,
-        currentPath,
-        selectedNodeIds: new Set([node.id]),
-        renamingNodeId: null,
-        renameValue: "",
-        previewNodeId: null,
-        contextMenu: null,
-      }));
     },
     [fsNodeMap, navigateTo],
   );
@@ -635,37 +593,11 @@ export function useFilesApp(windowId: string) {
     setState((prev) => ({ ...prev, contextMenu: null }));
   }, []);
 
-  useEffect(() => {
-    if (!fsHydrated || hasMountedRef.current) {
-      return;
+  const restoreSelected = useCallback(async () => {
+    for (const id of state.selectedNodeIds) {
+      await fsRestoreNode(id);
     }
-
-    hasMountedRef.current = true;
-
-    const request = consumeFilesFocusNodeRequest(windowId);
-
-    if (request) {
-      window.setTimeout(() => {
-        focusNode(request.nodeId);
-      }, 0);
-    }
-  }, [focusNode, fsHydrated, windowId]);
-
-  useEffect(() => {
-    function handleFocusRequest() {
-      const request = consumeFilesFocusNodeRequest(windowId);
-
-      if (request) {
-        focusNode(request.nodeId);
-      }
-    }
-
-    window.addEventListener(FILES_EVENTS.FOCUS_NODE, handleFocusRequest);
-
-    return () => {
-      window.removeEventListener(FILES_EVENTS.FOCUS_NODE, handleFocusRequest);
-    };
-  }, [focusNode, windowId]);
+  }, [state.selectedNodeIds, fsRestoreNode]);
 
   // ── Keyboard shortcuts ──────────────────────────────
 
@@ -769,6 +701,11 @@ export function useFilesApp(windowId: string) {
     canGoBack: state.backStack.length > 0,
     canGoForward: state.forwardStack.length > 0,
     openNode,
+
+    // Trash
+    inTrash,
+    restoreSelected,
+    emptyTrash: fsEmptyTrash,
 
     // Selection
     selectNode,

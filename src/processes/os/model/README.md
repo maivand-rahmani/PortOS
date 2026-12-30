@@ -7,6 +7,9 @@ Runtime state models and contracts for the OS core.
 - `window-manager/`: typed window state helpers for opening, focusing, dragging, minimizing, maximizing, restoring, resizing, and closing windows.
 - `process-manager/`: typed process state helpers for starting, linking, and stopping processes.
 - `app-registry/`: typed app metadata and lazy-loading helpers.
+- `files/`: the one file service.
+- `shell/`: the command language behind Terminal.
+- `lifecycle/`: close guards and cleanups for windows.
 - `session-manager/`: persisted window session serialization, migration, and restore helpers.
 - `workspace-manager/`: virtual desktop state and workspace switching helpers.
 - `notification-manager/`: typed notification state helpers for toast delivery, read state, and notification history.

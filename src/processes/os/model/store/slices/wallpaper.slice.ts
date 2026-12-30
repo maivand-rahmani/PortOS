@@ -2,8 +2,8 @@ import type { StateCreator } from "zustand";
 import type { OSStore } from "../store.types";
 import { PERSISTED_FILE_PATHS } from "@/shared/lib/fs/fs-paths";
 import { DEFAULT_WALLPAPER_ID, getWallpaperById } from "@/shared/lib/app-data/wallpapers";
-import { loadWallpaperId } from "@/apps/settings/model/settings.idb";
-import { writeFsJsonAtPath } from "./fs-path-helpers";
+import { loadWallpaperId } from "@/processes/os/model/settings/settings.storage";
+import { writeJsonAtPath } from "../../files/path-files";
 
 export type WallpaperSlice = Pick<
   OSStore,
@@ -36,7 +36,7 @@ export const createWallpaperSlice: StateCreator<OSStore, [], [], WallpaperSlice>
     set({ wallpaperId: normalizedWallpaperId });
 
     if (typeof window !== "undefined") {
-      void writeFsJsonAtPath(get, PERSISTED_FILE_PATHS.settingsWallpaper, {
+      void writeJsonAtPath(PERSISTED_FILE_PATHS.settingsWallpaper, {
         wallpaperId: normalizedWallpaperId,
         customWallpaperDataUrl: get().customWallpaperDataUrl,
       });
@@ -47,7 +47,7 @@ export const createWallpaperSlice: StateCreator<OSStore, [], [], WallpaperSlice>
     set({ wallpaperId: "custom", customWallpaperDataUrl: dataUrl });
 
     if (typeof window !== "undefined") {
-      await writeFsJsonAtPath(get, PERSISTED_FILE_PATHS.settingsWallpaper, {
+      await writeJsonAtPath(PERSISTED_FILE_PATHS.settingsWallpaper, {
         wallpaperId: "custom",
         customWallpaperDataUrl: dataUrl,
       });

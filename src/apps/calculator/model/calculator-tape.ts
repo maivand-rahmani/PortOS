@@ -1,6 +1,5 @@
-import type { NotesExternalRequestDetail } from "@/shared/lib";
-import { PERSISTED_FILE_PATHS } from "@/shared/lib";
-import { readJsonAtPath, writeJsonAtPath } from "@/shared/lib/fs/fs-actions";
+import type { NotesExternalRequestDetail } from "@/entities/notes-request";
+import { PERSISTED_FILE_PATHS, readJsonAtPath, writeJsonAtPath } from "@/processes/os/sdk";
 
 import type { CalculationTapeEntry } from "./types";
 

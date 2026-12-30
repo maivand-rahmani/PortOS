@@ -21,12 +21,16 @@ export function searchNodesModel(
   const results: FileSearchResult[] = [];
 
   for (const node of state.fsNodes) {
-    if (node.isHidden) {
+    if (node.isHidden || node.id === "dir-trash") {
       continue;
     }
 
     const nameLower = node.name.toLowerCase();
     const path = getNodePath(node.id, state.fsNodeMap);
+
+    if (path.startsWith("/Trash/") || path.startsWith("/System/")) {
+      continue;
+    }
 
     // Name match
     if (nameLower.includes(normalizedQuery)) {

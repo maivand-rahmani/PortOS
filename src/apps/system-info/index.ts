@@ -1,8 +1,8 @@
-import type { AppConfig } from "@/entities/app";
+import { defineApp } from "@/processes/os/sdk/define-app";
 
 import SystemInfoIcon from "./icon";
 
-export const systemInfoAppConfig: AppConfig = {
+export const systemInfoAppConfig = defineApp({
   id: "system-info",
   name: "System Info",
   description: "Running processes and open windows.",
@@ -20,4 +20,4 @@ export const systemInfoAppConfig: AppConfig = {
 
     return { component: appModule.SystemInfoApp };
   },
-};
+});

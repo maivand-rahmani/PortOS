@@ -23,6 +23,8 @@ const contentSecurityPolicy = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-eval' 'unsafe-inline'",
   "style-src 'self' 'unsafe-inline'",
+  // The Linux app's emulator paces itself with a small worker it makes from a blob.
+  "worker-src 'self' blob:",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
   "connect-src 'self'",

@@ -2,12 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { getNodePath, useOSStore } from "@/processes";
+import { useOSStore } from "@/processes";
 import type { DesktopBounds, WindowPosition } from "@/entities/window";
-import { openEditorWithFile } from "@/shared/lib/os-actions/os-actions";
-import { dispatchFilesFocusNodeRequest } from "@/shared/lib/os-events/files-os-events";
-import { subscribeToFileSystemChanges, isFileSystemChangeWithinPath } from "@/shared/lib/fs/fs-events";
-import { SYSTEM_SHARED_DIRECTORIES } from "@/shared/lib/fs/fs-paths";
 
 import { getDesktopItems } from "./desktop-context-menu/desktop-items";
 import type { ViewMode } from "./desktop-context-menu/desktop-context-menu.types";
@@ -27,7 +23,6 @@ type UseDesktopItemsParams = {
 export function useDesktopItems({ desktopBounds, viewMode, getContainerPointer }: UseDesktopItemsParams) {
   const [dragState, setDragState] = useState<DesktopIconDragState>(null);
   const [dropTargetFolderId, setDropTargetFolderId] = useState<string | null>(null);
-  const [fsVersion, setFsVersion] = useState(0);
 
   const bootPhase = useOSStore((state) => state.bootPhase);
   const fsNodeMap = useOSStore((state) => state.fsNodeMap);
@@ -40,31 +35,19 @@ export function useDesktopItems({ desktopBounds, viewMode, getContainerPointer }
   const { desktopSelections, handleItemClick, handleClearSelection } = useDesktopSelection();
 
   const items = useMemo(
-    () => {
-      // A change under the desktop folder bumps the version and rebuilds the list.
-      void fsVersion;
-
-      return getDesktopItems({
+    () =>
+      getDesktopItems({
         fsNodeMap,
         fsChildMap,
         desktopIconPositions: positions,
         desktopBounds,
         sortConfig,
         viewMode,
-      });
-    },
-    [fsNodeMap, fsChildMap, positions, desktopBounds, sortConfig, viewMode, fsVersion],
+      }),
+    [fsNodeMap, fsChildMap, positions, desktopBounds, sortConfig, viewMode],
   );
 
   const allItemIds = useMemo(() => items.map((item) => `fs:${item.node.id}`), [items]);
-
-  useEffect(() => {
-    return subscribeToFileSystemChanges((detail) => {
-      if (isFileSystemChangeWithinPath(detail, SYSTEM_SHARED_DIRECTORIES.desktop)) {
-        setFsVersion((version) => version + 1);
-      }
-    });
-  }, []);
 
   useEffect(() => {
     if (desktopBounds && bootPhase === "ready") {
@@ -95,28 +78,10 @@ export function useDesktopItems({ desktopBounds, viewMode, getContainerPointer }
     [allItemIds, handleItemClick],
   );
 
-  const openItem = useCallback(
-    (itemId: string) => {
-      const store = useOSStore.getState();
-      const nodeId = itemId.slice(3);
-
-      const node = store.fsNodeMap[nodeId];
-
-      if (!desktopBounds || !node) {
-        return;
-      }
-
-      // As on a Mac, a document opens in the editor and a folder opens in the file manager.
-      if (node.type === "file") {
-        void openEditorWithFile({ nodeId, path: getNodePath(nodeId, store.fsNodeMap), source: "desktop-icon" });
-        return;
-      }
-
-      dispatchFilesFocusNodeRequest({ nodeId, source: "desktop-icon" });
-      void store.activateApp("files", desktopBounds);
-    },
-    [desktopBounds],
-  );
+  const openItem = useCallback((itemId: string) => {
+    // As on a Mac, a document opens in its app and a folder opens in the file manager.
+    void useOSStore.getState().openNode(itemId.slice(3));
+  }, []);
 
   const beginIconDrag = useCallback(
     (itemId: string, pointer: WindowPosition) => {

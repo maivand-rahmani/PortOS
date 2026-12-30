@@ -1,8 +1,8 @@
-import type { AppConfig } from "@/entities/app";
+import { defineApp } from "@/processes/os/sdk/define-app";
 
 import SettingsIcon from "./icon";
 
-export const settingsAppConfig: AppConfig = {
+export const settingsAppConfig = defineApp({
   id: "settings",
   name: "Settings",
   description: "System preferences: wallpaper, appearance, dock, accessibility, and storage.",
@@ -20,4 +20,4 @@ export const settingsAppConfig: AppConfig = {
 
     return { component: appModule.SettingsApp };
   },
-};
+});

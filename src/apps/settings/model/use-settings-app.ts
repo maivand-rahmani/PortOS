@@ -3,19 +3,21 @@
 import { useCallback } from "react";
 
 import {
+  DEFAULT_OS_SETTINGS,
   DEFAULT_SYSTEM_SHORTCUT_BINDINGS,
   detectShortcutBindingConflict,
+  files,
   formatShortcutBinding,
   getSystemShortcutBindings,
-  useOSStore,
+  useFileTree,
+  useRunningApps,
+  useSystemSettings,
+  type OSSettings,
   type ShortcutBinding,
   type ShortcutPresetId,
   type SystemShortcutBinding,
-} from "@/processes";
+} from "@/processes/os/sdk";
 import type { Wallpaper } from "@/shared/lib/app-data/wallpapers";
-import * as idb from "@/shared/lib/fs/idb-storage";
-
-import type { OSSettings } from "./settings.types";
 
 export type UseSettingsAppResult = {
   osSettings: OSSettings;
@@ -37,15 +39,16 @@ export type UseSettingsAppResult = {
 };
 
 export function useSettingsApp(): UseSettingsAppResult {
-  const osSettings = useOSStore((state) => state.osSettings);
-  const wallpaperId = useOSStore((state) => state.wallpaperId);
-  const customWallpaperDataUrl = useOSStore((state) => state.customWallpaperDataUrl);
-  const processes = useOSStore((state) => state.processes);
-  const windows = useOSStore((state) => state.windows);
-  const fsNodes = useOSStore((state) => state.fsNodes);
-  const updateSettingsAction = useOSStore((state) => state.updateSettings);
-  const setWallpaperAction = useOSStore((state) => state.setWallpaper);
-  const setCustomWallpaperAction = useOSStore((state) => state.setCustomWallpaper);
+  const {
+    settings: osSettings,
+    wallpaperId,
+    customWallpaperDataUrl,
+    updateSettings: updateSettingsAction,
+    setWallpaper: setWallpaperAction,
+    setCustomWallpaper: setCustomWallpaperAction,
+  } = useSystemSettings();
+  const { processes, windows } = useRunningApps();
+  const { nodes: fsNodes } = useFileTree();
 
   const updateSettings = useCallback(
     (patch: Partial<OSSettings>) => updateSettingsAction(patch),
@@ -94,7 +97,7 @@ export function useSettingsApp(): UseSettingsAppResult {
       return;
     }
 
-    const data = await idb.exportAll();
+    const data = await files.exportAll();
     const json = JSON.stringify(data, null, 2);
     const blob = new Blob([json], { type: "application/json" });
     const url = URL.createObjectURL(blob);
@@ -111,7 +114,7 @@ export function useSettingsApp(): UseSettingsAppResult {
       return;
     }
 
-    await idb.clearAll();
+    await files.clearAll();
     window.location.reload();
   }, []);
 

@@ -1,3 +1,4 @@
+import { useOSStore } from "@/processes";
 import type { CSSProperties } from "react";
 import { GlassBackdrop } from "@/shared/ui/glass";
 import { motion, useMotionValue, useReducedMotion } from "framer-motion";
@@ -7,7 +8,6 @@ import type { AppConfig } from "@/entities/app";
 import type { WindowInstance, WindowPosition } from "@/entities/window";
 
 import type { DockAppState } from "../../model/desktop-shell.types";
-import { openFolderInFiles } from "@/shared/lib/os-actions/os-actions";
 
 import { AppsIcon } from "../apps-launcher";
 import { DownloadsIcon } from "./downloads-icon";
@@ -93,7 +93,7 @@ export function MacDock({
           name="Downloads"
           icon={DownloadsIcon}
           pointerX={pointerX}
-          onActivate={() => void openFolderInFiles("dir-downloads")}
+          onActivate={() => void useOSStore.getState().openNode("dir-downloads")}
         />
       </motion.div>
     </footer>

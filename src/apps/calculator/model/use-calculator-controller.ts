@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { useOSStore } from "@/processes";
-import { calculateExpression, openNotesWithRequest } from "@/shared/lib";
+import { openAppWith, useFileTree } from "@/processes/os/sdk";
+import { calculateExpression } from "@/shared/lib/app-data/app-logic";
 
 import {
   addCalculatorTapeEntry,
@@ -33,7 +33,7 @@ function canSendActiveEntry(entry: CalculationTapeEntry | null): entry is Calcul
 }
 
 export function useCalculatorController() {
-  const fsHydrated = useOSStore((state) => state.fsHydrated);
+  const { ready: fsHydrated } = useFileTree();
   const [expression, setExpression] = useState("0");
   const [error, setError] = useState<string | null>(null);
   const [tape, setTape] = useState<CalculationTapeEntry[]>([]);
@@ -191,7 +191,7 @@ export function useCalculatorController() {
       return;
     }
 
-    await openNotesWithRequest(buildCalculatorTapeNoteRequest(activeEntry));
+    await openAppWith("notes", { request: buildCalculatorTapeNoteRequest(activeEntry) });
     setStatus({
       tone: "success",
       message: "Appended the selected calculation to Notes.",

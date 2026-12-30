@@ -1,5 +1,5 @@
-import { DesktopShell } from "@/widgets/desktop-shell";
+import { PortOs } from "./portos";
 
 export default function HomePage() {
-  return <DesktopShell />;
+  return <PortOs />;
 }

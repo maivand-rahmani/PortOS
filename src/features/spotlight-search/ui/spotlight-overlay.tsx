@@ -209,8 +209,7 @@ function SpotlightOverlayContent({
           onFocusWindow(result.windowId);
           break;
         case "file": {
-          // Open the Files app (it will handle navigation)
-          onOpenApp("files");
+          void useOSStore.getState().openNode(result.nodeId);
           break;
         }
         case "shortcut": {

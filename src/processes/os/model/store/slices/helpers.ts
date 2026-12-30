@@ -6,8 +6,8 @@
  */
 
 import type { DesktopBounds } from "@/entities/window";
-import type { OSSettings, AccentColor } from "@/apps/settings/model/settings.types";
-import { ACCENT_COLOR_MAP, DOCK_ICON_SIZE_MAP } from "@/apps/settings/model/settings.types";
+import type { OSSettings, AccentColor } from "@/processes/os/model/settings/settings.types";
+import { ACCENT_COLOR_MAP, DOCK_ICON_SIZE_MAP } from "@/processes/os/model/settings/settings.types";
 import type { OSStore } from "../store.types";
 import {
   getWorkspaceById,

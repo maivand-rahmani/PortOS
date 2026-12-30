@@ -1,7 +1,5 @@
 # ui
 
-Terminal UI.
-
-## Files
-
-- `terminal-app.tsx`: command terminal with real app-opening support, runtime control commands, command history, and external command request handling.
+- `terminal-app.tsx`: toolbar and the choice of side.
+- `linux-console.tsx`: a terminal on the system's Linux.
+- `portos-shell.tsx`, `terminal-prompt.tsx`: the PortOS shell.

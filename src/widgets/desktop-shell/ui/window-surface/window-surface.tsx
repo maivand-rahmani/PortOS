@@ -82,7 +82,13 @@ export function WindowSurface({
       ref={surfaceRef}
       layout={!window.isMaximized && !window.isFullscreen && !isDragging}
       initial={{ opacity: 0, scale: 0.96 }}
-      animate={{ opacity: 1, scale: 1 }}
+      // A minimized window is only hidden: the app inside keeps running.
+      animate={
+        window.isMinimized
+          ? { opacity: 0, scale: 0.9, transitionEnd: { visibility: "hidden" } }
+          : { opacity: 1, scale: 1, visibility: "visible" }
+      }
+      inert={window.isMinimized}
       exit={{ opacity: 0, scale: 0.94 }}
       transition={WINDOW_SURFACE_TRANSITION}
       data-window-inactive={isActive ? undefined : ""}
