@@ -27,6 +27,8 @@ export function WindowResizeHandles({ onResizeStart }: WindowResizeHandlesProps)
       onPointerDown={(event) => {
         if (event.button === 0) {
           event.stopPropagation();
+          // Stops the drag from selecting text in the window.
+          event.preventDefault();
           onResizeStart(handle.direction, { x: event.clientX, y: event.clientY });
         }
       }}
