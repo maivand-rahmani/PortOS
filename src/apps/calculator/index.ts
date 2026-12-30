@@ -10,9 +10,9 @@ export const calculatorAppConfig: AppConfig = {
   tint: "#f97316",
   window: {
     width: 260,
-    height: 400,
+    height: 450,
     minWidth: 260,
-    minHeight: 400,
+    minHeight: 450,
     chrome: "unified",
   },
   load: async () => {

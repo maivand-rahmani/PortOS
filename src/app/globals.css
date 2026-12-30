@@ -20,15 +20,24 @@
   --font-mac: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", system-ui, sans-serif;
   --mac-window: #ececee;
   --mac-content: #ffffff;
-  --mac-sidebar: rgba(232, 232, 237, 0.92);
-  --mac-toolbar: #f7f7f8;
+  --mac-sidebar: #e6e7eb;
+  --mac-toolbar: #f6f6f8;
+  --mac-toolbar-shade: #ececef;
   --mac-separator: rgba(0, 0, 0, 0.11);
   --mac-label: rgba(0, 0, 0, 0.86);
   --mac-secondary: rgba(0, 0, 0, 0.52);
   --mac-tertiary: rgba(0, 0, 0, 0.28);
   --mac-control: #ffffff;
   --mac-fill: rgba(0, 0, 0, 0.055);
-  --mac-menu: rgba(244, 244, 246, 0.82);
+  /* Liquid Glass: Settings > Appearance moves this from clear to tinted. */
+  --glass: 74%;
+  --mac-menu: color-mix(in srgb, #f4f4f6 var(--glass), transparent);
+  --mac-dock: color-mix(in srgb, #ffffff calc(var(--glass) * 0.42), transparent);
+  --mac-menubar: color-mix(in srgb, #101424 calc(var(--glass) * 0.34), transparent);
+  --shadow-control: 0 0 0 0.5px rgba(0, 0, 0, 0.14), inset 0 0.5px 0 0.5px rgba(255, 255, 255, 0.85), 0 1px 4px rgba(0, 0, 0, 0.09);
+  --shadow-mac-active: 0 0 0 0.5px rgba(0, 0, 0, 0.42), 0 28px 80px rgba(0, 0, 0, 0.52), 0 10px 24px rgba(0, 0, 0, 0.22);
+  --shadow-mac-idle: 0 0 0 0.5px rgba(0, 0, 0, 0.24), 0 8px 24px rgba(0, 0, 0, 0.2);
+  --radius-mac-window: 16px;
   --font-display: "Plus Jakarta Sans", "Avenir Next", "SF Pro Display", "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
   --font-body: "DM Sans", "Avenir Next", "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
   --font-marker: "Kalam", "Marker Felt", "Chalkboard SE", "Bradley Hand", cursive;
@@ -46,18 +55,22 @@
   --shadow-window: 0 32px 80px rgba(0, 0, 0, 0.48);
   --mac-window: #2a2a2d;
   --mac-content: #1e1e20;
-  --mac-sidebar: rgba(44, 44, 48, 0.94);
-  --mac-toolbar: #2c2c2f;
+  --mac-sidebar: #2b2b2f;
+  --mac-toolbar: #323236;
+  --mac-toolbar-shade: #29292c;
   --mac-separator: rgba(255, 255, 255, 0.11);
   --mac-label: rgba(255, 255, 255, 0.89);
   --mac-secondary: rgba(255, 255, 255, 0.56);
   --mac-tertiary: rgba(255, 255, 255, 0.28);
   --mac-control: rgba(255, 255, 255, 0.13);
   --mac-fill: rgba(255, 255, 255, 0.08);
-  --mac-menu: rgba(38, 38, 42, 0.82);
+  --mac-menu: color-mix(in srgb, #26262a var(--glass), transparent);
+  --mac-dock: color-mix(in srgb, #1c1c22 calc(var(--glass) * 0.6), transparent);
+  --shadow-control: 0 0 0 0.5px rgba(0, 0, 0, 0.5), inset 0 0.5px 0 0.5px rgba(255, 255, 255, 0.14), 0 1px 4px rgba(0, 0, 0, 0.3);
 }
 
 [data-reduced-transparency] {
+  --glass: 100% !important;
   --surface: rgba(242, 242, 247, 0.98);
   --window: rgba(255, 255, 255, 0.99);
   --border: rgba(0, 0, 0, 0.12);
@@ -87,6 +100,13 @@
   --color-mac-control: var(--mac-control);
   --color-mac-fill: var(--mac-fill);
   --color-mac-menu: var(--mac-menu);
+  --color-mac-dock: var(--mac-dock);
+  --color-mac-menubar: var(--mac-menubar);
+  --color-mac-toolbar-shade: var(--mac-toolbar-shade);
+  --shadow-control: var(--shadow-control);
+  --shadow-mac-active: var(--shadow-mac-active);
+  --shadow-mac-idle: var(--shadow-mac-idle);
+  --radius-mac-window: var(--radius-mac-window);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-surface: var(--surface);
@@ -134,11 +154,14 @@ body {
   font-size: 13px;
 }
 
-button,
-input,
-textarea,
-select {
-  font: inherit;
+/* In the base layer, so that utility classes can still set size and weight. */
+@layer base {
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
 }
 
 ::selection {

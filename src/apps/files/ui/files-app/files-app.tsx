@@ -3,7 +3,6 @@
 import { motion, useReducedMotion } from "framer-motion";
 
 import type { AppComponentProps } from "@/entities/app";
-import { cn } from "@/shared/lib";
 
 import { useFilesApp } from "../../model/use-files-app";
 import { FilesSidebar } from "../files-sidebar/files-sidebar";
@@ -60,6 +59,10 @@ export function FilesApp({ windowId }: AppComponentProps) {
             searchQuery={files.searchQuery}
             showHidden={files.showHidden}
             canGoUp={files.currentDirId !== null}
+            canGoBack={files.canGoBack}
+            canGoForward={files.canGoForward}
+            onGoBack={files.goBack}
+            onGoForward={files.goForward}
             canCreate={canCreate}
             onSetViewMode={files.setViewMode}
             onSetSearchQuery={files.setSearchQuery}

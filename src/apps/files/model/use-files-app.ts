@@ -34,6 +34,8 @@ export type FilesSortConfig = {
 export type FilesAppState = {
   currentDirId: string | null;
   currentPath: AbsolutePath;
+  backStack: (string | null)[];
+  forwardStack: (string | null)[];
   viewMode: FilesViewMode;
   sortConfig: FilesSortConfig;
   selectedNodeIds: Set<string>;
@@ -122,6 +124,8 @@ export function useFilesApp(windowId: string) {
   const [state, setState] = useState<FilesAppState>({
     currentDirId: null,
     currentPath: "/",
+    backStack: [],
+    forwardStack: [],
     viewMode: "grid",
     sortConfig: { key: "name", direction: "asc" },
     selectedNodeIds: new Set(),
@@ -202,42 +206,69 @@ export function useFilesApp(windowId: string) {
 
   // ── Navigation ──────────────────────────────────────
 
-  const navigateTo = useCallback(
-    (nodeId: string | null) => {
-      if (nodeId === null) {
-        setState((prev) => ({
+  // Moves to a folder. History is only recorded for user navigation, so that
+  // Back and Forward can replay it without adding new entries.
+  const showDirectory = useCallback(
+    (nodeId: string | null, history: "push" | "back" | "forward") => {
+      if (nodeId !== null && fsNodeMap[nodeId]?.type !== "directory") {
+        return;
+      }
+
+      const path = nodeId === null ? "/" : getNodePath(nodeId, fsNodeMap);
+
+      setState((prev) => {
+        if (history === "push" && prev.currentDirId === nodeId) {
+          return prev;
+        }
+
+        const stacks =
+          history === "push"
+            ? { backStack: [...prev.backStack, prev.currentDirId], forwardStack: [] }
+            : history === "back"
+              ? {
+                  backStack: prev.backStack.slice(0, -1),
+                  forwardStack: [...prev.forwardStack, prev.currentDirId],
+                }
+              : {
+                  backStack: [...prev.backStack, prev.currentDirId],
+                  forwardStack: prev.forwardStack.slice(0, -1),
+                };
+
+        return {
           ...prev,
-          currentDirId: null,
-          currentPath: "/",
-          selectedNodeIds: new Set(),
+          ...stacks,
+          currentDirId: nodeId,
+          currentPath: path,
+          selectedNodeIds: new Set<string>(),
           renamingNodeId: null,
           previewNodeId: null,
           contextMenu: null,
-        }));
-
-        return;
-      }
-
-      const node = fsNodeMap[nodeId];
-
-      if (!node || node.type !== "directory") {
-        return;
-      }
-
-      const path = getNodePath(nodeId, fsNodeMap);
-
-      setState((prev) => ({
-        ...prev,
-        currentDirId: nodeId,
-        currentPath: path,
-        selectedNodeIds: new Set(),
-        renamingNodeId: null,
-        previewNodeId: null,
-        contextMenu: null,
-      }));
+        };
+      });
     },
     [fsNodeMap],
   );
+
+  const navigateTo = useCallback(
+    (nodeId: string | null) => showDirectory(nodeId, "push"),
+    [showDirectory],
+  );
+
+  const goBack = useCallback(() => {
+    const target = state.backStack.at(-1);
+
+    if (target !== undefined) {
+      showDirectory(target, "back");
+    }
+  }, [showDirectory, state.backStack]);
+
+  const goForward = useCallback(() => {
+    const target = state.forwardStack.at(-1);
+
+    if (target !== undefined) {
+      showDirectory(target, "forward");
+    }
+  }, [showDirectory, state.forwardStack]);
 
   const navigateUp = useCallback(() => {
     if (state.currentDirId === null) {
@@ -733,6 +764,10 @@ export function useFilesApp(windowId: string) {
     // Navigation
     navigateTo,
     navigateUp,
+    goBack,
+    goForward,
+    canGoBack: state.backStack.length > 0,
+    canGoForward: state.forwardStack.length > 0,
     openNode,
 
     // Selection

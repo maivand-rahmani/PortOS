@@ -54,6 +54,19 @@ export function AppearanceSection({ osSettings, updateSettings }: AppearanceSect
           </button>
         ))}
       </Row>
+      <Row label="Liquid Glass" detail="From clear to fully tinted.">
+        <span className="text-[11px]">Clear</span>
+        <input
+          type="range"
+          aria-label="Liquid Glass tint"
+          min={0}
+          max={100}
+          value={osSettings.glassTint}
+          onChange={(event) => void updateSettings({ glassTint: Number(event.target.value) })}
+          className="w-32 accent-accent"
+        />
+        <span className="text-[11px]">Tinted</span>
+      </Row>
     </Group>
   );
 }

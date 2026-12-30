@@ -207,6 +207,7 @@ Current in-progress runtime upgrade:
 - [x] macOS-style menu bar, Dock, windows, and overlays
 - [x] All nine apps restyled, with new original icons
 - [x] Desktop shell split into small hooks and components
+- [x] macOS 27 look: edge-to-edge sidebars, one window radius, glass controls, Liquid Glass slider, bridge wallpapers
 - [x] Vulnerable and unused packages updated or removed
 - [ ] Automated tests
 - [ ] New concept feature (not decided)

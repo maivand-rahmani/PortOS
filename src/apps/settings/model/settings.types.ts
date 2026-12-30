@@ -22,6 +22,8 @@ export type OSSettings = {
   dockAutohide: boolean;
   reduceMotion: boolean;
   reduceTransparency: boolean;
+  /** Liquid Glass opacity: 0 is clear, 100 is fully tinted. */
+  glassTint: number;
   shortcutBindings: SystemShortcutBindings;
 };
 
@@ -34,6 +36,7 @@ export const DEFAULT_OS_SETTINGS: OSSettings = {
   dockAutohide: false,
   reduceMotion: false,
   reduceTransparency: false,
+  glassTint: 50,
   shortcutBindings: DEFAULT_SYSTEM_SHORTCUT_BINDINGS,
 };
 

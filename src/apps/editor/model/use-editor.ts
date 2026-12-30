@@ -45,7 +45,9 @@ export function useEditor(processId: string, windowId: string) {
 
   const openFile = useCallback(
     async (nodeId: string) => {
-      const node = fsNodeMap[nodeId];
+      // Read the store directly: the file may have been created a moment ago.
+      const nodeMap = useOSStore.getState().fsNodeMap;
+      const node = nodeMap[nodeId];
 
       if (!node || node.type !== "file") {
         setState((prev) => ({
@@ -65,7 +67,7 @@ export function useEditor(processId: string, windowId: string) {
 
       try {
         const content = (await fsReadContent(nodeId)) ?? "";
-        const path = getNodePath(nodeId, fsNodeMap);
+        const path = getNodePath(nodeId, nodeMap);
         const doc = createEditorDocument(node as FileNode, path, content);
         const stats = computeTextStats(content);
 
@@ -91,7 +93,7 @@ export function useEditor(processId: string, windowId: string) {
         }));
       }
     },
-    [fsNodeMap, fsReadContent, fsSetActiveFile],
+    [fsReadContent, fsSetActiveFile],
   );
 
   // ── Consume OpenFileRequest on mount ─────────────────

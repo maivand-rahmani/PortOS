@@ -9,6 +9,7 @@ export function useTimer() {
   const [endsAt, setEndsAt] = useState<number | null>(null);
   const [pausedLeft, setPausedLeft] = useState<number | null>(null);
   const [left, setLeft] = useState(0);
+  const [total, setTotal] = useState(0);
   const isRunning = endsAt !== null;
   const isSet = isRunning || pausedLeft !== null;
 
@@ -41,8 +42,16 @@ export function useTimer() {
     const duration = (minutes * 60 + seconds) * 1000;
 
     if (duration > 0) {
+      setTotal(duration);
       run(duration);
     }
+  };
+
+  const startPreset = (presetMinutes: number) => {
+    setMinutes(presetMinutes);
+    setSeconds(0);
+    setTotal(presetMinutes * 60_000);
+    run(presetMinutes * 60_000);
   };
 
   const toggle = () => {
@@ -67,7 +76,9 @@ export function useTimer() {
     isRunning,
     isSet,
     remaining: pausedLeft ?? left,
+    total,
     start,
+    startPreset,
     toggle,
     cancel,
   };

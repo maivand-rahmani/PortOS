@@ -85,13 +85,12 @@ export function WindowSurface({
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.94 }}
       transition={WINDOW_SURFACE_TRANSITION}
+      data-window-inactive={isActive ? undefined : ""}
       className={cn(
         "pointer-events-auto absolute flex flex-col overflow-hidden bg-mac-window text-mac-label",
-        !isFullscreen && "rounded-[11px] ring-[0.5px] ring-black/30",
+        !isFullscreen && "rounded-mac-window",
         !isFullscreen &&
-          (isActive
-            ? "shadow-[0_22px_70px_rgba(0,0,0,0.45),0_0_1px_rgba(0,0,0,0.3)]"
-            : "shadow-[0_10px_30px_rgba(0,0,0,0.24)]"),
+          (isActive ? "shadow-mac-active" : "shadow-mac-idle"),
       )}
       style={{
         left: window.position.x,
@@ -124,7 +123,7 @@ export function WindowSurface({
       {showTitleBar ? (
         <header
           data-window-drag
-          className="relative flex h-8 shrink-0 touch-none select-none items-center justify-center border-b border-mac-separator bg-mac-toolbar px-3"
+          className="relative flex h-8 shrink-0 touch-none select-none items-center justify-center border-b border-mac-separator bg-linear-to-b from-mac-toolbar to-mac-toolbar-shade px-3"
         >
           <div className="absolute left-3">{controls}</div>
           <span className={cn("truncate px-20 text-[13px] font-semibold", !isActive && "text-mac-secondary")}>
@@ -150,6 +149,13 @@ export function WindowSurface({
       )}
 
       <div className="relative min-h-0 flex-1 overflow-hidden bg-mac-content">{children}</div>
+      {!isFullscreen ? (
+        // The bright inner edge of the glass window frame.
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-30 rounded-mac-window shadow-[inset_0_0.5px_0_0.5px_rgba(255,255,255,0.22)]"
+        />
+      ) : null}
     </motion.article>
   );
 }

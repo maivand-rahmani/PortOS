@@ -7,7 +7,7 @@ export function Group({ title, children, className }: { title?: string; children
   return (
     <section className={cn("mb-4", className)}>
       {title ? <h3 className="mb-1.5 px-1 text-[13px] font-semibold">{title}</h3> : null}
-      <div className="divide-y divide-mac-separator rounded-[10px] border border-mac-separator bg-mac-fill">
+      <div className="divide-y divide-mac-separator rounded-xl border border-mac-separator bg-mac-fill">
         {children}
       </div>
     </section>

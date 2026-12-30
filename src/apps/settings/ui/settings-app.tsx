@@ -68,7 +68,7 @@ export function SettingsApp({}: AppComponentProps) {
           {SECTIONS.map(({ id, label, icon: Icon, tone }) => (
             <SidebarItem key={id} selected={id === activeSection} onClick={() => setActiveSection(id)}>
               <span className="flex items-center gap-2">
-                <span className={cn("flex h-5 w-5 items-center justify-center rounded-[5px] text-white", tone)}>
+                <span className={cn("flex h-5 w-5 items-center justify-center rounded-[5px] text-white in-data-window-inactive:grayscale", tone)}>
                   <Icon className="h-3.5 w-3.5" aria-hidden="true" />
                 </span>
                 {label}

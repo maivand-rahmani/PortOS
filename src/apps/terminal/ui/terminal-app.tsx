@@ -62,6 +62,28 @@ const BASE_COMMANDS = [
   "kill",
 ] as const;
 
+function Prompt({ path }: { path: string }) {
+  return (
+    <>
+      <span className="font-bold text-[#5af78e]">{PROMPT_USER}</span>:
+      <span className="font-bold text-[#57c7ff]">{path}</span>$
+    </>
+  );
+}
+
+/** Colours the prompt of a command that is already in the scrollback. */
+function PromptLine({ text }: { text: string }) {
+  const match = text.match(/^[^:]+:([^$]*)\$ ([\s\S]*)$/);
+
+  return match ? (
+    <>
+      <Prompt path={match[1]} /> {match[2]}
+    </>
+  ) : (
+    text
+  );
+}
+
 export function TerminalApp({ processId, windowId }: AppComponentProps) {
   const apps = useOSStore((state) => state.apps);
   const activeWindowId = useOSStore((state) => state.activeWindowId);
@@ -300,12 +322,12 @@ export function TerminalApp({ processId, windowId }: AppComponentProps) {
           key={entry.id}
           className={cn("whitespace-pre-wrap break-words", entry.kind === "error" && "text-[#ff6b68]")}
         >
-          {entry.text}
+          {entry.kind === "command" ? <PromptLine text={entry.text} /> : entry.text}
         </p>
       ))}
       <div className="flex gap-2">
         <span className="shrink-0">
-          {PROMPT_USER}:{currentPath}$
+          <Prompt path={currentPath} />
         </span>
         <input
           ref={inputRef}

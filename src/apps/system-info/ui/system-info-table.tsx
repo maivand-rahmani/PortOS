@@ -1,6 +1,8 @@
+import type { ReactNode } from "react";
+
 import { cn } from "@/shared/lib";
 
-export type TableRow = { id: string; cells: string[] };
+export type TableRow = { id: string; cells: ReactNode[] };
 
 type SystemInfoTableProps = {
   columns: string[];

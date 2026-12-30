@@ -46,7 +46,7 @@ export function SidebarItem({ icon, selected, detail, children, className, ...pr
       )}
       {...props}
     >
-      {icon ? <span className="flex w-4 shrink-0 justify-center text-accent">{icon}</span> : null}
+      {icon ? <span className="flex w-4 shrink-0 justify-center text-accent in-data-window-inactive:text-mac-secondary">{icon}</span> : null}
       <span className="min-w-0 flex-1 truncate">{children}</span>
       {detail !== undefined ? <span className="text-[11px] text-mac-secondary">{detail}</span> : null}
     </button>

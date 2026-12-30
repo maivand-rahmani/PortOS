@@ -45,7 +45,7 @@ export function MacDock({
           }
         }}
         onPointerLeave={() => pointerX.set(Infinity)}
-        className="pointer-events-auto flex h-[calc(var(--dock-icon-size)+16px)] items-end gap-1.5 rounded-[22px] border border-white/30 bg-white/25 px-2 pb-2 shadow-[0_10px_40px_rgba(0,0,0,0.35)] backdrop-blur-2xl backdrop-saturate-150 dark:border-white/15 dark:bg-black/30"
+        className="pointer-events-auto flex h-[calc(var(--dock-icon-size)+16px)] items-end gap-1.5 rounded-[22px] border border-white/30 bg-mac-dock px-2 pb-2 shadow-[0_10px_40px_rgba(0,0,0,0.35)] backdrop-blur-2xl backdrop-saturate-150 dark:border-white/15 dark:bg-black/30"
       >
         {dockApps.map((item) => (
           <DockAppButton

@@ -12,7 +12,7 @@ export function Button({ variant = "default", className, ...props }: ButtonProps
     <button
       type="button"
       className={cn(
-        "inline-flex h-7 items-center justify-center gap-1.5 rounded-md px-3 text-[13px] shadow-[0_0_0_0.5px_rgba(0,0,0,0.16),0_1px_1.5px_rgba(0,0,0,0.12)] active:brightness-95 disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-accent",
+        "inline-flex h-7 items-center justify-center gap-1.5 rounded-full px-3 text-[13px] shadow-control active:brightness-95 disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-accent",
         variant === "primary" ? "bg-accent text-white" : "bg-mac-control text-mac-label",
         variant === "destructive" && "text-red-500",
         className,
@@ -36,7 +36,7 @@ export function IconButton({
       title={label}
       aria-pressed={active}
       className={cn(
-        "inline-flex h-7 min-w-8 items-center justify-center gap-1 rounded-md px-1.5 text-mac-secondary hover:bg-mac-fill hover:text-mac-label disabled:pointer-events-none disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-accent",
+        "inline-flex h-7 min-w-8 items-center justify-center gap-1 rounded-full px-1.5 text-mac-secondary hover:bg-mac-fill hover:text-mac-label disabled:pointer-events-none disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-accent",
         active && "bg-mac-fill text-mac-label",
         className,
       )}
@@ -58,7 +58,7 @@ export function Segmented<T extends string>({ label, value, options, onChange, c
     <div
       role="radiogroup"
       aria-label={label}
-      className={cn("inline-flex shrink-0 rounded-[7px] bg-mac-fill p-0.5", className)}
+      className={cn("inline-flex shrink-0 rounded-full bg-mac-fill p-0.5", className)}
     >
       {options.map((option) => (
         <button
@@ -70,7 +70,7 @@ export function Segmented<T extends string>({ label, value, options, onChange, c
           title={option.title}
           onClick={() => onChange(option.value)}
           className={cn(
-            "flex h-6 min-w-8 flex-1 items-center justify-center whitespace-nowrap rounded-[5px] px-2.5 text-[12px] text-mac-label focus-visible:outline-2 focus-visible:outline-accent",
+            "flex h-6 min-w-8 flex-1 items-center justify-center whitespace-nowrap rounded-full px-2.5 text-[12px] text-mac-label focus-visible:outline-2 focus-visible:outline-accent",
             option.value === value && "bg-mac-control font-medium shadow-[0_1px_3px_rgba(0,0,0,0.18)]",
           )}
         >
@@ -88,7 +88,7 @@ export function SearchField({ className, ...props }: InputHTMLAttributes<HTMLInp
       <input
         type="search"
         aria-label={props.placeholder ?? "Search"}
-        className="h-7 w-full rounded-md border border-mac-separator bg-mac-control pl-7 pr-2 text-[13px] text-mac-label outline-none placeholder:text-mac-tertiary focus:ring-3 focus:ring-accent/40"
+        className="h-8 w-full rounded-full bg-mac-control pl-7 pr-3 shadow-control text-[13px] text-mac-label outline-none placeholder:text-mac-tertiary focus:ring-3 focus:ring-accent/40"
         {...props}
       />
     </label>

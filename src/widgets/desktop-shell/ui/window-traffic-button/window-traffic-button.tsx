@@ -28,7 +28,7 @@ export function WindowTrafficButton({ tone, icon, label, isActive, onClick }: Wi
         onClick();
       }}
       className={cn(
-        "flex h-3 w-3 items-center justify-center rounded-full border-[0.5px] border-black/15 text-black/55",
+        "flex h-3.5 w-3.5 items-center justify-center rounded-full text-black/60 shadow-[inset_0_0_0_0.5px_rgba(0,0,0,0.28),inset_0_2px_2px_rgba(255,255,255,0.55),inset_0_-1.5px_2px_rgba(0,0,0,0.18)]",
         isActive ? TONES[tone].on : cn("bg-mac-tertiary", TONES[tone].hover),
       )}
     >

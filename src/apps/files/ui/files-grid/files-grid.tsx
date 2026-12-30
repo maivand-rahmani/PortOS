@@ -67,7 +67,7 @@ export function FilesGrid({
       onClick={handleBgClick}
       onContextMenu={handleBgContextMenu}
     >
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(90px,1fr))] gap-1">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(100px,1fr))] content-start gap-x-1 gap-y-3">
         {nodes.map((node) => (
           <GridItem
             key={node.id}
@@ -168,13 +168,12 @@ function GridItem({
       onPointerDown={(event) => onItemPointerDown(node.id, event)}
       onContextMenu={handleContextMenu}
       className={cn(
-        "flex cursor-pointer flex-col items-center gap-1 rounded-lg p-2 transition-colors",
-        isSelected
-          ? "bg-files-accent-light"
-          : "hover:bg-files-hover",
+        "flex cursor-default flex-col items-center gap-0.5 px-1",
       )}
     >
-      <NodeIcon node={node} size={40} />
+      <span className={cn("rounded-lg px-1.5 py-1", isSelected && "bg-files-hover")}>
+        <NodeIcon node={node} size={56} />
+      </span>
 
       {isRenaming ? (
         <input
@@ -189,8 +188,8 @@ function GridItem({
       ) : (
         <span
           className={cn(
-            "max-w-full truncate text-center text-[11px] leading-tight",
-            isSelected ? "text-files-accent" : "text-files-text",
+            "max-w-full truncate rounded px-1.5 text-center text-[12px] leading-4",
+            isSelected ? "bg-accent text-white" : "text-files-text",
           )}
           title={node.name}
         >

@@ -1,6 +1,6 @@
 # Style guide
 
-PortOS looks and behaves like a macOS desktop. When in doubt, do what a Mac does. All artwork is original: never ship Apple logos, icons, or wallpapers.
+PortOS looks and behaves like a macOS 27 desktop. When in doubt, do what a Mac does. All artwork is original: never ship Apple logos, icons, or wallpapers.
 
 ## Tokens
 
@@ -13,7 +13,8 @@ All colours and sizes are CSS variables in `src/app/globals.css`, mapped into Ta
 | `mac-label`, `mac-secondary`, `mac-tertiary` | text, from strongest to faintest |
 | `mac-separator` | hairlines |
 | `mac-control`, `mac-fill` | controls, hover and grouped backgrounds |
-| `mac-menu` | translucent menus and popovers |
+| `mac-menu`, `mac-dock`, `mac-menubar` | Liquid Glass surfaces; their opacity follows `--glass` (Settings > Appearance) |
+| `shadow-control`, `shadow-mac-active`, `shadow-mac-idle` | glass controls and window depth |
 | `accent` | selection and primary actions |
 
 Every token has a light and a dark value. The font is the system stack (`--font-mac`), 13px by default.
@@ -29,15 +30,17 @@ Every token has a light and a dark value. The font is the system stack (`--font-
 - Traffic lights top left, grey when the window is inactive.
 - `chrome: "titlebar"`: a 32px title bar (Terminal, Editor).
 - `chrome: "unified"`: the app draws its own sidebar and toolbar, and the traffic lights sit on top of them. Mark draggable areas with `data-window-drag`.
-- 10px corners and a soft deep shadow. No inner padding around app content.
+- One corner radius for every window (`rounded-mac-window`, 16px), a dark outer edge, a bright inner edge, and a much deeper shadow on the active window. No inner padding around app content.
+- Sidebars run edge to edge. Their icons are coloured only in the active window.
+- Toolbars are a lightly shaded bar; related buttons sit together in a `ToolbarGroup` capsule. Controls are capsules.
 
 ## Apps
 
-Build from `@/shared/ui/mac`: `Toolbar`, `Sidebar`, `IconButton`, `Button`, `Segmented`, `SearchField`, `Switch`, `Group`, `Row`. Follow the matching Mac app's layout (Finder, Notes, System Settings, Activity Monitor, Calculator, Clock, Terminal). Every control must do something real.
+Build from `@/shared/ui/mac`: `Toolbar`, `ToolbarGroup`, `MacFolderIcon`, `MacDocumentIcon`, `Sidebar`, `IconButton`, `Button`, `Segmented`, `SearchField`, `Switch`, `Group`, `Row`. Follow the matching Mac app's layout (Finder, Notes, System Settings, Activity Monitor, Calculator, Clock, Terminal). Every control must do something real.
 
 ## Icons
 
-Full squircle tile on a 24x24 canvas, vertical gradient, soft top-left light, and one clear original glyph. See `AGENTS.md` for the component pattern.
+Drawn on a 1024 grid scaled into the 24x24 viewBox: a continuous-corner tile with a small transparent margin, a drop shadow, a soft sheen and rim light, and detailed original art. See `AGENTS.md` for the component pattern.
 
 ## Motion and accessibility
 
