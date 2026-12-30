@@ -3,6 +3,7 @@
 import {
   AppWindow,
   ArrowDownCircle,
+  Clock3,
   FileText,
   Folder,
   HardDrive,
@@ -18,6 +19,8 @@ type FilesSidebarProps = {
   roots: FileSystemNode[];
   currentDirId: string | null;
   onNavigate: (nodeId: string | null) => void;
+  isRecents: boolean;
+  onShowRecents: () => void;
 };
 
 const ROOT_ICONS: Record<string, LucideIcon> = {
@@ -28,9 +31,14 @@ const ROOT_ICONS: Record<string, LucideIcon> = {
   "dir-templates": LayoutTemplate,
 };
 
-export function FilesSidebar({ roots, currentDirId, onNavigate }: FilesSidebarProps) {
+export function FilesSidebar({ roots, currentDirId, onNavigate, isRecents, onShowRecents }: FilesSidebarProps) {
   return (
-    <Sidebar className="w-[170px]">
+    <Sidebar className="w-[180px]">
+      <SidebarSection>
+        <SidebarItem icon={<Clock3 className="h-4 w-4" />} selected={isRecents} onClick={onShowRecents}>
+          Recents
+        </SidebarItem>
+      </SidebarSection>
       <SidebarSection title="Favorites">
         {roots.map((root) => {
           const Icon = ROOT_ICONS[root.id] ?? Folder;
@@ -50,7 +58,7 @@ export function FilesSidebar({ roots, currentDirId, onNavigate }: FilesSidebarPr
       <SidebarSection title="Locations">
         <SidebarItem
           icon={<HardDrive className="h-4 w-4" />}
-          selected={currentDirId === null}
+          selected={currentDirId === null && !isRecents}
           onClick={() => onNavigate(null)}
         >
           PortOS HD

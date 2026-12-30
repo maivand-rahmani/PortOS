@@ -5,6 +5,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import type { AppComponentProps } from "@/entities/app";
 
 import { useFilesApp } from "../../model/use-files-app";
+import { useRecents } from "../../model/use-recents";
 import { FilesSidebar } from "../files-sidebar/files-sidebar";
 import { FilesToolbar } from "../files-toolbar/files-toolbar";
 import { FilesBreadcrumb } from "../files-breadcrumb/files-breadcrumb";
@@ -16,6 +17,7 @@ import { FilesContextMenu } from "../files-context-menu/files-context-menu";
 export function FilesApp({ windowId }: AppComponentProps) {
   const reduceMotion = useReducedMotion();
   const files = useFilesApp(windowId);
+  const { isRecents, recentNodes, setRecents } = useRecents(files.currentDirId);
 
   if (!files.fsHydrated) {
     return (
@@ -32,7 +34,21 @@ export function FilesApp({ windowId }: AppComponentProps) {
   // If searching, show search results instead of directory contents
   const displayNodes = files.isSearching
     ? files.fsSearchResults.map((r) => r.node)
-    : files.visibleChildren;
+    : isRecents
+      ? recentNodes
+      : files.visibleChildren;
+  const title = isRecents ? "Recents" : (files.breadcrumbTrail.at(-1)?.name ?? "PortOS HD");
+
+  const navigate = (nodeId: string | null) => {
+    setRecents(false);
+    files.navigateTo(nodeId);
+  };
+
+  const showRecents = () => {
+    files.navigateTo(null);
+    files.clearSelection();
+    setRecents(true);
+  };
 
   return (
     <motion.div
@@ -41,44 +57,48 @@ export function FilesApp({ windowId }: AppComponentProps) {
       transition={{ duration: 0.2, ease: "easeOut" }}
       className="flex h-full flex-col overflow-hidden bg-files-bg"
       tabIndex={0}
-      onKeyDown={files.handleKeyDown}
+      onKeyDown={(event) => {
+        // Select All would otherwise pick the root folders hidden behind Recents.
+        if (isRecents && (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "a") {
+          event.preventDefault();
+          return;
+        }
+
+        files.handleKeyDown(event);
+      }}
     >
       <div className="flex min-h-0 flex-1">
         {/* Sidebar */}
         <FilesSidebar
           roots={files.sidebarRoots}
           currentDirId={files.currentDirId}
-          onNavigate={files.navigateTo}
+          onNavigate={navigate}
+          isRecents={isRecents}
+          onShowRecents={showRecents}
         />
 
         {/* Main content area */}
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           <FilesToolbar
-            title={files.breadcrumbTrail.at(-1)?.name ?? "PortOS HD"}
+            title={title}
             viewMode={files.viewMode}
             searchQuery={files.searchQuery}
             showHidden={files.showHidden}
-            canGoUp={files.currentDirId !== null}
+            canToggleHidden={!isRecents}
             canGoBack={files.canGoBack}
             canGoForward={files.canGoForward}
-            onGoBack={files.goBack}
+            onGoBack={() => {
+              setRecents(false);
+              files.goBack();
+            }}
             onGoForward={files.goForward}
             canCreate={canCreate}
             onSetViewMode={files.setViewMode}
             onSetSearchQuery={files.setSearchQuery}
             onToggleHidden={files.toggleHidden}
-            onNavigateUp={files.navigateUp}
             onCreateFile={files.createNewFile}
             onCreateFolder={files.createNewFolder}
           />
-
-          {/* Breadcrumb */}
-          {!files.isSearching && (
-            <FilesBreadcrumb
-              trail={files.breadcrumbTrail}
-              onNavigate={files.navigateTo}
-            />
-          )}
 
           {/* Search indicator */}
           {files.isSearching && (
@@ -92,7 +112,11 @@ export function FilesApp({ windowId }: AppComponentProps) {
           {/* Content view */}
           <div className="flex min-h-0 flex-1">
             <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-              {files.viewMode === "grid" ? (
+              {isRecents && displayNodes.length === 0 ? (
+                <div className="flex flex-1 items-center justify-center text-[13px] text-files-text-secondary">
+                  Files you create or change show up here
+                </div>
+              ) : files.viewMode === "grid" ? (
                 <FilesGrid
                   nodes={displayNodes}
                   selectedNodeIds={files.selectedNodeIds}
@@ -137,21 +161,20 @@ export function FilesApp({ windowId }: AppComponentProps) {
             )}
           </div>
 
-          {/* Status bar */}
-          <div className="flex h-6 shrink-0 justify-center items-center border-t border-files-border px-3 text-[11px] text-files-text-secondary">
-            <span>
+          {/* Path bar */}
+          <div className="flex h-7 shrink-0 items-center gap-2 border-t border-files-border pr-3 text-[11px] text-files-text-secondary">
+            <div className="min-w-0 flex-1">
+              {isRecents || files.isSearching ? null : (
+                <FilesBreadcrumb trail={files.breadcrumbTrail} onNavigate={navigate} />
+              )}
+            </div>
+            <span className="shrink-0">
               {displayNodes.length} item{displayNodes.length !== 1 ? "s" : ""}
+              {files.selectedNodeIds.size > 0 ? ` (${files.selectedNodeIds.size} selected)` : ""}
+              {hasClipboard
+                ? `, ${files.fsClipboard!.nodeIds.length} in clipboard (${files.fsClipboard!.operation})`
+                : ""}
             </span>
-            {files.selectedNodeIds.size > 0 && (
-              <span className="ml-2">
-                ({files.selectedNodeIds.size} selected)
-              </span>
-            )}
-            {hasClipboard && (
-              <span className="ml-auto">
-                {files.fsClipboard!.nodeIds.length} item{files.fsClipboard!.nodeIds.length !== 1 ? "s" : ""} in clipboard ({files.fsClipboard!.operation})
-              </span>
-            )}
           </div>
         </div>
       </div>

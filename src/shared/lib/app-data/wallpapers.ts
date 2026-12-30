@@ -11,9 +11,8 @@ export const WALLPAPERS: Wallpaper[] = [
   {
     id: "default",
     name: "Golden Hour",
-    gradient:
-      "linear-gradient(180deg,#27306b 0%,#6b4a93 30%,#d9678a 50%,#ffa25c 62%,#ffd27d 68%,#9a5a78 69%,#3d2f63 84%,#141a3d 100%)",
-    overlay: "url(/wallpapers/bridge-dusk.svg) center bottom / cover no-repeat",
+    gradient: "linear-gradient(180deg,#4f648c 0%,#f2a94f 53%,#6f7287 62%,#252c40 100%)",
+    overlay: "url(/wallpapers/bridge-dusk.svg) center / cover no-repeat",
     orb1: "rgba(120,160,255,0.16)",
     orb2: "rgba(255,190,120,0.12)",
   },
@@ -22,7 +21,7 @@ export const WALLPAPERS: Wallpaper[] = [
     name: "Bay Night",
     gradient:
       "linear-gradient(180deg,#050814 0%,#0d1636 36%,#24336b 60%,#4a4f86 68%,#111a3a 69%,#070b1c 100%)",
-    overlay: "url(/wallpapers/bridge-night.svg) center bottom / cover no-repeat",
+    overlay: "url(/wallpapers/bridge-night.svg) center / cover no-repeat",
     orb1: "rgba(90,120,255,0.16)",
     orb2: "rgba(255,150,90,0.08)",
   },

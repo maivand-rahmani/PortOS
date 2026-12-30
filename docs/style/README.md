@@ -17,12 +17,13 @@ All colours and sizes are CSS variables in `src/app/globals.css`, mapped into Ta
 | `shadow-control`, `shadow-mac-active`, `shadow-mac-idle` | glass controls and window depth |
 | `accent` | selection and primary actions |
 
-Every token has a light and a dark value. The font is the system stack (`--font-mac`), 13px by default.
+Every token has a light and a dark value, and dark is the default appearance. The font is the system stack (`--font-mac`), 13px by default.
 
 ## Shell
 
 - A 28px menu bar with the system menu, the active app's menus, and status items. Status items show only real values.
-- A centred Dock with magnification and a dot under running apps. Apps live in the Dock, not on the desktop.
+- A centred Dock with magnification and a dot under running apps. Apps live in the Dock, not on the desktop. After the apps, a separator and the Downloads folder.
+- The Apps panel is a centred glass panel: large search field, category chips, recently used apps, then every app A to Z.
 - The desktop holds only files and folders.
 
 ## Windows
@@ -32,7 +33,7 @@ Every token has a light and a dark value. The font is the system stack (`--font-
 - `chrome: "unified"`: the app draws its own sidebar and toolbar, and the traffic lights sit on top of them. Mark draggable areas with `data-window-drag`.
 - One corner radius for every window (`rounded-mac-window`, 16px), a dark outer edge, a bright inner edge, and a much deeper shadow on the active window. No inner padding around app content.
 - Sidebars run edge to edge. Their icons are coloured only in the active window.
-- Toolbars are a lightly shaded bar; related buttons sit together in a `ToolbarGroup` capsule. Controls are capsules.
+- Toolbars share the content colour with no dividing line; related buttons sit together in a `ToolbarGroup` capsule. Controls are capsules.
 
 ## Apps
 

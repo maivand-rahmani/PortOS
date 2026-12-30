@@ -6,7 +6,7 @@ import { motion } from "framer-motion";
 import type { AppConfig } from "@/entities/app";
 import type { WindowInstance, WindowPosition } from "@/entities/window";
 import type { DockAppState } from "../../model/desktop-shell.types";
-import { AppsLauncher } from "../apps-launcher";
+import { AppsLauncher, useRecentApps } from "../apps-launcher";
 import { MacDock } from "../mac-dock";
 
 type DockShellProps = {
@@ -37,11 +37,12 @@ export function DockShell({
   onRestoreWindow,
 }: DockShellProps) {
   const [isLauncherOpen, setLauncherOpen] = useState(false);
+  const recentAppIds = useRecentApps();
 
   return (
     <>
       {isLauncherOpen && showDock && !isBooting ? (
-        <AppsLauncher apps={apps} onOpenApp={onActivateApp} onClose={() => setLauncherOpen(false)} />
+        <AppsLauncher apps={apps} recentAppIds={recentAppIds} onOpenApp={onActivateApp} onClose={() => setLauncherOpen(false)} />
       ) : null}
       <motion.div
         initial={shouldReduceMotion ? false : { y: 80, opacity: 0 }}

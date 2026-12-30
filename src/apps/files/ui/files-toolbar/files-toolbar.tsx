@@ -1,6 +1,7 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, ChevronUp, Eye, EyeOff, FilePlus, FolderPlus, Grid2X2, List } from "lucide-react";
+import { useState } from "react";
+import { ChevronLeft, ChevronRight, Eye, EyeOff, FilePlus, FolderPlus, Grid2X2, List, Search } from "lucide-react";
 
 import { IconButton, SearchField, Segmented, Toolbar, ToolbarGroup, ToolbarTitle } from "@/shared/ui/mac";
 
@@ -11,7 +12,7 @@ type FilesToolbarProps = {
   viewMode: FilesViewMode;
   searchQuery: string;
   showHidden: boolean;
-  canGoUp: boolean;
+  canToggleHidden: boolean;
   canGoBack: boolean;
   canGoForward: boolean;
   onGoBack: () => void;
@@ -20,7 +21,6 @@ type FilesToolbarProps = {
   onSetViewMode: (mode: FilesViewMode) => void;
   onSetSearchQuery: (query: string) => void;
   onToggleHidden: () => void;
-  onNavigateUp: () => void;
   onCreateFile: () => void;
   onCreateFolder: () => void;
 };
@@ -30,7 +30,7 @@ export function FilesToolbar({
   viewMode,
   searchQuery,
   showHidden,
-  canGoUp,
+  canToggleHidden,
   canGoBack,
   canGoForward,
   onGoBack,
@@ -39,10 +39,12 @@ export function FilesToolbar({
   onSetViewMode,
   onSetSearchQuery,
   onToggleHidden,
-  onNavigateUp,
   onCreateFile,
   onCreateFolder,
 }: FilesToolbarProps) {
+  const [isSearchOpen, setSearchOpen] = useState(false);
+  const showSearch = isSearchOpen || searchQuery !== "";
+
   return (
     <Toolbar>
       <ToolbarGroup>
@@ -53,9 +55,6 @@ export function FilesToolbar({
           <ChevronRight className="h-4 w-4" />
         </IconButton>
       </ToolbarGroup>
-      <IconButton label="Enclosing folder" disabled={!canGoUp} onClick={onNavigateUp}>
-        <ChevronUp className="h-4 w-4" />
-      </IconButton>
       <ToolbarTitle title={title} />
       <Segmented
         label="View"
@@ -66,31 +65,51 @@ export function FilesToolbar({
           { value: "list", title: "List", label: <List className="h-3.5 w-3.5" /> },
         ]}
       />
-      <ToolbarGroup>
-        {canCreate ? (
-          <>
-            <IconButton label="New file" onClick={onCreateFile}>
-              <FilePlus className="h-4 w-4" />
-            </IconButton>
-            <IconButton label="New folder" onClick={onCreateFolder}>
-              <FolderPlus className="h-4 w-4" />
-            </IconButton>
-          </>
-        ) : null}
-        <IconButton
-          label={showHidden ? "Hide hidden files" : "Show hidden files"}
-          active={showHidden}
-          onClick={onToggleHidden}
-        >
-          {showHidden ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
-        </IconButton>
-      </ToolbarGroup>
-      <SearchField
-        className="w-32 min-w-0"
-        placeholder="Search"
-        value={searchQuery}
-        onChange={(event) => onSetSearchQuery(event.target.value)}
-      />
+      {canToggleHidden ? (
+        <ToolbarGroup>
+          {canCreate ? (
+            <>
+              <IconButton label="New file" onClick={onCreateFile}>
+                <FilePlus className="h-4 w-4" />
+              </IconButton>
+              <IconButton label="New folder" onClick={onCreateFolder}>
+                <FolderPlus className="h-4 w-4" />
+              </IconButton>
+            </>
+          ) : null}
+          <IconButton
+            label={showHidden ? "Hide hidden files" : "Show hidden files"}
+            active={showHidden}
+            onClick={onToggleHidden}
+          >
+            {showHidden ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
+          </IconButton>
+        </ToolbarGroup>
+      ) : null}
+      {showSearch ? (
+        <SearchField
+          autoFocus
+          className="w-36 min-w-0"
+          placeholder="Search"
+          value={searchQuery}
+          onBlur={() => setSearchOpen(false)}
+          onChange={(event) => onSetSearchQuery(event.target.value)}
+          onKeyDown={(event) => {
+            event.stopPropagation();
+
+            if (event.key === "Escape") {
+              onSetSearchQuery("");
+              setSearchOpen(false);
+            }
+          }}
+        />
+      ) : (
+        <ToolbarGroup>
+          <IconButton label="Search" onClick={() => setSearchOpen(true)}>
+            <Search className="h-4 w-4" />
+          </IconButton>
+        </ToolbarGroup>
+      )}
     </Toolbar>
   );
 }

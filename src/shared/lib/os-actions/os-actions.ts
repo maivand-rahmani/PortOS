@@ -1,4 +1,5 @@
 import { useOSStore } from "@/processes";
+import { dispatchFilesFocusNodeRequest } from "../os-events/files-os-events";
 import { dispatchClockFocusRequest, type ClockFocusRequest } from "../os-events/clock-os-events";
 import { dispatchOpenFileRequest, type OpenFileRequest } from "../os-events/fs-os-events";
 import { dispatchNotesExternalRequest, type NotesExternalRequestDetail } from "../os-events/notes-os-events";
@@ -41,6 +42,16 @@ export function maximizeWindowById(windowId: string) {
   };
 
   state.toggleWindowFullscreen(windowId, bounds);
+}
+
+export async function openFolderInFiles(nodeId: string) {
+  const windowId = await useOSStore.getState().activateApp("files");
+
+  if (windowId) {
+    dispatchFilesFocusNodeRequest({ nodeId, targetWindowId: windowId });
+  }
+
+  return windowId;
 }
 
 export async function openEditorWithFile(detail: Omit<OpenFileRequest, "targetWindowId">) {
