@@ -222,7 +222,7 @@ Current in-progress runtime upgrade:
 - [x] Terminal shell with pipes, redirects, completion and app commands
 - [x] Public app API and one app registry, enforced by lint, tests and the build
 - [x] Faster window dragging with glass on (Dock glass no longer redraws on pointer moves)
-- [ ] Watch Together (after this foundation)
+- [x] Watch Together: host-controlled YouTube rooms that wait for everyone (`src/apps/watch-together`)
 - [x] Real Bash: Linux boots with PortOS inside the browser, is the default Terminal and has PortOS files mounted
 - [x] Startup screen that shows what is loading
 - [ ] New concept feature (not decided)

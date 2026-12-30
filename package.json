@@ -9,7 +9,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsx --test tests/*.test.ts"
+    "test": "tsx --test tests/*.test.ts",
+    "rooms": "tsx src/apps/watch-together/server/standalone.ts"
   },
   "dependencies": {
     "@ui-sdk/core": "0.1.0-beta.13",
@@ -26,6 +27,7 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "tailwind-merge": "^3.5.0",
+    "tsx": "^4.23.18",
     "zustand": "^5.0.12"
   },
   "devDependencies": {
@@ -37,7 +39,6 @@
     "eslint": "^9",
     "eslint-config-next": "16.5.3",
     "tailwindcss": "^4",
-    "tsx": "^4.23.18",
     "typescript": "^5.9.3",
     "v86": "^0.5.553"
   }
