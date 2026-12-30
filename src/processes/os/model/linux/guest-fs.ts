@@ -3,14 +3,24 @@ import type { Guest, GuestEntry } from "./guest";
 import { nameOf, parentOf } from "./paths";
 import type { GuestDisk } from "./v86";
 
-const MAX_BYTES = 2 * 1024 * 1024;
+/** Larger files aren't read on every pass. Far above what is copied to PortOS. */
+const MAX_BYTES = 16 * 1024 * 1024;
 const FILE_TYPE = 0o170000;
 const DIRECTORY = 0o040000;
 const REGULAR = 0o100000;
 /** Files editors keep for their own use. */
 const SCRATCH = /(\.sw[a-z]|~)$/;
+/** PortOS's own folder in the shared disk, for running commands. It is never synced. */
+export const PRIVATE_FOLDER = ".portos";
 
-export function createGuestFs(disk: GuestDisk): Guest {
+export type GuestFs = Guest & {
+  /** A file as text, whatever bytes it holds. Empty when there is none. */
+  readOutput: (path: string) => Promise<string>;
+  /** Removes a folder and the files directly in it. */
+  discard: (path: string) => void;
+};
+
+export function createGuestFs(disk: GuestDisk): GuestFs {
   const encoder = new TextEncoder();
   const decoder = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
 
@@ -41,7 +51,7 @@ export function createGuestFs(disk: GuestDisk): Guest {
 
     const bytes = size ? await disk.Read(id, 0, size) : new Uint8Array();
 
-    if (!bytes || bytes.includes(0)) {
+    if (!bytes) {
       return null;
     }
 
@@ -54,7 +64,7 @@ export function createGuestFs(disk: GuestDisk): Guest {
 
   const walk = async (folder: number, prefix: string, found: Map<string, GuestEntry>) => {
     for (const [name, id] of disk.inodes[folder].direntries) {
-      if (name === "." || name === ".." || SCRATCH.test(name)) {
+      if (name === "." || name === ".." || SCRATCH.test(name) || prefix + name === PRIVATE_FOLDER) {
         continue;
       }
 
@@ -71,6 +81,30 @@ export function createGuestFs(disk: GuestDisk): Guest {
 
   return {
     inodeOf,
+
+    async readOutput(path) {
+      const id = inodeOf(path);
+      const size = id === undefined ? 0 : disk.inodes[id].size;
+      const bytes = size ? await disk.Read(id!, 0, size) : null;
+
+      return bytes ? new TextDecoder().decode(bytes.subarray(0, size)) : "";
+    },
+
+    discard(path) {
+      const id = inodeOf(path);
+
+      if (id === undefined) {
+        return;
+      }
+
+      for (const name of [...disk.inodes[id].direntries.keys()]) {
+        if (name !== "." && name !== "..") {
+          disk.Unlink(id, name);
+        }
+      }
+
+      disk.Unlink(inodeOf(parentOf(path))!, nameOf(path));
+    },
 
     async snapshot() {
       const found = new Map<string, GuestEntry>();

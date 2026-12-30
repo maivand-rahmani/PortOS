@@ -8,7 +8,7 @@ else, and the runtime refuses an app that was not made with `defineApp`.
 - `files.ts`: the file service, the file tree, file management and app data.
 - `windows.ts`: window state, requests between apps, close guards.
 - `system.ts`: settings, running apps, notifications.
-- `linux.ts`: a terminal on the system's Linux, its status, and file syncing.
+- `linux.ts`: `runInLinux` for running commands, a terminal on the system's Linux, its status, and file syncing.
 - `index.ts`: all of the above, plus the shell.
 
 ## Adding an app

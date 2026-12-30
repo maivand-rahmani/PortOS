@@ -3,17 +3,20 @@
 import type { AppComponentProps } from "@/entities/app";
 
 import { useEditor } from "../../model/use-editor";
+import { useScriptRun } from "../../model/use-script-run";
 import { EditorNotice } from "../editor-notice/editor-notice";
 import { EditorToolbar } from "../editor-toolbar/editor-toolbar";
 import { EditorEmpty } from "../editor-empty/editor-empty";
 import { EditorCanvas } from "../editor-canvas/editor-canvas";
 import { EditorPreview } from "../editor-preview/editor-preview";
 import { EditorStatus } from "../editor-status/editor-status";
+import { EditorRunOutput } from "../editor-run-output/editor-run-output";
 
 // ── Component ───────────────────────────────────────────
 
 export function EditorApp({ windowId }: AppComponentProps) {
   const editor = useEditor(windowId);
+  const script = useScriptRun(editor.document?.path, editor.save);
 
   // ── Loading state ───────────────────────────────────
 
@@ -60,6 +63,7 @@ export function EditorApp({ windowId }: AppComponentProps) {
         showPreview={editor.showPreview}
         fileName={editor.document.name}
         onSave={editor.save}
+        onRun={editor.document.extension === "sh" ? script.start : undefined}
         onUndo={editor.undo}
         onRedo={editor.redo}
         onTogglePreview={editor.togglePreview}
@@ -138,6 +142,8 @@ export function EditorApp({ windowId }: AppComponentProps) {
           <EditorPreview content={editor.document.content} />
         )}
       </div>
+
+      {script.result && <EditorRunOutput result={script.result} onStop={script.stop} onClose={script.close} />}
 
       {/* Status bar */}
       <EditorStatus

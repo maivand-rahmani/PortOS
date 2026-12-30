@@ -18,7 +18,9 @@ for tty in ttyS0 ttyS1 ttyS2; do
   while :; do setsid sh -c "exec 0<>/dev/$tty 1>&0 2>&0; exec /bin/bash --login"; sleep 1; done &
 done
 
-# The control channel: PortOS sends window sizes and asks for a fresh terminal.
+# The control channel: PortOS sends window sizes, asks for a fresh terminal and runs commands.
+mkdir -p /run
+ln -s /proc/self/fd /dev/fd
 exec 3<>/dev/hvc0
 # Set while it is open: the settings are lost when the last program closes it.
 stty raw -echo <&3
@@ -27,5 +29,10 @@ while read -r command tty rows cols <&3; do
   case $command in
     size) stty -F /dev/$tty rows $rows cols $cols ;;
     reset) kill -9 $(cat /run/$tty.pid) 2>/dev/null; rm -f /run/$tty.pid ;;
+    # For these two the second word is the job's number. Each job gets its own process group.
+    run)
+      setsid sh -c "bash /etc/job.sh /mnt/portos/.portos/$tty; echo done $tty >/dev/hvc0" &
+      echo $! > /run/job-$tty ;;
+    cancel) kill -9 -$(cat /run/job-$tty) 2>/dev/null ;;
   esac
 done

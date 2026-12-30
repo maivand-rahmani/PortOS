@@ -4,7 +4,7 @@ import type { Machine } from "./v86";
 const MEMORY_BYTES = 128 * 1024 * 1024;
 const EMULATOR = "/linux/libv86.mjs";
 /** Sizes of the downloaded files, for progress when the server doesn't send a length. */
-export const DOWNLOAD_BYTES = { bios: 131072, vmlinuz: 7718208, initrd: 2626279 };
+export const DOWNLOAD_BYTES = { bios: 131072, vmlinuz: 7718208, initrd: 2626743 };
 
 export async function createMachine(): Promise<Machine> {
   // Loaded as it is, not bundled: the emulator has Node-only branches a bundler can't follow.

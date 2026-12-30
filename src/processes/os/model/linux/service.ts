@@ -8,17 +8,24 @@ import { useOSStore } from "../store/store";
 import { createBootLog, createDownloadMeter } from "./boot-log";
 import { clear, consoles, receive, type Console, type ConsoleListener } from "./consoles";
 import { createGuestFs } from "./guest-fs";
+import { createJobs, type LinuxRunOptions, type LinuxRunResult } from "./jobs";
 import { createMachine } from "./machine";
 import { useLinuxStatus } from "./status";
 import { createFileSync } from "./sync";
 import type { Machine } from "./v86";
 
 const TICK_MS = 1500;
+const QUIET_MS = 300;
 /** A quiet system is still checked this often, for programs that write without printing. */
 const IDLE_MS = 10_000;
 const encoder = new TextEncoder();
 
-type Running = { machine: Machine; sync: ReturnType<typeof createFileSync> | null; booted: boolean };
+type Running = {
+  machine: Machine;
+  sync: ReturnType<typeof createFileSync> | null;
+  jobs: ReturnType<typeof createJobs> | null;
+  booted: boolean;
+};
 
 let running: Running | null = null;
 let filesChanged = false;
@@ -50,6 +57,20 @@ export async function syncLinuxFiles() {
   }
 }
 
+/** A pass that is running may have started before the latest change, so this waits for the next. */
+const syncLatest = async () => {
+  await syncLinuxFiles();
+  await syncLinuxFiles();
+};
+
+let soon: ReturnType<typeof setTimeout> | undefined;
+
+/** Syncs right after a terminal goes quiet, so a reload just after a command loses nothing. */
+const syncWhenQuiet = () => {
+  clearTimeout(soon);
+  soon = setTimeout(() => void syncLinuxFiles(), QUIET_MS);
+};
+
 const tick = async () => {
   if (filesChanged || consoles.some((target) => target.active) || Date.now() - lastSync > IDLE_MS) {
     await syncLinuxFiles();
@@ -64,10 +85,10 @@ const handleRequest = async (line: string) => {
     running!.booted = true;
     consoles.forEach(sendSize);
     useLinuxStatus.setState({ phase: "ready", step: "Linux is ready", progress: 100 });
+  } else if (line.startsWith("done ")) {
+    running?.jobs?.done(line.slice("done ".length));
   } else if (line.startsWith("open ")) {
-    // The file may be seconds old: a pass may be running that started before it existed.
-    await syncLinuxFiles();
-    await syncLinuxFiles();
+    await syncLatest();
 
     const node = await files.resolve(line.slice("open ".length));
 
@@ -79,15 +100,21 @@ const handleRequest = async (line: string) => {
 
 const fail = (machine: Machine | null) => {
   if (!machine || running?.machine === machine) {
+    running?.jobs?.abandon();
     useLinuxStatus.setState({ phase: "failed", step: "Linux couldn't be started" });
   }
+};
+
+const print = (port: number, byte: number) => {
+  receive(consoles[port], byte);
+  syncWhenQuiet();
 };
 
 async function boot() {
   useLinuxStatus.setState({ phase: "starting", step: "Loading the emulator", progress: 2, log: [], issues: [] });
 
   const machine = await createMachine();
-  const current: Running = { machine, sync: null, booted: false };
+  const current: Running = { machine, sync: null, jobs: null, booted: false };
   let request = "";
   let shellsStarted = false;
   const decoder = new TextDecoder();
@@ -101,10 +128,10 @@ async function boot() {
   machine.add_listener("download-error", () => fail(machine));
   // The first port prints the kernel's messages, then becomes a terminal.
   machine.add_listener("serial0-output-byte", (byte) =>
-    shellsStarted ? receive(consoles[0], byte) : bootLog(byte),
+    shellsStarted ? print(0, byte) : bootLog(byte),
   );
-  machine.add_listener("serial1-output-byte", (byte) => receive(consoles[1], byte));
-  machine.add_listener("serial2-output-byte", (byte) => receive(consoles[2], byte));
+  machine.add_listener("serial1-output-byte", (byte) => print(1, byte));
+  machine.add_listener("serial2-output-byte", (byte) => print(2, byte));
   machine.add_listener("virtio-console0-output-bytes", (bytes) => {
     const lines = (request + decoder.decode(bytes)).split("\n");
 
@@ -118,7 +145,10 @@ async function boot() {
 
     useLinuxStatus.setState({ step: "Copying your files into Linux" });
     await files.init();
-    current.sync = createFileSync(files, createGuestFs(machine.fs9p));
+    const disk = createGuestFs(machine.fs9p);
+
+    current.sync = createFileSync(files, disk);
+    current.jobs = createJobs(disk, control);
     // The files are in place before Linux looks for them.
     await syncLinuxFiles();
     machine.run();
@@ -150,11 +180,57 @@ export async function restartLinux() {
 
   useLinuxStatus.setState({ phase: "starting", step: "Restarting Linux", progress: 0 });
   await syncLinuxFiles();
+  old?.jobs?.abandon();
   clearTimeout(timer);
   running = null;
   await old?.machine.destroy();
   consoles.forEach(clear);
   start();
+}
+
+const whenReady = (signal?: AbortSignal) =>
+  new Promise<void>((resolve, reject) => {
+    const settle = (end: () => void) => {
+      unsubscribe();
+      signal?.removeEventListener("abort", abort);
+      end();
+    };
+    const abort = () => settle(() => reject(new DOMException("The command was stopped.", "AbortError")));
+    const check = () => {
+      const { phase } = useLinuxStatus.getState();
+
+      if (phase === "ready") {
+        settle(resolve);
+      } else if (phase === "failed") {
+        settle(() => reject(new Error("Linux couldn't be started.")));
+      }
+    };
+    const unsubscribe = useLinuxStatus.subscribe(check);
+
+    signal?.addEventListener("abort", abort, { once: true });
+    check();
+  });
+
+/**
+ * Runs a bash command without a terminal, on the PortOS files as they are now. What it
+ * changed is back in PortOS when the promise resolves.
+ */
+export async function runInLinux(command: string, options: LinuxRunOptions = {}): Promise<LinuxRunResult> {
+  startLinux();
+  await whenReady(options.signal);
+  await syncLatest();
+
+  const jobs = running?.jobs;
+
+  if (!jobs) {
+    throw new Error("Linux is restarting. Try again in a moment.");
+  }
+
+  const result = await jobs.run(command, options);
+
+  await syncLatest();
+
+  return result;
 }
 
 /** Takes a free terminal. Returns null when all three are in use. */

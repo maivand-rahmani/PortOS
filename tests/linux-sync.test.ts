@@ -132,3 +132,53 @@ test("a protected folder deleted in Linux comes back", async () => {
 
   assert.ok((await guest.snapshot()).has("Templates"));
 });
+
+test("dot files stay in Linux and travel both ways", async () => {
+  const { guest, sync, read, hostRead, folder } = await setup();
+  const id = await folder("dots");
+
+  await files.createFile(id, ".from-portos", "p");
+  await sync.run();
+  await guest.writeFile("Documents/dots/.env", "A=1");
+  await guest.writeFile("Documents/dots/.config/app", "x");
+  await sync.run();
+  assert.deepEqual(await sync.run(), []);
+
+  assert.equal(await read("Documents/dots/.env"), "A=1");
+  assert.equal(await read("Documents/dots/.from-portos"), "p");
+  assert.equal(await hostRead("/Documents/dots/.config/app"), "x");
+});
+
+test("a PortOS file too big to copy back still follows PortOS, without warnings", async () => {
+  const { sync, read, folder } = await setup();
+  const id = await folder("big");
+  const big = await files.createFile(id, "big.txt", "x".repeat(3 * 1024 * 1024));
+  const nul = await files.createFile(id, "nul.txt", "a\0b");
+
+  await sync.run();
+  assert.deepEqual(await sync.run(), []);
+
+  await files.write(big.id, "y".repeat(3 * 1024 * 1024));
+  assert.deepEqual(await sync.run(), []);
+  assert.equal((await read("Documents/big/big.txt"))?.[0], "y");
+
+  await files.trash(big.id);
+  await files.trash(nul.id);
+  assert.deepEqual(await sync.run(), []);
+  assert.equal(await read("Documents/big/big.txt"), undefined);
+  assert.equal(await read("Documents/big/nul.txt"), undefined);
+});
+
+test("binary data written over a file in Linux leaves the PortOS copy alone", async () => {
+  const { guest, sync, hostRead, folder } = await setup();
+  const id = await folder("bin");
+
+  await files.createFile(id, "a.txt", "text");
+  await sync.run();
+  await guest.writeFile("Documents/bin/a.txt", "a\0b");
+
+  const issues = await sync.run();
+
+  assert.match(issues.join(), /not copied/);
+  assert.equal(await hostRead("/Documents/bin/a.txt"), "text");
+});

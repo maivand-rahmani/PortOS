@@ -11,6 +11,7 @@ Document editor for PortOS with support for multiple file types.
 
 ## Features
 
+- Shell scripts (`.sh`) have a Run button: they run in the system's Linux and the output shows below
 - Undo/redo stack (debounced, max 100 entries)
 - Auto-save (3 s debounce, toggleable)
 - Save on unmount

@@ -12,3 +12,4 @@ Visual components for the Editor app.
 | `editor-status/` | Status bar with file path, mode, word/line/char counts, save status, auto-save toggle |
 | `editor-preview/` | Markdown live preview with custom lightweight renderer |
 - `editor-empty/`: start screen when no file is open.
+- `editor-run-output/`: what a shell script printed.

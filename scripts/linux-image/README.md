@@ -5,3 +5,4 @@
 - `init.sh`: boots the machine, starts the three terminals and listens to PortOS.
 - `profile.sh`: what each terminal sets up.
 - `open.sh`: the `open` command inside Linux.
+- `job.sh`: runs a command an app sent.

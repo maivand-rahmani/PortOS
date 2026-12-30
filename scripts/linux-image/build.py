@@ -58,6 +58,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 add('init', read(os.path.join(HERE, 'init.sh')))
 add('etc/profile', read(os.path.join(HERE, 'profile.sh')), mode=0o100644)
 add('bin/open', read(os.path.join(HERE, 'open.sh')))
+add('etc/job.sh', read(os.path.join(HERE, 'job.sh')))
 def rec(name, mode, data, rdev, ino):
     h='070701'+''.join('%08X'%v for v in (ino,mode,0,0,1,0,len(data),0,0,rdev[0],rdev[1],len(name)+1,0))
     b=h.encode()+name.encode()+b'\0'; b+=b'\0'*(-len(b)%4); b+=data; b+=b'\0'*(-len(b)%4); return b

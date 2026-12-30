@@ -5,7 +5,7 @@ import EditorIcon from "./icon";
 
 export const editorAppConfig = defineApp({
   id: "editor",
-  opens: ["txt", "md", "json", "csv", "html", "css", "ts", "tsx", "js", "jsx", "text/*"],
+  opens: ["txt", "md", "json", "csv", "html", "css", "ts", "tsx", "js", "jsx", "sh", "text/*"],
   commands: [openFileCommand("edit", "Open a file in the Editor")],
   name: "Editor",
   description:
