@@ -26,11 +26,11 @@ export function usePlayer(client: RoomClient, room: RoomSnapshot, isHost: boolea
   const [muted, setMuted] = useState(false);
   const memory = useRef(createSyncMemory());
   const video = useRef<VideoStatus>("ok");
-  const latest = useRef({ room, ready, blocked, muted });
+  const latest = useRef({ room, ready, blocked, muted, volume });
   const { videoId } = room;
 
   useEffect(() => {
-    latest.current = { room, ready, blocked, muted };
+    latest.current = { room, ready, blocked, muted, volume };
   });
 
   useEffect(() => {
@@ -47,6 +47,15 @@ export function usePlayer(client: RoomClient, room: RoomSnapshot, isHost: boolea
     memory.current = createSyncMemory();
     video.current = "ok";
 
+    /** A replacement player starts loud, so it gets this viewer's sound settings. */
+    const restoreSound = () => {
+      created?.setVolume(latest.current.volume);
+
+      if (latest.current.muted) {
+        created?.mute();
+      }
+    };
+
     void loadYouTubeApi()
       .then((api) => {
         if (disposed) {
@@ -59,7 +68,12 @@ export function usePlayer(client: RoomClient, room: RoomSnapshot, isHost: boolea
           height: "100%",
           playerVars: { controls: 0, disablekb: 1, playsinline: 1, rel: 0, origin: window.location.origin },
           events: {
-            onReady: () => !disposed && setPlayer(created),
+            onReady: () => {
+              if (!disposed) {
+                restoreSound();
+                setPlayer(created);
+              }
+            },
             onError: () => {
               if (!disposed) {
                 setBlocked(true);

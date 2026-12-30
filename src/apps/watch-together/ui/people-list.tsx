@@ -8,7 +8,7 @@ function describe(viewer: ViewerSnapshot): { text: string; tone: string } {
   }
 
   if (viewer.video === "blocked") {
-    return { text: "Can’t play this video", tone: "bg-red-500" };
+    return { text: "Can’t play this video", tone: "bg-status-error" };
   }
 
   if (!viewer.ready) {
@@ -18,10 +18,10 @@ function describe(viewer: ViewerSnapshot): { text: string; tone: string } {
   if (viewer.video === "buffering") {
     const text = viewer.skipped ? "Buffering, not waiting" : viewer.synced ? "Buffering" : "Catching up";
 
-    return { text, tone: "bg-yellow-500" };
+    return { text, tone: "bg-status-wait" };
   }
 
-  return { text: "Ready", tone: "bg-green-500" };
+  return { text: "Ready", tone: "bg-status-ok" };
 }
 
 export function PeopleList({ room, me }: { room: RoomSnapshot; me: string }) {

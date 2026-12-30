@@ -68,7 +68,7 @@ export function StartScreen({ busy, error, onCreate, onJoin }: StartScreenProps)
           {busy ? "Connecting…" : isInvite ? "Join Room" : "Create Room"}
         </Button>
         {error ? (
-          <p role="alert" className="text-center text-red-500">
+          <p role="alert" className="text-center text-status-error">
             {error}
           </p>
         ) : null}
