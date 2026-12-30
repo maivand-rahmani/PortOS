@@ -1,85 +1,41 @@
-import { useEffect, useState } from "react";
-
-import { useOSStore } from "@/processes";
+import { cancelTimer, pauseTimer, runTimer, useTimerStore } from "./timer-store";
+import { useNow } from "./use-now";
 
 export function useTimer() {
-  const pushNotification = useOSStore((state) => state.pushNotification);
-  const [minutes, setMinutes] = useState(5);
-  const [seconds, setSeconds] = useState(0);
-  const [endsAt, setEndsAt] = useState<number | null>(null);
-  const [pausedLeft, setPausedLeft] = useState<number | null>(null);
-  const [left, setLeft] = useState(0);
-  const [total, setTotal] = useState(0);
+  const { minutes, seconds, total, endsAt, pausedLeft } = useTimerStore();
   const isRunning = endsAt !== null;
-  const isSet = isRunning || pausedLeft !== null;
+  const now = useNow(isRunning ? 200 : 1000);
+  // `now` can be older than the start of the timer, so never show more than the total.
+  const remaining = pausedLeft ?? (endsAt !== null && now ? Math.min(total, Math.max(0, endsAt - now)) : total);
 
-  useEffect(() => {
-    if (endsAt === null) {
-      return;
-    }
-
-    const intervalId = window.setInterval(() => {
-      const remaining = endsAt - Date.now();
-
-      setLeft(Math.max(0, remaining));
-
-      if (remaining <= 0) {
-        setEndsAt(null);
-        pushNotification({ title: "Timer", body: "Time is up.", level: "info", appId: "clock" });
-      }
-    }, 200);
-
-    return () => window.clearInterval(intervalId);
-  }, [endsAt, pushNotification]);
-
-  const run = (duration: number) => {
-    setPausedLeft(null);
-    setLeft(duration);
-    setEndsAt(Date.now() + duration);
-  };
-
-  const start = () => {
-    const duration = (minutes * 60 + seconds) * 1000;
-
+  const startFor = (duration: number) => {
     if (duration > 0) {
-      setTotal(duration);
-      run(duration);
+      useTimerStore.setState({ total: duration });
+      runTimer(duration);
     }
-  };
-
-  const startPreset = (presetMinutes: number) => {
-    setMinutes(presetMinutes);
-    setSeconds(0);
-    setTotal(presetMinutes * 60_000);
-    run(presetMinutes * 60_000);
-  };
-
-  const toggle = () => {
-    if (endsAt !== null) {
-      setPausedLeft(Math.max(0, endsAt - Date.now()));
-      setEndsAt(null);
-    } else if (pausedLeft !== null) {
-      run(pausedLeft);
-    }
-  };
-
-  const cancel = () => {
-    setEndsAt(null);
-    setPausedLeft(null);
   };
 
   return {
     minutes,
     seconds,
-    setMinutes,
-    setSeconds,
+    setMinutes: (next: number) => useTimerStore.setState({ minutes: next }),
+    setSeconds: (next: number) => useTimerStore.setState({ seconds: next }),
     isRunning,
-    isSet,
-    remaining: pausedLeft ?? left,
+    isSet: isRunning || pausedLeft !== null,
+    remaining,
     total,
-    start,
-    startPreset,
-    toggle,
-    cancel,
+    start: () => startFor((minutes * 60 + seconds) * 1000),
+    startPreset: (presetMinutes: number) => {
+      useTimerStore.setState({ minutes: presetMinutes, seconds: 0 });
+      startFor(presetMinutes * 60_000);
+    },
+    toggle: () => {
+      if (isRunning) {
+        pauseTimer();
+      } else if (pausedLeft !== null) {
+        runTimer(pausedLeft);
+      }
+    },
+    cancel: cancelTimer,
   };
 }

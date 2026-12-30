@@ -15,9 +15,9 @@ const KEYS: Key[] = [
 ];
 
 const TONES = {
-  function: "bg-[#5c5c60]",
-  digit: "bg-[#48484b]",
-  operator: "bg-[#ff9f0a] text-[24px]",
+  function: "bg-calc-function",
+  digit: "bg-calc-digit",
+  operator: "bg-calc-operator text-[24px]",
 };
 
 export function CalculatorKeypad({ onKey }: { onKey: (value: string) => void }) {

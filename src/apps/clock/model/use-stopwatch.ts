@@ -1,11 +1,16 @@
-import { useState } from "react";
+import { create } from "zustand";
 
 import { useNow } from "./use-now";
 
+/** Kept outside the window, so that minimizing Clock does not reset the stopwatch. */
+const useStopwatchStore = create<{ startedAt: number | null; accumulated: number; laps: number[] }>(() => ({
+  startedAt: null,
+  accumulated: 0,
+  laps: [],
+}));
+
 export function useStopwatch() {
-  const [startedAt, setStartedAt] = useState<number | null>(null);
-  const [accumulated, setAccumulated] = useState(0);
-  const [laps, setLaps] = useState<number[]>([]);
+  const { startedAt, accumulated, laps } = useStopwatchStore();
   const now = useNow(startedAt === null ? 1000 : 50);
   const isRunning = startedAt !== null;
   const elapsed = accumulated + (startedAt !== null && now ? Math.max(0, now - startedAt) : 0);
@@ -13,10 +18,9 @@ export function useStopwatch() {
 
   const toggle = () => {
     if (isRunning) {
-      setAccumulated(measure());
-      setStartedAt(null);
+      useStopwatchStore.setState({ accumulated: measure(), startedAt: null });
     } else {
-      setStartedAt(Date.now());
+      useStopwatchStore.setState({ startedAt: Date.now() });
     }
   };
 
@@ -24,10 +28,9 @@ export function useStopwatch() {
   const lapOrReset = () => {
     if (isRunning) {
       const total = measure();
-      setLaps((current) => [total, ...current]);
+      useStopwatchStore.setState({ laps: [total, ...laps] });
     } else {
-      setAccumulated(0);
-      setLaps([]);
+      useStopwatchStore.setState({ accumulated: 0, laps: [] });
     }
   };
 

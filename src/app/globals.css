@@ -38,6 +38,10 @@
   --shadow-mac-active: 0 0 0 0.5px rgba(0, 0, 0, 0.42), 0 28px 80px rgba(0, 0, 0, 0.52), 0 10px 24px rgba(0, 0, 0, 0.22);
   --shadow-mac-idle: 0 0 0 0.5px rgba(0, 0, 0, 0.24), 0 8px 24px rgba(0, 0, 0, 0.2);
   --radius-mac-window: 16px;
+  --calc-bg: #2c2c2e;
+  --calc-function: #5c5c60;
+  --calc-digit: #48484b;
+  --calc-operator: #ff9f0a;
   --font-display: "Plus Jakarta Sans", "Avenir Next", "SF Pro Display", "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
   --font-body: "DM Sans", "Avenir Next", "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
   --font-marker: "Kalam", "Marker Felt", "Chalkboard SE", "Bradley Hand", cursive;
@@ -107,6 +111,10 @@
   --shadow-mac-active: var(--shadow-mac-active);
   --shadow-mac-idle: var(--shadow-mac-idle);
   --radius-mac-window: var(--radius-mac-window);
+  --color-calc-bg: var(--calc-bg);
+  --color-calc-function: var(--calc-function);
+  --color-calc-digit: var(--calc-digit);
+  --color-calc-operator: var(--calc-operator);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-surface: var(--surface);

@@ -63,7 +63,7 @@ export function CalculatorApp(_props: AppComponentProps) {
           handleKey("AC");
         }
       }}
-      className="flex h-full min-h-0 flex-col bg-[#2c2c2e] outline-none"
+      className="flex h-full min-h-0 flex-col bg-calc-bg outline-none"
     >
       <div data-window-drag className="flex h-[52px] shrink-0 items-center justify-end px-2">
         <button
