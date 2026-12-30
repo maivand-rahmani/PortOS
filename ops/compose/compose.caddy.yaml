@@ -1,0 +1,23 @@
+# HTTPS with certificates that come and renew by themselves. The Caddyfile is written by ops/lib/proxy.sh.
+# Its folder is mounted, not the file: only so a rewritten Caddyfile is seen without a new container.
+services:
+  caddy:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    command: [caddy, run, --config, /etc/caddy/Caddyfile]
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes:
+      - ${PORTOS_STATE}/caddy:/etc/caddy:ro
+      - certificates:/data
+    read_only: true
+    tmpfs: [/tmp, /run/caddy, /config]
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    logging:
+      driver: json-file
+      options: { max-size: 10m, max-file: "3" }
+
+volumes:
+  certificates:

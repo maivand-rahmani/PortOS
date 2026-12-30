@@ -1,0 +1,9 @@
+# Build context of ops/docker/Dockerfile. Keep secrets, server state, history and build output out of the image.
+# Keep public/, docs/ and tests/: the build or the running site needs them.
+.git
+.state
+**/node_modules
+**/.next
+**/.env*
+**/.DS_Store
+test-results

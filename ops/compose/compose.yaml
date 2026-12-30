@@ -1,0 +1,25 @@
+# PortOS itself. ops/portos runs this file with the values it needs; nobody runs it by hand.
+#
+#   compose.caddy.yaml     our own HTTPS, when ports 80 and 443 are free
+#   compose.network.yaml   into the network of the proxy that is here already, when that one is a container
+name: portos
+
+services:
+  web:
+    image: portos:${PORTOS_RELEASE}
+    pull_policy: never
+    init: true
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${PORTOS_PORT}:3000"
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /app/.next/cache:uid=1000,gid=1000
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 768m
+    pids_limit: 256
+    logging:
+      driver: json-file
+      options: { max-size: 10m, max-file: "3" }
