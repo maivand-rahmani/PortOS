@@ -1,18 +1,18 @@
 import type { AppCommand } from "@/entities/command";
-import { openApp } from "@/processes/os/sdk/windows";
+import { openAppWith } from "@/processes/os/sdk/windows";
 
 export const bashCommand: AppCommand = {
   name: "bash",
-  summary: "Open a Linux shell",
+  summary: "Switch Terminal to Linux",
   usage: "bash",
   async run({ args, stderr }) {
     if (args.length) {
-      stderr("bash: opens the Linux app and takes no arguments\n");
+      stderr("bash: switches Terminal to Linux and takes no arguments\n");
 
       return 2;
     }
 
-    await openApp("linux");
+    await openAppWith("terminal", { mode: "linux" });
 
     return 0;
   },

@@ -5,7 +5,6 @@ import { clockAppConfig } from "./clock";
 import { docsAppConfig } from "./docs";
 import { editorAppConfig } from "./editor";
 import { filesAppConfig } from "./files";
-import { linuxAppConfig } from "./linux";
 import { notesAppConfig } from "./notes";
 import { settingsAppConfig } from "./settings";
 import { systemInfoAppConfig } from "./system-info";
@@ -18,7 +17,6 @@ export const installedApps: AppConfig[] = [
   notesAppConfig,
   editorAppConfig,
   terminalAppConfig,
-  linuxAppConfig,
   calculatorAppConfig,
   clockAppConfig,
   watchTogetherAppConfig,
@@ -28,7 +26,6 @@ export const installedApps: AppConfig[] = [
 ];
 
 export { terminalAppConfig };
-export { linuxAppConfig };
 export { docsAppConfig };
 export { systemInfoAppConfig };
 export { calculatorAppConfig };

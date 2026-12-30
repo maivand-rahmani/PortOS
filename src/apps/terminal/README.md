@@ -1,18 +1,15 @@
 # terminal
 
-Working terminal app with real command handling, runtime inspection, and app launching.
+Terminal, with two sides chosen in its toolbar:
+
+- **Linux** (default): bash on the system's Linux (`processes/os/model/linux`), with PortOS files in `/mnt/portos`. `open <file>` opens a file in its PortOS app. Three windows can use it at once.
+- **PortOS**: the PortOS shell (`processes/os/model/shell`), which also runs commands registered by apps and controls windows and processes. Commands suggested by other apps are typed here.
 
 ## Folders and files
 
 - `index.ts`: app metadata and lazy loader.
-- `model/`: terminal session helpers and external request bridge logic.
-- `ui/`: terminal emulator component.
+- `commands.ts`: `bash` in the PortOS shell switches to Linux.
+- `model/`: the PortOS shell session and history, and the Linux terminal's drawing.
+- `ui/`: the window and its two sides.
 
-The terminal supports command history, autocomplete, runtime inspection, opening registered apps, and runtime window/process control.
-
-Recent commands persist to `/System/apps/terminal/history.json` so they stay visible through the filesystem.
-
-## External integration
-
-- `openTerminalWithCommand(command, options?)` in `src/shared/lib/` opens Terminal, targets the active terminal window, and either prefills or auto-runs a command.
-- `dispatchTerminalExternalRequest(detail)` emits the lower-level `portos:terminal-external-request` browser event used by the terminal bridge.
+PortOS shell history persists to `/System/apps/terminal/history.json`.

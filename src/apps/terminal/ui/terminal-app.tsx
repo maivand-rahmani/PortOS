@@ -1,92 +1,61 @@
 "use client";
 
-import { useEffect, useRef, type KeyboardEvent } from "react";
+import { RotateCcw } from "lucide-react";
+import { useState } from "react";
 
 import type { AppComponentProps } from "@/entities/app";
-import { useIsActiveWindow } from "@/processes/os/sdk";
-import { cn } from "@/shared/lib/cn/cn";
+import { restartLinux, useWindowState } from "@/processes/os/sdk";
+import { IconButton, Segmented, Toolbar, ToolbarGroup, ToolbarTitle } from "@/shared/ui/mac";
 
-import { useTerminal } from "../model/use-terminal";
-import { PromptLine } from "./terminal-prompt";
+import { LinuxConsole } from "./linux-console";
+import { PortOsShell } from "./portos-shell";
 
-export function TerminalApp({ windowId }: AppComponentProps) {
-  const terminal = useTerminal(windowId);
-  const isActive = useIsActiveWindow(windowId);
-  const scrollRef = useRef<HTMLDivElement | null>(null);
-  const inputRef = useRef<HTMLInputElement | null>(null);
+type Mode = "linux" | "portos";
 
-  useEffect(() => {
-    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });
-  }, [terminal.entries]);
+const MODES = [
+  { value: "linux", label: "Linux" },
+  { value: "portos", label: "PortOS" },
+] as const;
 
-  useEffect(() => {
-    if (isActive) {
-      inputRef.current?.focus();
-    }
-  }, [isActive]);
+export function TerminalApp(props: AppComponentProps) {
+  const [saved, save] = useWindowState<{ mode: Mode; prefill: string | null }>(props.windowId);
+  const mode = saved.mode ?? "linux";
+  // Each side starts when first shown and then keeps running while the other is in front.
+  const [shown, setShown] = useState<Mode[]>([mode]);
 
-  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    const control = event.ctrlKey && !event.metaKey && !event.altKey;
-    // With text selected, Ctrl+C copies, as everywhere else.
-    const hasSelection =
-      event.currentTarget.selectionStart !== event.currentTarget.selectionEnd || window.getSelection()?.toString();
+  // A command suggested by another app is for the PortOS shell.
+  if (saved.prefill && mode !== "portos") {
+    save({ mode: "portos" });
+  }
 
-    if (event.key === "Enter") {
-      terminal.submit();
-    } else if (control && event.key === "c" && !hasSelection) {
-      terminal.interrupt();
-    } else if (control && event.key === "d" && terminal.running) {
-      terminal.endOfInput();
-    } else if (control && event.key === "l") {
-      terminal.clear();
-    } else if (event.key === "Tab" && !event.shiftKey) {
-      void terminal.complete();
-    } else if (event.key === "ArrowUp" || event.key === "ArrowDown") {
-      terminal.recall(event.key === "ArrowUp" ? -1 : 1);
-    } else {
-      return;
-    }
-
-    event.preventDefault();
-    event.stopPropagation();
-  };
+  if (!shown.includes(mode)) {
+    setShown([...shown, mode]);
+  }
 
   return (
-    <div
-      ref={scrollRef}
-      className="h-full overflow-auto bg-[#1e1e1e] px-2 py-1.5 font-mono text-[12px] leading-[18px] text-[#e6e6e6]"
-      onClick={() => {
-        if (!window.getSelection()?.toString()) {
-          inputRef.current?.focus();
-        }
-      }}
-    >
-      {terminal.entries.map((entry) => (
-        <div
-          key={entry.id}
-          className={cn("whitespace-pre-wrap break-words", entry.kind === "error" && "text-[#ff6b68]")}
-        >
-          {entry.kind === "command" ? <PromptLine text={entry.text} /> : entry.text.replace(/\n$/, "")}
-        </div>
-      ))}
-      <div className="flex gap-2">
-        {terminal.prompt ? (
-          <span className="shrink-0 whitespace-pre">
-            <PromptLine text={terminal.prompt.trimEnd()} />
-          </span>
+    <div className="flex h-full flex-col bg-[#1e1e1e]">
+      <Toolbar inset>
+        <ToolbarTitle title="Terminal" subtitle={mode === "linux" ? "bash on PortOS Linux" : "Apps and windows"} />
+        <Segmented<Mode> label="Shell" value={mode} options={MODES} onChange={(next) => save({ mode: next })} />
+        {mode === "linux" ? (
+          <ToolbarGroup>
+            <IconButton label="Restart Linux" onClick={() => void restartLinux()}>
+              <RotateCcw size={15} />
+            </IconButton>
+          </ToolbarGroup>
         ) : null}
-        <input
-          ref={inputRef}
-          aria-label="Terminal command"
-          value={terminal.value}
-          onChange={(event) => terminal.setValue(event.target.value)}
-          onKeyDown={handleKeyDown}
-          className="min-w-0 flex-1 bg-transparent caret-[#c7c7c7] outline-none"
-          spellCheck={false}
-          autoCapitalize="off"
-          autoComplete="off"
-          autoCorrect="off"
-        />
+      </Toolbar>
+      <div className="min-h-0 flex-1">
+        {shown.includes("linux") ? (
+          <div className="h-full" hidden={mode !== "linux"}>
+            <LinuxConsole windowId={props.windowId} visible={mode === "linux"} />
+          </div>
+        ) : null}
+        {shown.includes("portos") ? (
+          <div className="h-full" hidden={mode !== "portos"}>
+            <PortOsShell {...props} />
+          </div>
+        ) : null}
       </div>
     </div>
   );
