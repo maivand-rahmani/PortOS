@@ -5,7 +5,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useOSStore } from "@/processes";
 import type { WindowPosition } from "@/entities/window";
 import type { DesktopItem } from "../../model/desktop-context-menu/desktop-context-menu.types";
-import { DesktopAiTeaser } from "../desktop-ai-teaser/desktop-ai-teaser";
 import { DesktopIcons } from "../desktop-icons";
 
 type DesktopIconsShellProps = {
@@ -14,12 +13,9 @@ type DesktopIconsShellProps = {
   items: DesktopItem[];
   selectedItemIds: string[];
   dropTargetFolderId: string | null;
-  aiWidgetPosition: WindowPosition | null;
   shouldReduceMotion: boolean;
   onSelectItem: (itemId: string, event: React.MouseEvent) => void;
   onOpenItem: (itemId: string) => void;
-  onOpenAgentPrompt: (prompt: string) => void;
-  onBeginAiWidgetDrag: (pointer: WindowPosition) => void;
   onBeginDesktopIconDrag: (itemId: string, pointer: WindowPosition) => void;
   onContextMenuItem?: (itemId: string, event: React.MouseEvent) => void;
   onRenameItem?: (itemId: string) => void;
@@ -31,12 +27,9 @@ export function DesktopIconsShell({
   items,
   selectedItemIds,
   dropTargetFolderId,
-  aiWidgetPosition,
   shouldReduceMotion,
   onSelectItem,
   onOpenItem,
-  onOpenAgentPrompt,
-  onBeginAiWidgetDrag,
   onBeginDesktopIconDrag,
   onContextMenuItem,
   onRenameItem,
@@ -46,16 +39,6 @@ export function DesktopIconsShell({
 
   return (
     <>
-      {showDesktopChrome ? (
-        <DesktopAiTeaser
-          isBooting={isBooting}
-          position={aiWidgetPosition}
-          onOpenAgent={() => onOpenItem("app:ai-agent")}
-          onRunPrompt={onOpenAgentPrompt}
-          onDragStart={onBeginAiWidgetDrag}
-        />
-      ) : null}
-
       {showDesktopChrome ? (
         <AnimatePresence mode="wait">
           <motion.div

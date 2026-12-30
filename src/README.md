@@ -1,6 +1,6 @@
 # src
 
-Primary application source for Portfolio OS.
+Primary application source for PortOS.
 
 ## Folders
 

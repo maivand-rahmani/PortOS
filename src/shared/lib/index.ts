@@ -21,25 +21,6 @@ export {
   SYSTEM_USER_ROOT,
 } from "./fs/fs-paths";
 export {
-  AGENT_NOTES_PREFILL_EVENT,
-  AI_AGENT_EXTERNAL_PROMPT_EVENT,
-  AI_AGENT_EXTERNAL_REQUEST_EVENT,
-  clearPendingAgentRequest,
-  consumeAgentNotesPrefill,
-  consumePendingAgentRequest,
-  dispatchAgentNotesPrefill,
-  dispatchAgentRequest,
-  normalizeAgentExternalRequest,
-  type AgentExternalRequest,
-  type AgentNotesPrefillDetail,
-} from "./os-events/agent-os-events";
-export {
-  BLOG_FOCUS_REQUEST_EVENT,
-  consumeBlogFocusRequest,
-  dispatchBlogFocusRequest,
-  type BlogFocusRequest,
-} from "./os-events/blog-os-events";
-export {
   CLOCK_FOCUS_REQUEST_EVENT,
   consumeClockFocusRequest,
   dispatchClockFocusRequest,
@@ -52,21 +33,6 @@ export {
   type NotesExternalRequestDetail,
   type NotesExternalRequestMode,
 } from "./os-events/notes-os-events";
-export {
-  PORTFOLIO_FOCUS_REQUEST_EVENT,
-  consumePortfolioFocusRequest,
-  dispatchPortfolioFocusRequest,
-  type PortfolioFocusRequest,
-  type PortfolioHandoffTarget,
-} from "./os-events/portfolio-os-events";
-export {
-  RESUME_FOCUS_REQUEST_EVENT,
-  consumeResumeFocusRequest,
-  dispatchResumeFocusRequest,
-  type ResumeFocusRequest,
-  type ResumeLensTarget,
-  type ResumeSectionTarget,
-} from "./os-events/resume-os-events";
 export {
   SYSTEM_INFO_EXTERNAL_REQUEST_EVENT,
   consumeSystemInfoExternalRequest,
@@ -84,26 +50,18 @@ export { calculateExpression } from "./app-data/app-logic";
 export { slugifyDocsHeading } from "./app-data/docs";
 export {
   closeWindowById,
-  closeAiPalette,
   focusOrOpenAppById,
   focusWindowById,
   getRuntimeSnapshot,
   maximizeWindowById,
   minimizeWindowById,
   openAppById,
-  openAgentWithRequest,
-  openAiPalette,
-  openBlogWithFocus,
   openClockWithFocus,
-  openNotesWithPrefill,
   openNotesWithRequest,
-  openPortfolioWithFocus,
-  openResumeWithFocus,
   openSystemInfoWithRequest,
   openTerminalWithCommand,
   openTerminalWithRequest,
   restoreWindowById,
   terminateProcessById,
 } from "./os-actions/os-actions";
-export { getProfileBasics } from "./app-data/project-data";
 export { runDataMigration, type MigrationResult } from "./fs/fs-migration";

@@ -131,33 +131,6 @@ export {
   matchShortcut,
   formatShortcut,
 } from "./shortcut-manager";
-export {
-  AI_ACTIONS,
-  aiServiceManagerInitialState,
-  buildAppStatePayload,
-  buildAiServiceRequest,
-  buildContentPayload,
-  buildDefaultPrompt,
-  canApplyAiResult,
-  canExecuteAiAction,
-  describeContext,
-  generateSessionId,
-  getAiAction,
-  getAiActionDisabledReason,
-  getAvailableActions,
-  hasAiAppStatePayload,
-  hasAiFileContent,
-  hasAiReplaceTarget,
-  hasAiSelection,
-  truncateContent,
-  appendToTranscript,
-  buildTranscriptEntry,
-  buildTranscriptFileName,
-  buildTranscriptPath,
-  createTranscriptFile,
-  MAX_TRANSCRIPT_FILES,
-  serializeTranscript,
-} from "./ai-service";
 export { useOSStore } from "./store/store";
 export type { AppRegistryState } from "./app-registry";
 export type { ProcessManagerState } from "./process-manager";
@@ -196,19 +169,6 @@ export type {
   SystemShortcutBinding,
   SystemShortcutBindings,
 } from "./shortcut-manager/shortcut-manager.types";
-export type {
-  AiActionDefinition,
-  AiActionId,
-  AiMessage,
-  AiMessageRole,
-  AiServiceContext,
-  AiServiceManagerState,
-  AiServiceRequest,
-  AiServiceResult,
-  AiServiceStatus,
-  AiTranscriptEntry,
-  AiTranscriptFile,
-} from "./ai-service";
 export type { OSBootPhase, OSStore, OSRuntimeSnapshot } from "./store/store";
 export type { ActiveRuntimeTarget } from "./runtime-selectors";
 export type {

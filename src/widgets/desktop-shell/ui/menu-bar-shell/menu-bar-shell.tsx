@@ -14,7 +14,6 @@ type MenuBarShellProps = {
   shouldReduceMotion: boolean;
   onRunStatusBarCommand: (actionId: string) => void;
   onOpenDesktopApp: (appId: string) => void;
-  onOpenAiPaletteFromActiveContext: () => void;
   onOpenAppSwitcher: () => void;
   onToggleNotifications: () => void;
 };
@@ -28,7 +27,6 @@ export function MenuBarShell({
   shouldReduceMotion,
   onRunStatusBarCommand,
   onOpenDesktopApp,
-  onOpenAiPaletteFromActiveContext,
   onOpenAppSwitcher,
   onToggleNotifications,
 }: MenuBarShellProps) {
@@ -48,10 +46,6 @@ export function MenuBarShell({
         statusBar={statusBar}
         isFullscreen={isFullscreenWorkspace}
         onRunAction={onRunStatusBarCommand}
-        onOpenAgent={() => onOpenDesktopApp("ai-agent")}
-        onOpenAiPalette={() => {
-          void onOpenAiPaletteFromActiveContext();
-        }}
         onOpenAppSwitcher={onOpenAppSwitcher}
         notificationCount={unreadNotificationCount}
         onToggleNotifications={onToggleNotifications}

@@ -25,7 +25,6 @@ type UseSystemShortcutsOptions = {
   onToggleSpotlight: () => void;
   onOpenMissionControl: () => void;
   onCycleAppSwitcher: (direction: 1 | -1) => void;
-  onOpenAiPaletteFromActiveContext: () => Promise<void>;
 };
 
 type RunSystemShortcutOptions = {
@@ -67,9 +66,7 @@ export function useSystemShortcuts({
   onToggleSpotlight,
   onOpenMissionControl,
   onCycleAppSwitcher,
-  onOpenAiPaletteFromActiveContext,
 }: UseSystemShortcutsOptions): UseSystemShortcutsResult {
-  const aiPaletteOpen = useOSStore((state) => state.aiPaletteOpen);
   const shortcutBindings = useOSStore((state) => state.osSettings.shortcutBindings);
   const sequenceTimerRef = useRef<number | null>(null);
   const sequenceRef = useRef<ShortcutSequenceKey[]>([]);
@@ -113,30 +110,13 @@ export function useSystemShortcuts({
             (isSpotlightOpen ||
               isNotificationCenterOpen ||
               isAppSwitcherOpen ||
-              isMissionControlOpen ||
-              aiPaletteOpen)
+              isMissionControlOpen)
           ) {
             return false;
           }
 
           onBeforeSurfaceOpen();
           onOpenMissionControl();
-          return true;
-        }
-        case "os:ai-palette": {
-          if (
-            isBooting ||
-            (!ignoreSurfaceState &&
-              (isSpotlightOpen ||
-                isNotificationCenterOpen ||
-                isAppSwitcherOpen ||
-                isMissionControlOpen ||
-                aiPaletteOpen))
-          ) {
-            return false;
-          }
-
-          void onOpenAiPaletteFromActiveContext();
           return true;
         }
         case "os:app-switcher": {
@@ -231,15 +211,12 @@ export function useSystemShortcuts({
       }
     },
     [
-      aiPaletteOpen,
       isAppSwitcherOpen,
-      isBooting,
       isMissionControlOpen,
       isNotificationCenterOpen,
       isSpotlightOpen,
       onBeforeSurfaceOpen,
       onCycleAppSwitcher,
-      onOpenAiPaletteFromActiveContext,
       onOpenMissionControl,
       onToggleSpotlight,
     ],

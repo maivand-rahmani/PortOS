@@ -24,9 +24,7 @@ const MIGRATION_META_KEY = "fs-migration-v2";
 // ── localStorage Keys ───────────────────────────────────
 
 const LS_NOTES = "portos-notes-items";
-const LS_BLOG = "portos-blog-reader-state";
 const LS_CALCULATOR = "portos-calculator-tape";
-const LS_AI_AGENT = "portos-ai-agent-history";
 const LS_WALLPAPER = "portos-wallpaper-id";
 const LS_CLOCK_FAVORITES = "portos-clock-favorites";
 const LS_CLOCK_FAVORITE_ORDER = "portos-clock-favorite-order";
@@ -197,34 +195,6 @@ async function migrateNotes(): Promise<number> {
   return migrated;
 }
 
-// ── Blog Migration ──────────────────────────────────────
-
-async function migrateBlog(): Promise<boolean> {
-  if (
-    await copyJsonFileIfMissing<{
-      queuedPostIds: string[];
-      completedPostIds: string[];
-      highlights: unknown[];
-    }>(LEGACY_FILE_PATHS.blogReaderState, PERSISTED_FILE_PATHS.blogReaderState)
-  ) {
-    return true;
-  }
-
-  const state = safeReadJSON<{
-    queuedPostIds: string[];
-    completedPostIds: string[];
-    highlights: unknown[];
-  }>(LS_BLOG);
-
-  if (!state) {
-    return false;
-  }
-
-  await writeJsonAtPath(PERSISTED_FILE_PATHS.blogReaderState, state);
-
-  return true;
-}
-
 // ── Calculator Migration ────────────────────────────────
 
 async function migrateCalculator(): Promise<boolean> {
@@ -243,28 +213,6 @@ async function migrateCalculator(): Promise<boolean> {
     return false;
   }
   await writeJsonAtPath(PERSISTED_FILE_PATHS.calculatorTape, tape);
-
-  return true;
-}
-
-// ── AI Agent Migration ──────────────────────────────────
-
-async function migrateAiAgent(): Promise<boolean> {
-  if (
-    await copyJsonFileIfMissing<unknown[]>(
-      LEGACY_FILE_PATHS.aiAgentHistory,
-      PERSISTED_FILE_PATHS.aiAgentHistory,
-    )
-  ) {
-    return true;
-  }
-
-  const history = safeReadJSON<unknown[]>(LS_AI_AGENT);
-
-  if (!history || history.length === 0) {
-    return false;
-  }
-  await writeJsonAtPath(PERSISTED_FILE_PATHS.aiAgentHistory, history);
 
   return true;
 }
@@ -322,9 +270,7 @@ async function migrateClock(): Promise<boolean> {
 export type MigrationResult = {
   alreadyMigrated: boolean;
   notesMigrated: number;
-  blogMigrated: boolean;
   calculatorMigrated: boolean;
-  aiAgentMigrated: boolean;
   wallpaperMigrated: boolean;
   clockMigrated: boolean;
 };
@@ -334,9 +280,7 @@ export async function runDataMigration(): Promise<MigrationResult> {
     return {
       alreadyMigrated: true,
       notesMigrated: 0,
-      blogMigrated: false,
       calculatorMigrated: false,
-      aiAgentMigrated: false,
       wallpaperMigrated: false,
       clockMigrated: false,
     };
@@ -348,18 +292,14 @@ export async function runDataMigration(): Promise<MigrationResult> {
     return {
       alreadyMigrated: true,
       notesMigrated: 0,
-      blogMigrated: false,
       calculatorMigrated: false,
-      aiAgentMigrated: false,
       wallpaperMigrated: false,
       clockMigrated: false,
     };
   }
 
   let notesMigrated = 0;
-  let blogMigrated = false;
   let calculatorMigrated = false;
-  let aiAgentMigrated = false;
   let wallpaperMigrated = false;
   let clockMigrated = false;
 
@@ -370,21 +310,9 @@ export async function runDataMigration(): Promise<MigrationResult> {
   }
 
   try {
-    blogMigrated = await migrateBlog();
-  } catch (e) {
-    console.warn("Blog migration failed:", e);
-  }
-
-  try {
     calculatorMigrated = await migrateCalculator();
   } catch (e) {
     console.warn("Calculator migration failed:", e);
-  }
-
-  try {
-    aiAgentMigrated = await migrateAiAgent();
-  } catch (e) {
-    console.warn("AI agent migration failed:", e);
   }
 
   try {
@@ -404,9 +332,7 @@ export async function runDataMigration(): Promise<MigrationResult> {
   return {
     alreadyMigrated: false,
     notesMigrated,
-    blogMigrated,
     calculatorMigrated,
-    aiAgentMigrated,
     wallpaperMigrated,
     clockMigrated,
   };

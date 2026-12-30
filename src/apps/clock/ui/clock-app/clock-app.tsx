@@ -13,7 +13,6 @@ import {
 } from "@/shared/lib/os-events/clock-os-events";
 import { cn } from "@/shared/lib";
 
-import { buildClockAiContext } from "../../model/clock-ai-context";
 import {
   getClockTimeZoneOptions,
   getDefaultClockTimeZones,
@@ -340,28 +339,6 @@ export function ClockApp({ processId, windowId }: AppComponentProps) {
     setCopyStatus("copied");
   };
 
-  const aiPublishWindowContext = useOSStore((state) => state.aiPublishWindowContext);
-  const aiClearWindowContext = useOSStore((state) => state.aiClearWindowContext);
-
-  useEffect(() => {
-    aiPublishWindowContext(
-      windowId,
-      buildClockAiContext({
-        windowId,
-        trackedCityCount: cities.length,
-        spotlightCity: spotlightCity?.city ?? null,
-        use24Hour,
-        favoriteCount: favoriteCities.length,
-        searchQuery,
-      }),
-    );
-  }, [aiPublishWindowContext, cities.length, favoriteCities.length, searchQuery, spotlightCity, use24Hour, windowId]);
-
-  useEffect(() => {
-    return () => {
-      aiClearWindowContext(windowId);
-    };
-  }, [aiClearWindowContext, windowId]);
 
   return (
     <motion.div

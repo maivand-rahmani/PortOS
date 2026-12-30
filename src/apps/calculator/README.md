@@ -1,6 +1,6 @@
 # calculator
 
-Compact calculator app with real expression evaluation, a persistent working tape, and direct handoff into Notes or the AI agent.
+Compact calculator app with real expression evaluation, a persistent working tape, and direct handoff into Notes.
 
 ## Folders and files
 

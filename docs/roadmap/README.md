@@ -1,4 +1,4 @@
-# Roadmap - Project Portfolio OS
+# Roadmap - PortOS
 
 > This roadmap tracks every step of the project development, from setup to complete OS functionality. Each step has subtasks and a detailed description. Completed tasks can be marked with [x].
 
@@ -158,14 +158,7 @@
 * [ ] Add first batch of apps
   - [x] (easy-medium) system info (displays runtime state and allows real process termination)
   - [x] (easy) terminal (runs basic commands, basic navigation, and can open OS apps with `open <app-id>`)
-  - [x] (hard) portfolio (app showcasing projects)
-  - [x] (hard) resume (interactive resume)
   - [x] (easy) docs (project documentation viewer)
-  - [x] (easy) blog (personal blog reader)
-  - [x] (easy) contact (contact form and info)
-  - [x] (hard) AI agent (interactive assistant app that answers from project/profile context and can open apps)
-    * description: This app will be an AI assistant that can read the project documentation and answer questions about the project, as well as perform simple tasks like opening other apps. It will be integrated with the OS interface and will provide an interactive way for users to learn about the project and navigate the OS. it will use a Mistral AI model and will read the `docs/project`
-    `docs/maivand/info.json` folder for context to answer questions about the project and about my projects and portfolio.
   - [x] (easy) calculator (simple calculator app)
   - [x] (easy) notes (note-taking app)
   - [ ] (medium) weather (weather forecast app)
@@ -177,33 +170,14 @@
 
 Current installed app reality:
 
-- implemented: ai-agent, terminal, docs, blog, contact, portfolio, resume, system-info, calculator, notes, clock, settings
+- implemented: terminal, files, editor, notes, docs, system-info, calculator, clock, settings
 - not implemented yet: weather
 
 ---
 
-## 8. AI Agent Integration
+## 8. AI Agent Integration (removed)
 
-**Description:** Integrate an AI assistant that reads project Docs and responds to queries from users, acting as an interactive guide within the OS.
-
-* [x] Prepare AGENTS.md for context
-* [x] Implement agent reading `docs/` folder
-* [x] Configure agent to answer questions based on project info
-* [x] Integrate with OS interface
-* [x] Test queries and responses
-* [x] Add hiring/client-facing UX for the agent
-* [x] Add shell-level AI attraction widget
-* [x] Add guided portfolio and contact flows
-* [x] Allow the agent to create note drafts in Notes
-* [x] Add movable desktop AI widget behavior
-* [x] Add local history reset inside the agent
-
-Notes on the current AI agent state:
-
-- the agent is now part of the portfolio conversion flow, not just a docs chatbot
-- it acts as a representation of Maivand inside the OS
-- it can trigger app-opening flows and guided recruiter/client journeys
-- the shell highlights it with a visible draggable widget on desktop load
+The AI agent, the AI command palette, and every AI action inside apps were taken out of the product.
 
 ---
 

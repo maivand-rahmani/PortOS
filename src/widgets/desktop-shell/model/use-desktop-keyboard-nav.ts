@@ -82,9 +82,6 @@ export function useDesktopKeyboardNav(
         return;
       }
 
-      if (state.aiPaletteOpen) {
-        return;
-      }
 
       if (allItemIds.length === 0) {
         return;

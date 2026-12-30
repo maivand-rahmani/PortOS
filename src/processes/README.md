@@ -1,6 +1,6 @@
 # processes
 
-System runtime layer for Portfolio OS.
+System runtime layer for PortOS.
 
 ## Folders
 

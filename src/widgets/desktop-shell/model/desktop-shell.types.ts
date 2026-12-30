@@ -29,10 +29,6 @@ export type DesktopIconDragState = {
   initialPositions: Record<string, WindowPosition>;
 } | null;
 
-export type DesktopWidgetDragState = {
-  offset: WindowPosition;
-} | null;
-
 export type WindowRenderItem = {
   window: WindowInstance;
   app: AppConfig;
@@ -119,7 +115,6 @@ export type UseDesktopShellResult = {
   desktopSelections: string[];
   desktopItems: DesktopItem[];
   desktopIconPositions: DesktopIconMap;
-  aiWidgetPosition: WindowPosition | null;
   dockApps: DockAppState[];
   dockMenu: DockMenuModel | null;
   minimizedWindows: WindowInstance[];
@@ -142,8 +137,6 @@ export type UseDesktopShellResult = {
   handleItemClick: (itemId: string, event: React.MouseEvent) => void;
   openDesktopApp: (appId: string) => void;
   openDesktopItem: (itemId: string) => void;
-  openAgentPrompt: (prompt: string) => void;
-  beginAiWidgetDrag: (pointer: WindowPosition) => void;
   beginDesktopIconDrag: (itemId: string, pointer: WindowPosition) => void;
   openDockMenu: (appId: string, anchor: WindowPosition) => void;
   runDockMenuAction: (action: DockMenuAction) => void;

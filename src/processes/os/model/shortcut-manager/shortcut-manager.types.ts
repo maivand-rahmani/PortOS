@@ -41,7 +41,6 @@ export type ShortcutSequenceKey =
 export type ShortcutPresetId =
   | "os:spotlight"
   | "os:mission-control"
-  | "os:ai-palette"
   | "os:app-switcher"
   | "os:close-window"
   | "os:minimize-window"

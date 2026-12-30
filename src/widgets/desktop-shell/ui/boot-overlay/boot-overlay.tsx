@@ -95,7 +95,7 @@ export function BootOverlay({ phase, progress, messages }: BootOverlayProps) {
               animate={{ opacity: 1 }}
               transition={{ delay: shouldReduceMotion ? 0 : 0.9, duration: 0.4 }}
             >
-              Portfolio Desktop Environment
+              Desktop Environment
             </motion.p>
 
             {/* Progress bar + messages (init phase only) */}

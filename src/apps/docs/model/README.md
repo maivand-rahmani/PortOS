@@ -1,7 +1,5 @@
 # model
 
-Docs viewer state and AI context.
+Docs viewer state.
 
 ## Files
-
-- `docs-ai-context.ts`: builds the Docs window context published to the OS AI service.

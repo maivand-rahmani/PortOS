@@ -20,11 +20,8 @@ import type { AppComponentProps } from "@/entities/app";
 import type { FileNode } from "@/entities/file-system";
 import { useOSStore } from "@/processes";
 import {
-  AGENT_NOTES_PREFILL_EVENT,
   NOTES_EXTERNAL_REQUEST_EVENT,
-  consumeAgentNotesPrefill,
   consumeNotesExternalRequest,
-  type AgentNotesPrefillDetail,
   cn,
 } from "@/shared/lib";
 import { getNodeAtPath } from "@/shared/lib/fs/fs-actions";
@@ -32,7 +29,6 @@ import { getNodeAtPath } from "@/shared/lib/fs/fs-actions";
 import {
   buildNoteExcerpt,
   buildNoteChecklistProgress,
-  createPrefilledNote,
   createNoteItem,
   duplicateNoteItem,
   formatNoteDate,
@@ -44,7 +40,6 @@ import {
   updateNotePath,
   updateNoteTimestamp,
 } from "../model/notes-storage";
-import { buildNotesAiContext } from "../model/notes-ai-context";
 import {
   applyNotesExternalRequest,
   type NotesExternalRequestDetail,
@@ -65,8 +60,6 @@ type NoteView = "all" | "pinned" | "untagged";
 
 export function NotesApp({ windowId }: AppComponentProps) {
   const fsHydrated = useOSStore((state) => state.fsHydrated);
-  const aiPublishWindowContext = useOSStore((state) => state.aiPublishWindowContext);
-  const aiClearWindowContext = useOSStore((state) => state.aiClearWindowContext);
   const [notes, setNotes] = useState<NoteItem[]>([]);
   const [activeNoteId, setActiveNoteId] = useState<string | null>(null);
   const [query, setQuery] = useState("");
@@ -74,11 +67,6 @@ export function NotesApp({ windowId }: AppComponentProps) {
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [saveStatus, setSaveStatus] = useState("Syncing with file system");
   const [notesHydrated, setNotesHydrated] = useState(false);
-  const [selectionState, setSelectionState] = useState({
-    text: "",
-    start: 0,
-    end: 0,
-  });
   const reduceMotion = useReducedMotion();
 
   useEffect(() => {
@@ -190,38 +178,6 @@ export function NotesApp({ windowId }: AppComponentProps) {
     });
   }, [notesHydrated]);
 
-  useEffect(() => {
-    const applyPrefill = (detail: AgentNotesPrefillDetail | null) => {
-
-      if (!detail) {
-        return;
-      }
-
-      const nextNote = createPrefilledNote({
-        title: detail.title,
-        body: detail.body,
-        tags: detail.tags,
-        pinned: detail.pinned,
-      });
-
-      updateNotes((current) => [nextNote, ...current]);
-      setActiveNoteId(nextNote.id);
-      setSaveStatus("Draft added from AI agent");
-    };
-
-    const handleAgentPrefill = (event: Event) => {
-      applyPrefill((event as CustomEvent<AgentNotesPrefillDetail>).detail);
-    };
-
-    applyPrefill(consumeAgentNotesPrefill());
-
-    window.addEventListener(AGENT_NOTES_PREFILL_EVENT, handleAgentPrefill);
-
-    return () => {
-      window.removeEventListener(AGENT_NOTES_PREFILL_EVENT, handleAgentPrefill);
-    };
-  }, [updateNotes]);
-
   const updateActiveNote = (updater: (note: NoteItem) => NoteItem, status = "Saved locally") => {
     if (!activeNote) {
       return;
@@ -316,7 +272,7 @@ export function NotesApp({ windowId }: AppComponentProps) {
 
       setSaveStatus(
         detail.mode === "replace"
-          ? `AI updated from ${detail.source ?? "external request"}`
+          ? `Replaced from ${detail.source ?? "external request"}`
           : detail.mode === "upsert"
           ? `Updated from ${detail.source ?? "external request"}`
           : `Added from ${detail.source ?? "external request"}`,
@@ -371,34 +327,6 @@ export function NotesApp({ windowId }: AppComponentProps) {
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [activeNote, duplicateActiveNote]);
-
-  useEffect(() => {
-    const resolvedNode = activeNote
-      ? ((getNodeAtPath(activeNote.path) as FileNode | null) ?? null)
-      : null;
-
-    aiPublishWindowContext(
-      windowId,
-      buildNotesAiContext({
-        windowId,
-        note: activeNote,
-        noteNode: resolvedNode,
-        filteredNoteCount: filteredNotes.length,
-        selectedView,
-        selectedTag,
-        query,
-        selectionText: selectionState.text,
-        selectionStart: selectionState.start,
-        selectionEnd: selectionState.end,
-      }),
-    );
-  }, [activeNote, aiPublishWindowContext, filteredNotes.length, query, selectedTag, selectedView, selectionState.end, selectionState.start, selectionState.text, windowId]);
-
-  useEffect(() => {
-    return () => {
-      aiClearWindowContext(windowId);
-    };
-  }, [aiClearWindowContext, windowId]);
 
   return (
     <motion.div
@@ -780,17 +708,6 @@ export function NotesApp({ windowId }: AppComponentProps) {
                      <textarea
                        value={activeNote.body}
                        onChange={(event) => updateActiveNote((note) => ({ ...note, body: event.target.value }))}
-                       onSelect={(event) => {
-                         const textarea = event.currentTarget;
-                         const start = textarea.selectionStart;
-                         const end = textarea.selectionEnd;
-
-                         setSelectionState({
-                           text: end > start ? textarea.value.slice(start, end) : "",
-                           start,
-                           end,
-                         });
-                       }}
                        placeholder="Write freely. Draft a plan, dump ideas, or leave yourself a note for later."
                        className="h-full min-h-[280px] w-full resize-none border-0 bg-transparent text-xl leading-9 text-[#2d2d2d] outline-none placeholder:text-[#2d2d2d]/35"
                      />

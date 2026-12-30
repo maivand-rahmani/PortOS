@@ -23,7 +23,7 @@ export function CalculatorTape({
       <div className="flex items-center justify-between gap-3 px-1">
         <div>
           <p className="text-[11px] uppercase tracking-[0.24em] text-orange-700/60">Working Tape</p>
-          <p className="mt-1 text-xs text-orange-900/55">Pinned calculations stay at the top and can be sent to Notes or the AI agent.</p>
+          <p className="mt-1 text-xs text-orange-900/55">Pinned calculations stay at the top and can be sent to Notes.</p>
         </div>
         <button
           type="button"
@@ -79,7 +79,7 @@ export function CalculatorTape({
         </div>
       ) : (
         <div className="mt-3 rounded-[20px] border border-dashed border-orange-200/80 bg-white/70 px-4 py-5 text-sm leading-6 text-orange-900/60">
-          Solve something to start a reusable tape. Each saved result can be restored, pinned, appended to Notes, or handed off to the AI agent.
+          Solve something to start a reusable tape. Each saved result can be restored, pinned, or appended to Notes.
         </div>
       )}
     </section>

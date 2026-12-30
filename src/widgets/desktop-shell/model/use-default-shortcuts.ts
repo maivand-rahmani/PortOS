@@ -23,7 +23,6 @@ export function useDefaultShortcuts({ allItemIds }: UseDefaultShortcutsOptions):
         action: () => {
           const state = useOSStore.getState();
           if (state.activeWindowId !== null) return;
-          if (state.aiPaletteOpen) return;
           state.setDesktopSelections(allItemIds);
         },
       },
@@ -37,7 +36,6 @@ export function useDefaultShortcuts({ allItemIds }: UseDefaultShortcutsOptions):
         action: () => {
           const state = useOSStore.getState();
           if (state.activeWindowId !== null) return;
-          if (state.aiPaletteOpen) return;
           const fsIds = state.desktopSelections
             .filter((sel) => sel.startsWith("fs:"))
             .map((sel) => sel.slice(3));
@@ -55,7 +53,6 @@ export function useDefaultShortcuts({ allItemIds }: UseDefaultShortcutsOptions):
         action: () => {
           const state = useOSStore.getState();
           if (state.activeWindowId !== null) return;
-          if (state.aiPaletteOpen) return;
           const clipboard = state.fsClipboard;
           if (!clipboard || clipboard.nodeIds.length === 0) return;
           void state.fsPaste("dir-desktop");

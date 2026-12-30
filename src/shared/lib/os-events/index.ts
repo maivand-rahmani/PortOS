@@ -5,25 +5,6 @@ export {
   consumeUntargetedWindowRequest,
 } from "./window-request-bus";
 export {
-  AGENT_NOTES_PREFILL_EVENT,
-  AI_AGENT_EXTERNAL_PROMPT_EVENT,
-  AI_AGENT_EXTERNAL_REQUEST_EVENT,
-  normalizeAgentExternalRequest,
-  dispatchAgentNotesPrefill,
-  clearPendingAgentRequest,
-  dispatchAgentRequest,
-  consumePendingAgentRequest,
-  consumeAgentNotesPrefill,
-  type AgentNotesPrefillDetail,
-  type AgentExternalRequest,
-} from "./agent-os-events";
-export {
-  BLOG_FOCUS_REQUEST_EVENT,
-  dispatchBlogFocusRequest,
-  consumeBlogFocusRequest,
-  type BlogFocusRequest,
-} from "./blog-os-events";
-export {
   CLOCK_FOCUS_REQUEST_EVENT,
   dispatchClockFocusRequest,
   consumeClockFocusRequest,
@@ -51,21 +32,6 @@ export {
   type NotesExternalRequestMode,
   type NotesExternalRequestDetail,
 } from "./notes-os-events";
-export {
-  PORTFOLIO_FOCUS_REQUEST_EVENT,
-  dispatchPortfolioFocusRequest,
-  consumePortfolioFocusRequest,
-  type PortfolioHandoffTarget,
-  type PortfolioFocusRequest,
-} from "./portfolio-os-events";
-export {
-  RESUME_FOCUS_REQUEST_EVENT,
-  dispatchResumeFocusRequest,
-  consumeResumeFocusRequest,
-  type ResumeSectionTarget,
-  type ResumeLensTarget,
-  type ResumeFocusRequest,
-} from "./resume-os-events";
 export {
   SYSTEM_INFO_EXTERNAL_REQUEST_EVENT,
   dispatchSystemInfoExternalRequest,

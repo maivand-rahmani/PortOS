@@ -13,7 +13,6 @@ import type { WorkspaceManagerState, WorkspaceId } from "../workspace-manager";
 import type { NotificationManagerState, NotificationLevel } from "../notification-manager";
 import type { ShortcutManagerState } from "../shortcut-manager";
 import type { Shortcut } from "../shortcut-manager/shortcut-manager.types";
-import type { AiServiceManagerState, AiActionId, AiServiceContext } from "../ai-service";
 import type { DesktopManagerState } from "../desktop-manager";
 import type { FileNode, FileSystemNode } from "@/entities/file-system";
 import type { WindowPosition } from "@/entities/window";
@@ -48,7 +47,6 @@ export type OSStore = AppRegistryState &
   WorkspaceManagerState &
   NotificationManagerState &
   ShortcutManagerState &
-  AiServiceManagerState &
   DesktopManagerState & {
     bootPhase: OSBootPhase;
     bootProgress: number;
@@ -182,14 +180,4 @@ export type OSStore = AppRegistryState &
     cancelDesktopRename: () => void;
     hydrateDesktopState: () => Promise<void>;
     persistDesktopPositions: () => Promise<void>;
-    // AI Service
-    aiOpenPalette: (context: AiServiceContext) => void;
-    aiClosePalette: () => void;
-    aiExecuteAction: (actionId: AiActionId, userPrompt?: string) => Promise<void>;
-    aiApplyResult: (mode?: "replace" | "new-file") => Promise<void>;
-    aiCancelRequest: () => void;
-    aiClearResult: () => void;
-    aiPublishWindowContext: (windowId: string, context: AiServiceContext) => void;
-    aiClearWindowContext: (windowId: string) => void;
-    aiStartNewSession: () => void;
   };

@@ -11,22 +11,6 @@ import {
   moveToPath,
   copyToPath,
 } from "../fs/fs-actions";
-import { getProfileBasics } from "./project-data";
-
-export type BlogPost = {
-  id: string;
-  title: string;
-  excerpt: string;
-  body: string;
-  publishedAt: string;
-  tags: string[];
-};
-
-export type ContactSubmission = {
-  name: string;
-  email: string;
-  message: string;
-};
 
 export type TerminalResult = {
   output: string[];
@@ -265,44 +249,6 @@ export function buildFormattedWorldClockTime(timeZone: string, use24Hour: boolea
   }).format(value instanceof Date ? value : new Date(value));
 }
 
-export const blogPosts: BlogPost[] = [
-  {
-    id: "browser-os-interfaces",
-    title: "Why portfolio interfaces should feel like products",
-    excerpt: "A portfolio earns attention faster when it behaves like a system instead of a brochure.",
-    body: "Interactive portfolio systems create better memory, stronger navigation, and more honest demonstrations of frontend ability.",
-    publishedAt: "2026-03-20",
-    tags: ["portfolio", "product", "frontend"],
-  },
-  {
-    id: "window-systems-on-web",
-    title: "Designing browser windows that feel intentional",
-    excerpt: "Window interactions need tuned motion, not just drag handlers.",
-    body: "A believable OS-like interface depends on focus, resize, depth, and state continuity more than chrome alone.",
-    publishedAt: "2026-03-18",
-    tags: ["ux", "windows", "motion"],
-  },
-];
-
-export function validateContactSubmission(payload: ContactSubmission) {
-  if (!payload.name.trim() || !payload.email.trim() || !payload.message.trim()) {
-    throw new Error("All contact fields are required.");
-  }
-
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)) {
-    throw new Error("Enter a valid email address.");
-  }
-
-  if (payload.message.trim().length < 10) {
-    throw new Error("Message must be at least 10 characters.");
-  }
-
-  return {
-    ok: true,
-    submittedAt: new Date().toISOString(),
-  };
-}
-
 function normalizeTerminalPath(currentPath: string, targetPath: string) {
   const segments = (targetPath.startsWith("/") ? targetPath : `${currentPath}/${targetPath}`)
     .split("/")
@@ -419,23 +365,6 @@ function resolveProcessTarget(runtime: RuntimeSnapshot | undefined, token: strin
   }
 
   return { process: partialMatches[0] } as const;
-}
-
-function getProfileFileLines() {
-  const profile = getProfileBasics() as {
-    name?: string;
-    title?: string;
-    location?: string;
-    contact?: { email?: string; github?: string };
-  };
-
-  return [
-    `name: ${profile.name ?? "Unknown"}`,
-    `title: ${profile.title ?? "Unknown"}`,
-    `location: ${profile.location ?? "Unknown"}`,
-    `email: ${profile.contact?.email ?? "Unknown"}`,
-    `github: ${profile.contact?.github ?? "Unknown"}`,
-  ];
 }
 
 // ── Real File System Helpers ────────────────────────────
@@ -681,7 +610,7 @@ export async function runTerminalCommand(
     case "date":
       return { output: [new Date().toString()] };
     case "whoami":
-      return { output: ["maivandrahmani"] };
+      return { output: ["guest"] };
     case "apps":
       return {
         output: availableApps.map((app) => `${app.id} :: ${app.name}`),

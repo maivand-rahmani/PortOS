@@ -5,7 +5,7 @@ import CalculatorIcon from "./icon";
 export const calculatorAppConfig: AppConfig = {
   id: "calculator",
   name: "Calculator",
-  description: "A compact calculator with reusable tape history and Notes or AI handoff.",
+  description: "A compact calculator with reusable tape history and Notes handoff.",
   icon: CalculatorIcon,
   tint: "#f97316",
   window: {
@@ -37,11 +37,6 @@ export const calculatorAppConfig: AppConfig = {
             id: "calculator-open-notes",
             label: "Open Notes",
             command: { type: "open-app", appId: "notes" },
-          },
-          {
-            id: "calculator-open-ai-agent",
-            label: "Open AI Agent",
-            command: { type: "open-app", appId: "ai-agent" },
           },
         ],
       },

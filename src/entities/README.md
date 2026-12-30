@@ -1,6 +1,6 @@
 # entities
 
-Core domain building blocks for the Portfolio OS.
+Core domain building blocks for PortOS.
 
 ## Files
 

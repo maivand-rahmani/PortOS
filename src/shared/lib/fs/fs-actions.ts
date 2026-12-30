@@ -9,7 +9,7 @@ import {
 
 // ── Path-based Imperative Helpers ───────────────────────
 // These mirror os-actions.ts but for file system operations.
-// Used by Terminal commands, AI agent, and other non-React contexts.
+// Used by Terminal commands and other non-React contexts.
 
 function getState() {
   return useOSStore.getState();

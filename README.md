@@ -1,6 +1,6 @@
-# Portos
+# PortOS
 
-Browser-based Portfolio OS built with Next.js.
+An operating system in the browser, built with Next.js.
 
 ## Folders
 
@@ -14,10 +14,3 @@ Browser-based Portfolio OS built with Next.js.
 - Folder-level documentation is required for project-owned, non-generated folders.
 - Project-owned source files use TypeScript (`.ts` and `.tsx`).
 - Implementation order is tracked in `docs/roadmap/README.md`.
-
-## Author
-
-Built by **[Maivand Rahmani](https://maivand.dev)**.
-
-- Portfolio: [maivand.dev](https://maivand.dev)
-- GitHub: [@maivand-rahmani](https://github.com/maivand-rahmani)
