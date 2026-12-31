@@ -8,6 +8,8 @@ export const watchTogetherAppConfig = defineApp({
   description: "Watch a YouTube video in sync with friends.",
   icon: WatchTogetherIcon,
   tint: "#7c3aed",
+  category: "Entertainment",
+  order: 70,
   window: {
     width: 920,
     height: 600,

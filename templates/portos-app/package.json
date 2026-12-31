@@ -1,0 +1,15 @@
+{
+  "name": "portos-app-scratchpad",
+  "version": "0.1.0",
+  "description": "A PortOS app in its own package: a scratchpad saved as a file.",
+  "type": "module",
+  "exports": {
+    "./portos-app": "./src/portos-app.tsx"
+  },
+  "files": ["src", "README.md"],
+  "portos": {},
+  "peerDependencies": {
+    "@portos/sdk": "^0.1.0",
+    "react": "^19.0.0"
+  }
+}

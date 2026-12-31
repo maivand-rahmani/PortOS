@@ -51,3 +51,13 @@ Glass comes from the vendored kit in `src/shared/ui/liquid-glass` (never edited)
 ## Motion and accessibility
 
 Short, functional animations. Respect Reduce Motion and Reduce Transparency. Keep visible focus rings and label icon-only buttons.
+
+## Phones
+
+Below 700px PortOS becomes a phone system (`src/widgets/phone-shell`): a status bar, a home screen
+of apps, one app at a time full screen, and a bottom bar for open apps, home and search.
+
+- Apps lay out by their window's width (`@max-xl:`). Two panes become list, then detail, with `BackButton`.
+- Anything tapped is at least 44px on touch (`pointer-coarse:`). Text fields are 16px, or iOS zooms.
+- Touch and hold opens what a right click opens. Don't rely on hover or double click.
+- The back gesture leaves a detail screen (`useBackHandler`), then the app.

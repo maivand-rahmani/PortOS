@@ -9,6 +9,16 @@ Home for isolated application modules that the OS can load dynamically.
 - `model/`: local app state and non-system logic.
 - `assets/` or icon files: visual assets for the app.
 
+## Phones
+
+Every app window is a CSS container: lay out with `@max-xl:` and friends, not viewport sizes.
+A phone shows one app full screen. See "Phones" in `docs/style/README.md`.
+
+## Generated files
+
+`*.generated.*` are written by `scripts/app-registry.ts`: the app and server lists, and what
+installed app packages need. Commit them; never edit them.
+
 ## Current folders
 
 - `files/`: file manager.

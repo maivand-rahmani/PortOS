@@ -9,8 +9,7 @@ import {
   useCloseGuard,
   useFileTree,
   useUnsavedWork,
-  useWindowState,
-} from "@/processes/os/sdk";
+  useWindowState, useDevice } from "@/processes/os/sdk";
 
 import { getDocumentSession } from "./document-sessions";
 import {
@@ -33,6 +32,7 @@ export function useEditor(windowId: string) {
   const isDirty = file !== null && content !== state.savedContent;
 
   const [showPreview, setShowPreview] = useState<boolean | null>(null);
+  const { isPhone: readsNarrow } = useDevice();
   const [autoSaveEnabled, setAutoSaveEnabled] = useState(true);
   const [closeBlocked, setCloseBlocked] = useState(false);
   const [history, setHistory] = useState<History>({ fileId: null, undo: [], redo: [] });
@@ -153,7 +153,8 @@ export function useEditor(windowId: string) {
       }
     : null;
   const mode = document?.mode;
-  const previewShown = showPreview ?? mode === "markdown";
+  // Beside the text where it fits; on a phone, writing comes first.
+  const previewShown = showPreview ?? (mode === "markdown" && !readsNarrow);
 
   const togglePreview = () => setShowPreview(!previewShown);
 

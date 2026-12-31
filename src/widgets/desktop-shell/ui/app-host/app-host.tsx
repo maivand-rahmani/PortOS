@@ -25,7 +25,10 @@ export const AppHost = memo(function AppHost({ appId, appName, processId, window
   if (AppComponent) {
     return (
       <WindowErrorBoundary appName={appName} windowTitle={title} onClose={() => store().closeWindow(windowId)}>
-        <AppComponent processId={processId} windowId={windowId} />
+        {/* Apps lay out by the width of their window, with Tailwind's @ variants. */}
+        <div className="@container h-full">
+          <AppComponent processId={processId} windowId={windowId} />
+        </div>
       </WindowErrorBoundary>
     );
   }

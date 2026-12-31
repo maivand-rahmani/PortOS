@@ -4,6 +4,7 @@ FROM node:22.24.0-alpine AS build
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 COPY package.json package-lock.json ./
+COPY packages ./packages
 RUN npm ci --no-audit --no-fund
 COPY . .
 ARG NEXT_PUBLIC_PORTFOLIO_ORIGIN=""
@@ -16,6 +17,8 @@ ARG NEXT_PUBLIC_PORTFOLIO_ORIGIN=""
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 NEXT_PUBLIC_PORTFOLIO_ORIGIN=${NEXT_PUBLIC_PORTFOLIO_ORIGIN}
 COPY --from=build /app/package.json /app/next.config.mjs ./
 COPY --from=build /app/node_modules ./node_modules
+# node_modules links to the workspaces.
+COPY --from=build /app/packages ./packages
 COPY --from=build /app/.next ./.next
 COPY --from=build /app/public ./public
 # The docs app reads these files while the site runs.

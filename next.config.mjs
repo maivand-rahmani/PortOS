@@ -1,3 +1,5 @@
+import appPackages from "./src/apps/packages.generated.json" with { type: "json" };
+
 /**
  * The one website that may show PortOS inside itself, like https://example.com.
  * Not set: PortOS can't be shown inside any website.
@@ -39,7 +41,20 @@ const readRoomServer = (address = "") => {
 
 const roomServer = readRoomServer(process.env.NEXT_PUBLIC_WATCH_SERVER);
 
-const contentSecurityPolicy = [
+/** Adds the outside hosts that installed app packages say they load from. */
+const withAppSources = (policy) => {
+  const directives = new Map(policy.map((line) => [line.split(" ")[0], line]));
+
+  for (const [name, sources] of Object.entries(appPackages.csp)) {
+    const line = directives.get(name) ?? `${name} 'self'`;
+
+    directives.set(name, [line, ...sources.filter((source) => !line.includes(source))].join(" "));
+  }
+
+  return [...directives.values()];
+};
+
+const contentSecurityPolicy = withAppSources([
   "default-src 'self'",
   // YouTube's player API and its frame are for Watch Together.
   "script-src 'self' 'unsafe-eval' 'unsafe-inline' https://www.youtube.com",
@@ -54,11 +69,15 @@ const contentSecurityPolicy = [
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
-].join("; ");
+])
+  .join("; ");
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactCompiler: true,
+
+  // App packages ship TypeScript source.
+  transpilePackages: ["@portos/sdk", ...appPackages.packages],
 
   // The checked address, so that the shell uses the same one as the headers below.
   env: { NEXT_PUBLIC_PORTFOLIO_ORIGIN: portfolioOrigin, NEXT_PUBLIC_WATCH_SERVER: roomServer },

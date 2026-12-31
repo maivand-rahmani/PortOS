@@ -8,3 +8,4 @@ macOS-style building blocks that apps compose their windows from. All colors com
 - `group.tsx`: grouped rows as in System Settings.
 - `index.ts`: public exports.
 - `file-icons.tsx`: folder and document artwork shared by Files and the desktop.
+- `back-button.tsx`: leaves a detail screen in a narrow window.

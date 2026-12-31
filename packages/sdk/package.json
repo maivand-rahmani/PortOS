@@ -1,0 +1,16 @@
+{
+  "name": "@portos/sdk",
+  "version": "0.1.0",
+  "description": "Build apps for PortOS in their own repositories.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./server": "./src/server.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "files": ["src", "README.md"],
+  "peerDependencies": {
+    "react": "^19.0.0"
+  }
+}

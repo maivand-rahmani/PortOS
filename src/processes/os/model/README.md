@@ -19,3 +19,5 @@ Runtime state models and contracts for the OS core.
 - `index.ts`: barrel exports for the runtime model layer.
 
 This folder now holds the step-3 OS core implementation plus dynamic fullscreen-space runtime behavior.
+- `device/`: phone or desktop.
+- `back/`: the phone's back gesture inside apps.

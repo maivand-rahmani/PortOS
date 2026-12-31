@@ -1,32 +1,9 @@
 // ── Node Types ──────────────────────────────────────────
 
-export type FileSystemNodeType = "file" | "directory";
+import type { FileSystemNode } from "@portos/sdk";
 
-export type FileSystemNodeBase = {
-  id: string;
-  name: string;
-  type: FileSystemNodeType;
-  parentId: string | null;
-  createdAt: string;
-  updatedAt: string;
-  isHidden: boolean;
-  /** Where a trashed node came from, so that it can be put back. */
-  trashedFrom?: { parentId: string; name: string };
-};
-
-export type FileNode = FileSystemNodeBase & {
-  type: "file";
-  extension: string;
-  mimeType: string;
-  size: number;
-  version: number;
-};
-
-export type DirectoryNode = FileSystemNodeBase & {
-  type: "directory";
-};
-
-export type FileSystemNode = FileNode | DirectoryNode;
+export type { DirectoryNode, FileNode, FileSystemNode } from "@portos/sdk";
+export type FileSystemNodeType = FileSystemNode["type"];
 
 // ── Content (stored separately in IndexedDB) ───────────
 

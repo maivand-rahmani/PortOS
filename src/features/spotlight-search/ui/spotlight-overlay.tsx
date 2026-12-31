@@ -128,7 +128,7 @@ export function SpotlightOverlay(props: SpotlightOverlayProps) {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.15 }}
-          className="fixed inset-0 z-[10000] flex items-start justify-center pt-[18vh]"
+          className="fixed inset-0 z-[10000] flex items-start justify-center pt-[18vh] max-md:px-2 max-md:pt-[max(0.5rem,env(safe-area-inset-top))]"
           onPointerDown={(e) => {
             if (e.target === e.currentTarget) props.onClose();
           }}

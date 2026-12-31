@@ -19,6 +19,8 @@ export function useBootSequence(
   completeBoot: () => void,
   hydrateFileSystem: () => Promise<void>,
   hydrateSettings: () => Promise<void>,
+  /** Off on phones: Linux is large, so it starts when an app first needs it. */
+  startsLinux = true,
 ): void {
   const shouldReduceMotion = useReducedMotion();
 
@@ -43,7 +45,9 @@ export function useBootSequence(
           });
         });
 
-      void fastBootHydration.then(startLinux);
+      if (startsLinux) {
+        void fastBootHydration.then(startLinux);
+      }
 
       const settingsPromise = hydrateSettings().catch((err) => {
         console.error("Settings hydration failed:", err);
@@ -66,7 +70,7 @@ export function useBootSequence(
     // Start the cinematic boot: power-on phase
     setBootPhase("power-on");
     return undefined;
-  }, [bootPhase, setBootPhase, setBootProgress, addBootMessage, completeBoot, hydrateFileSystem, hydrateSettings]);
+  }, [bootPhase, setBootPhase, setBootProgress, addBootMessage, completeBoot, hydrateFileSystem, hydrateSettings, startsLinux]);
 
   useEffect(() => {
     if (bootPhase !== "power-on") {
@@ -116,6 +120,12 @@ export function useBootSequence(
       // Wait for hydration to complete before moving to init
       await Promise.all([hydrationPromise, settingsPromise]);
       addBootMessage(`Loaded ${Object.keys(useOSStore.getState().appMap).length} apps`);
+      if (!startsLinux) {
+        setBootProgress(100);
+        setBootPhase("reveal");
+        return;
+      }
+
       setBootProgress(SYSTEM_SHARE);
       startLinux();
       setBootPhase("init");
@@ -130,6 +140,7 @@ export function useBootSequence(
     hydrateFileSystem,
     hydrateSettings,
     shouldReduceMotion,
+    startsLinux,
   ]);
 
   // The rest of the bar follows Linux, which is the slow part.

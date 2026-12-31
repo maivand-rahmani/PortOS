@@ -17,7 +17,7 @@ export function SystemInfoTable({ columns, rows, selectedId, onSelect }: SystemI
       <thead className="sticky top-0 bg-mac-content">
         <tr className="border-b border-mac-separator text-[11px] text-mac-secondary">
           {columns.map((column, index) => (
-            <th key={column} className={cn("px-3 py-1 font-medium", index === 0 && "w-2/5")}>
+            <th key={column} className={cn("px-3 py-1 font-medium", index === 0 && "w-2/5", index > 1 && "@max-xl:hidden")}>
               {column}
             </th>
           ))}
@@ -42,7 +42,10 @@ export function SystemInfoTable({ columns, rows, selectedId, onSelect }: SystemI
             )}
           >
             {row.cells.map((cell, index) => (
-              <td key={columns[index]} className="truncate px-3 py-1">
+              <td
+                key={columns[index]}
+                className={cn("truncate px-3 py-1 pointer-coarse:py-3", index > 1 && "@max-xl:hidden")}
+              >
                 {cell}
               </td>
             ))}

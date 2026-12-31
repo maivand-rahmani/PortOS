@@ -8,6 +8,8 @@ export const settingsAppConfig = defineApp({
   description: "System preferences: wallpaper, appearance, dock, accessibility, and storage.",
   icon: SettingsIcon,
   tint: "#6366f1",
+  category: "Utilities",
+  order: 100,
   window: {
     width: 760,
     height: 540,

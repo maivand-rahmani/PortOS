@@ -76,7 +76,7 @@ export function EditorToolbar({
 }: EditorToolbarProps) {
   return (
     <div
-      className="flex items-center gap-0.5 px-2 border-b select-none shrink-0"
+      className="flex items-center gap-0.5 px-2 border-b select-none shrink-0 overflow-x-auto [&>*]:shrink-0 pointer-coarse:!h-12"
       style={{
         height: "var(--editor-toolbar-height)",
         background: "var(--editor-toolbar-bg)",
@@ -209,7 +209,7 @@ export function EditorToolbar({
       )}
 
       {/* Spacer */}
-      <div className="flex-1" />
+      <div className="flex-1 !shrink" />
 
       {onRun && <ToolbarButton icon={<Play size={14} />} title="Run in Linux" onClick={onRun} active={false} />}
 
@@ -258,7 +258,7 @@ function ToolbarButton({
       onClick={onClick}
       disabled={disabled}
       className={cn(
-        "flex items-center justify-center w-7 h-7 rounded-md transition-colors",
+        "flex items-center justify-center w-7 h-7 rounded-md transition-colors pointer-coarse:w-11 pointer-coarse:h-11",
         "disabled:opacity-30 disabled:cursor-default",
       )}
       style={{

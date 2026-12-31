@@ -2,6 +2,8 @@
 
 import { type RefObject, useCallback, useEffect, useRef } from "react";
 
+import { cn } from "@/shared/lib";
+
 import type { EditorMode } from "../../model/editor.types";
 
 // ── Types ───────────────────────────────────────────────
@@ -14,6 +16,7 @@ type EditorCanvasProps = {
   onKeyDown: (event: React.KeyboardEvent) => void;
   onSelect?: () => void;
   showLineNumbers?: boolean;
+  className?: string;
 };
 
 // ── Component ───────────────────────────────────────────
@@ -26,6 +29,7 @@ export function EditorCanvas({
   onKeyDown,
   onSelect,
   showLineNumbers = true,
+  className,
 }: EditorCanvasProps) {
   const lineNumbersRef = useRef<HTMLDivElement>(null);
   const lineCount = content === "" ? 1 : content.split("\n").length;
@@ -44,7 +48,7 @@ export function EditorCanvas({
   useEffect(() => {
     const textarea = textareaRef.current;
 
-    if (textarea) {
+    if (textarea && !window.matchMedia("(pointer: coarse)").matches) {
       // Delay focus to avoid interfering with window focus mechanics
       const timer = setTimeout(() => {
         textarea.focus();
@@ -84,7 +88,7 @@ export function EditorCanvas({
 
   return (
     <div
-      className="flex flex-1 min-h-0 overflow-hidden"
+      className={cn("flex flex-1 min-h-0 overflow-hidden", className)}
       style={{ background: "var(--editor-canvas-bg)" }}
     >
       {/* Line numbers */}
@@ -119,7 +123,7 @@ export function EditorCanvas({
         onKeyDown={handleKeyDownInternal}
         onSelect={onSelect}
         spellCheck={mode === "plaintext" || mode === "markdown"}
-        className="flex-1 resize-none outline-none p-3 min-h-0"
+        className="flex-1 min-w-0 resize-none outline-none p-3 min-h-0"
         style={{
           background: "transparent",
           color: "var(--editor-text)",

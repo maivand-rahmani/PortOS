@@ -8,6 +8,8 @@ export const clockAppConfig = defineApp({
   description: "World clock, meeting planner, stopwatch, and timer.",
   icon: ClockIcon,
   tint: "#1c1c1e",
+  category: "Utilities",
+  order: 60,
   window: {
     width: 760,
     height: 540,

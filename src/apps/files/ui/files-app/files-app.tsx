@@ -3,6 +3,7 @@
 import { motion, useReducedMotion } from "framer-motion";
 
 import type { AppComponentProps } from "@/entities/app";
+import { useDevice } from "@/processes/os/sdk";
 
 import { useFilesApp } from "../../model/use-files-app";
 import { useRecents } from "../../model/use-recents";
@@ -18,6 +19,9 @@ export function FilesApp({ windowId }: AppComponentProps) {
   const reduceMotion = useReducedMotion();
   const files = useFilesApp(windowId);
   const { isRecents, recentNodes, setRecents } = useRecents(files.currentDirId);
+  const { isTouch } = useDevice();
+  // A finger opens with one tap, and touch and hold shows the menu. A mouse selects first.
+  const select = isTouch ? (nodeId: string) => files.openNode(nodeId) : files.selectNode;
 
   if (!files.fsHydrated) {
     return (
@@ -67,7 +71,7 @@ export function FilesApp({ windowId }: AppComponentProps) {
         files.handleKeyDown(event);
       }}
     >
-      <div className="flex min-h-0 flex-1">
+      <div className="flex min-h-0 flex-1 @max-xl:flex-col">
         {/* Sidebar */}
         <FilesSidebar
           roots={files.sidebarRoots}
@@ -110,7 +114,7 @@ export function FilesApp({ windowId }: AppComponentProps) {
           )}
 
           {/* Content view */}
-          <div className="flex min-h-0 flex-1">
+          <div className="relative flex min-h-0 flex-1">
             <div className="flex min-h-0 min-w-0 flex-1 flex-col">
               {isRecents && displayNodes.length === 0 ? (
                 <div className="flex flex-1 items-center justify-center text-[13px] text-files-text-secondary">
@@ -122,7 +126,7 @@ export function FilesApp({ windowId }: AppComponentProps) {
                   selectedNodeIds={files.selectedNodeIds}
                   renamingNodeId={files.renamingNodeId}
                   renameValue={files.renameValue}
-                  onSelect={files.selectNode}
+                  onSelect={select}
                   onOpen={files.openNode}
                   onStartRename={files.startRename}
                   onCommitRename={files.commitRename}
@@ -138,7 +142,7 @@ export function FilesApp({ windowId }: AppComponentProps) {
                   selectedNodeIds={files.selectedNodeIds}
                   renamingNodeId={files.renamingNodeId}
                   renameValue={files.renameValue}
-                  onSelect={files.selectNode}
+                  onSelect={select}
                   onOpen={files.openNode}
                   onStartRename={files.startRename}
                   onCommitRename={files.commitRename}

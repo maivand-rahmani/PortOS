@@ -46,7 +46,7 @@ export function WallpaperSection({
     );
 
   return (
-    <div className="grid grid-cols-3 gap-4">
+    <div className="grid grid-cols-3 gap-4 @max-xl:grid-cols-2">
       {WALLPAPERS.map((wallpaper) => (
         <button
           key={wallpaper.id}

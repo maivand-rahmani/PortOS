@@ -12,6 +12,7 @@ import { useFileDrop } from "../../model/use-file-drop";
 import { useGlassPreferences } from "../../model/use-glass-preferences";
 import { useFullscreenChrome } from "../../model/use-fullscreen-chrome";
 import { useKeyboardShortcuts } from "../../model/use-keyboard-shortcuts";
+import { useLongPress } from "../../model/use-long-press";
 import { useMenuBar } from "../../model/use-menu-bar";
 import { useShellOverlays } from "../../model/use-shell-overlays";
 import { DesktopContextMenu } from "../desktop-context-menu";
@@ -67,6 +68,7 @@ export function DesktopShell() {
   const glass = useGlassPreferences();
 
   useKeyboardShortcuts();
+  useLongPress();
   useDefaultShortcuts({ allItemIds: desktop.allItemIds });
 
   const isDesktopSurface = (target: EventTarget) =>

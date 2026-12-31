@@ -4,7 +4,7 @@ import type { useWorldClock } from "../model/use-world-clock";
 
 export function CitySearch({ world }: { world: ReturnType<typeof useWorldClock> }) {
   return (
-    <div className="relative ml-auto w-[190px]">
+    <div className="relative ml-auto w-[190px] @max-xl:w-full @max-xl:min-w-[60%] @max-xl:flex-1">
       <SearchField
         placeholder="Add city"
         value={world.query}

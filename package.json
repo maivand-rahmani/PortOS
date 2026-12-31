@@ -3,9 +3,11 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "apps": "tsx scripts/app-registry.ts",
+    "predev": "npm run apps",
     "dev": "next dev",
     "check:apps": "eslint src/apps && tsx --test tests/app-boundaries.test.ts",
-    "prebuild": "npm run check:apps",
+    "prebuild": "npm run apps && npm run check:apps",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
@@ -13,6 +15,7 @@
     "rooms": "tsx src/apps/watch-together/server/standalone.ts"
   },
   "dependencies": {
+    "@portos/sdk": "0.1.0",
     "@ui-sdk/core": "0.1.0-beta.13",
     "@ui-sdk/react": "0.1.0-beta.13",
     "@vvo/tzdb": "^6.198.0",
@@ -41,5 +44,8 @@
     "tailwindcss": "^4",
     "typescript": "^5.9.3",
     "v86": "^0.5.553"
-  }
+  },
+  "workspaces": [
+    "packages/*"
+  ]
 }

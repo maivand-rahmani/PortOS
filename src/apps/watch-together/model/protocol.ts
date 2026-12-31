@@ -9,7 +9,7 @@ export const PING_MS = 4000;
 /** A play or seek starts this far ahead, so that everyone can start together. */
 export const START_LEAD_MS = 600;
 
-export const API_PATH = "/api/watch-together";
+export const API_PATH = "/api/apps/watch-together";
 
 export type VideoStatus = "ok" | "buffering" | "blocked";
 

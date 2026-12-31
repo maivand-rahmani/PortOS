@@ -65,13 +65,13 @@ export function CalculatorApp(_props: AppComponentProps) {
       }}
       className="flex h-full min-h-0 flex-col bg-calc-bg outline-none"
     >
-      <div data-window-drag className="flex h-[52px] shrink-0 items-center justify-end px-2">
+      <div data-window-drag className="flex h-[52px] shrink-0 items-center justify-end px-2 landscape:phone:h-8">
         <button
           type="button"
           aria-label="History"
           aria-pressed={showHistory}
           onClick={() => setShowHistory((value) => !value)}
-          className="rounded-md p-1.5 text-white/70 hover:bg-white/10"
+          className="rounded-md p-1.5 pointer-coarse:p-3.5 landscape:phone:p-1.5 text-white/70 hover:bg-white/10"
         >
           <History className="h-4 w-4" />
         </button>

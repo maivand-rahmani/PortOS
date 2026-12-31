@@ -1,0 +1,26 @@
+// Written by scripts/app-registry.ts from the folders in src/apps. Do not edit.
+import type { AppConfig } from "@/entities/app";
+
+import { calculatorAppConfig } from "./calculator";
+import { clockAppConfig } from "./clock";
+import { docsAppConfig } from "./docs";
+import { editorAppConfig } from "./editor";
+import { filesAppConfig } from "./files";
+import { notesAppConfig } from "./notes";
+import { settingsAppConfig } from "./settings";
+import { systemInfoAppConfig } from "./system-info";
+import { terminalAppConfig } from "./terminal";
+import { watchTogetherAppConfig } from "./watch-together";
+
+export const appConfigs: AppConfig[] = [
+  calculatorAppConfig,
+  clockAppConfig,
+  docsAppConfig,
+  editorAppConfig,
+  filesAppConfig,
+  notesAppConfig,
+  settingsAppConfig,
+  systemInfoAppConfig,
+  terminalAppConfig,
+  watchTogetherAppConfig,
+];

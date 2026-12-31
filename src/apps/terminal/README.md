@@ -13,3 +13,5 @@ Terminal, with two sides chosen in its toolbar:
 - `ui/`: the window and its two sides.
 
 PortOS shell history persists to `/System/apps/terminal/history.json`.
+
+On touch screens, `ui/terminal-keys.tsx` adds the keys a phone keyboard lacks.

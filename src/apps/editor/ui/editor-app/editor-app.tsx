@@ -126,6 +126,8 @@ export function EditorApp({ windowId }: AppComponentProps) {
       {/* Main editing area */}
       <div className="flex flex-1 min-h-0 overflow-hidden">
         <EditorCanvas
+          // Too narrow for both: the preview button switches between them.
+          className={isMarkdownSplit ? "@max-xl:hidden" : undefined}
           content={editor.document.content}
           mode={editor.document.mode}
           textareaRef={editor.textareaRef}

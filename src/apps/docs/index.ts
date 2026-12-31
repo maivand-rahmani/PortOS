@@ -8,6 +8,8 @@ export const docsAppConfig = defineApp({
   description: "Project documentation viewer.",
   icon: DocsIcon,
   tint: "#0f172a",
+  category: "Productivity",
+  order: 80,
   window: {
     width: 860,
     height: 580,

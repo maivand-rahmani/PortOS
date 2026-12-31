@@ -3,10 +3,11 @@
 import { useEffect, useRef, type KeyboardEvent } from "react";
 
 import type { AppComponentProps } from "@/entities/app";
-import { useIsActiveWindow } from "@/processes/os/sdk";
+import { useDevice, useIsActiveWindow } from "@/processes/os/sdk";
 import { cn } from "@/shared/lib/cn/cn";
 
 import { useTerminal } from "../model/use-terminal";
+import { TerminalKeys } from "./terminal-keys";
 import { PromptLine } from "./terminal-prompt";
 
 export function PortOsShell({ windowId }: AppComponentProps) {
@@ -14,6 +15,15 @@ export function PortOsShell({ windowId }: AppComponentProps) {
   const isActive = useIsActiveWindow(windowId);
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const { isTouch } = useDevice();
+  const keys = [
+    { label: "tab", name: "Complete", press: () => void terminal.complete() },
+    { label: "↑", name: "Previous command", press: () => terminal.recall(-1) },
+    { label: "↓", name: "Next command", press: () => terminal.recall(1) },
+    { label: "^C", name: "Control C", press: terminal.interrupt },
+    { label: "^D", name: "Control D", press: terminal.endOfInput },
+    { label: "clear", name: "Clear", press: terminal.clear },
+  ];
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });
@@ -52,9 +62,10 @@ export function PortOsShell({ windowId }: AppComponentProps) {
   };
 
   return (
+    <div className="flex h-full flex-col">
     <div
       ref={scrollRef}
-      className="h-full overflow-auto bg-[#1e1e1e] px-2 py-1.5 font-mono text-[12px] leading-[18px] text-[#e6e6e6]"
+      className="min-h-0 flex-1 overflow-auto bg-[#1e1e1e] px-2 py-1.5 font-mono text-[12px] leading-[18px] text-[#e6e6e6]"
       onClick={() => {
         if (!window.getSelection()?.toString()) {
           inputRef.current?.focus();
@@ -88,6 +99,8 @@ export function PortOsShell({ windowId }: AppComponentProps) {
           autoCorrect="off"
         />
       </div>
+    </div>
+    {isTouch ? <TerminalKeys keys={keys} /> : null}
     </div>
   );
 }
