@@ -41,15 +41,17 @@ const roomServer = readRoomServer(process.env.NEXT_PUBLIC_WATCH_SERVER);
 
 const contentSecurityPolicy = [
   "default-src 'self'",
-  // YouTube's player API and its frame are for Watch Together.
-  "script-src 'self' 'unsafe-eval' 'unsafe-inline' https://www.youtube.com",
+  // The video players' scripts and frames are for Couch (src/apps/watch-together).
+  "script-src 'self' 'unsafe-eval' 'unsafe-inline' https://www.youtube.com https://player.twitch.tv",
   "style-src 'self' 'unsafe-inline'",
   // The Linux app's emulator paces itself with a small worker it makes from a blob.
   "worker-src 'self' blob:",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
   ["connect-src 'self'", roomServer].filter(Boolean).join(" "),
-  "frame-src https://www.youtube.com",
+  "frame-src https://www.youtube.com https://player.vimeo.com https://player.twitch.tv",
+  // Video files from a link, or from the viewer's own device.
+  "media-src 'self' blob: https:",
   ...(portfolioOrigin ? [`frame-ancestors ${portfolioOrigin}`] : []),
   "object-src 'none'",
   "base-uri 'self'",

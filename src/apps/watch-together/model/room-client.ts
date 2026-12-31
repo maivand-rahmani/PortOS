@@ -10,6 +10,7 @@ import {
   type RoomSnapshot,
   type VideoStatus,
 } from "./protocol";
+import type { Media } from "./media";
 
 /** Set when the rooms run apart from the site. Empty means PortOS serves them itself. */
 const SERVER = process.env.NEXT_PUBLIC_WATCH_SERVER ?? "";
@@ -67,7 +68,7 @@ export function createRoomClient(member: Membership, first: RoomReply, handlers:
   let version = 0;
   let offset = first.serverNow - Date.now();
   let bestRoundTrip = Number.POSITIVE_INFINITY;
-  let status: { ready: boolean; video: VideoStatus } = { ready: false, video: "ok" };
+  let status: { ready: boolean; video: VideoStatus; away: boolean } = { ready: false, video: "ok", away: false };
   let sending = false;
   let dirty = false;
   let sentAt = 0;
@@ -163,6 +164,7 @@ export function createRoomClient(member: Membership, first: RoomReply, handlers:
     closed = true;
     window.clearTimeout(retry);
     window.removeEventListener("pagehide", onPageHide);
+    document.removeEventListener("visibilitychange", onVisible);
     source?.close();
 
     if (leave) {
@@ -170,27 +172,46 @@ export function createRoomClient(member: Membership, first: RoomReply, handlers:
     }
   };
 
+  // A phone that wakes up may have lost its stream without noticing: check right away.
+  const onVisible = () => {
+    if (!document.hidden && !closed) {
+      if (source?.readyState === EventSource.CLOSED) {
+        window.clearTimeout(retry);
+        connect();
+      }
+
+      void sendStatus();
+    }
+  };
+
+  document.addEventListener("visibilitychange", onVisible);
   window.addEventListener("pagehide", onPageHide);
   accept(first);
   connect();
+
+  /** Sends something the viewer did, and ends the session if the room no longer has them. */
+  const act = async (body: RoomRequest) => {
+    try {
+      await request(body);
+    } catch (error) {
+      ended(error);
+      throw error;
+    }
+  };
 
   return {
     member,
     close,
     serverNow: () => Date.now() + offset,
-    report(ready: boolean, video: VideoStatus) {
-      if (ready !== status.ready || video !== status.video) {
-        status = { ready, video };
+    report(ready: boolean, video: VideoStatus, away: boolean) {
+      if (ready !== status.ready || video !== status.video || away !== status.away) {
+        status = { ready, video, away };
         void sendStatus();
       }
     },
-    async control(command: HostCommand) {
-      try {
-        await request({ type: "control", ...member, command });
-      } catch (error) {
-        ended(error);
-        throw error;
-      }
-    },
+    control: (command: HostCommand) => act({ type: "control", ...member, command }),
+    say: (kind: "text" | "reaction", text: string) => act({ type: "say", ...member, kind, text }),
+    queue: (change: { add?: Media; remove?: number }) => act({ type: "queue", ...member, ...change }),
+    rename: (name: string) => act({ type: "rename", ...member, name }),
   };
 }
