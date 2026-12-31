@@ -6,7 +6,7 @@ import { createSyncMemory, syncPlayer } from "../src/apps/watch-together/model/p
 import { GRACE_MS, START_LEAD_MS, type HostCommand } from "../src/apps/watch-together/model/protocol";
 import { positionAt } from "../src/apps/watch-together/model/sync";
 import type { MediaPlayer } from "../src/apps/watch-together/model/players/types";
-import { isMedia, mediaKey, parseMedia, whyNot, type Media } from "../src/apps/watch-together/model/media";
+import { isMedia, mediaLabel, parseMedia, whyNot, type Media } from "../src/apps/watch-together/model/media";
 import { parseRoomId } from "../src/apps/watch-together/model/invite";
 import { createRoomHub } from "../src/apps/watch-together/server/room-hub";
 
@@ -239,14 +239,15 @@ test("guests control playback only when the host shares it, and never the sharin
 test("the queue plays the next video once, however many players reach the end", () => {
   const room = watching();
   const next: Media = { kind: "vimeo", id: "76979871" };
-  const after = mediaKey(MEDIA);
-
-  room.hub.handle({ type: "queue", ...room.guest, add: next });
+  // The same video again is next, then another.
   room.hub.handle({ type: "queue", ...room.guest, add: MEDIA });
 
+  room.hub.handle({ type: "queue", ...room.guest, add: next });
+
+  const after = room.pass(0).playback;
   const playing = room.control({ type: "next", after });
 
-  assert.deepEqual(playing.media, next);
+  assert.deepEqual(playing.media, MEDIA);
   assert.equal(playing.intent, "play");
   assert.equal(room.control({ type: "next", after }).queue.length, 1);
   assert.equal(room.control({ type: "load", media: MEDIA }).intent, "pause");
@@ -268,4 +269,19 @@ test("Couch reaches the system through one file, so it can leave this repository
     .filter((path) => /from "@\//.test(readFileSync(`${app}/${path}`, "utf8")));
 
   assert.deepEqual(outside, []);
+});
+
+test("only whoever added a video, or the host, takes it back, whatever names say", () => {
+  const room = watching();
+  const [queued] = room.hub.handle({ type: "queue", ...room.host, add: MEDIA }).room.queue;
+
+  room.hub.handle({ type: "rename", ...room.guest, name: "Ann" });
+
+  assert.equal(room.hub.handle({ type: "queue", ...room.guest, remove: queued.id }).room.queue.length, 1);
+  assert.equal(room.hub.handle({ type: "queue", ...room.host, remove: queued.id }).room.queue.length, 0);
+});
+
+test("a Twitch channel starting with v is live, and an odd file name still shows", () => {
+  assert.equal(mediaLabel(parseMedia("https://twitch.tv/valkyrae")!), "valkyrae on Twitch");
+  assert.equal(mediaLabel(parseMedia("https://example.com/100%.mp4")!), "100%.mp4");
 });

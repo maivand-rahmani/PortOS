@@ -12,7 +12,7 @@ import {
   type RoomSnapshot,
   type VideoStatus,
 } from "../model/protocol";
-import { mediaKey, type Media } from "../model/media";
+import type { Media } from "../model/media";
 import { positionAt } from "../model/sync";
 
 export const MAX_VIEWERS = 20;
@@ -43,6 +43,7 @@ export type Room = {
   id: string;
   version: number;
   media: Media;
+  playback: number;
   hostId: string;
   intent: Intent;
   clock: Clock;
@@ -65,6 +66,7 @@ export function createRoom(id: string, media: Media, host: Viewer): Room {
     id,
     version: 1,
     media,
+    playback: 1,
     hostId: host.id,
     intent: "pause",
     clock: { position: 0, at: host.seenAt, running: false },
@@ -194,6 +196,7 @@ function changeVideo(room: Room, media: Media, intent: Intent, now: number): Roo
     {
       ...room,
       media,
+      playback: room.playback + 1,
       intent,
       waitingFor: [],
       clock: { position: 0, at: now, running: false },
@@ -237,7 +240,7 @@ export function control(room: Room, command: HostCommand, now: number): Room {
     case "next": {
       const item = command.itemId === undefined ? room.queue[0] : room.queue.find((entry) => entry.id === command.itemId);
 
-      if (!item || (command.after !== undefined && command.after !== mediaKey(room.media))) {
+      if (!item || (command.after !== undefined && command.after !== room.playback)) {
         return room;
       }
 
@@ -273,22 +276,23 @@ export function addToQueue(room: Room, viewerId: string, media: Media): Room {
   const id = room.lastId + 1;
   const addedBy = room.viewers.find((viewer) => viewer.id === viewerId)?.name ?? "";
 
-  return { ...room, lastId: id, queue: [...room.queue, { id, media, addedBy }] };
+  return { ...room, lastId: id, queue: [...room.queue, { id, media, viewerId, addedBy }] };
 }
 
 /** The one who added it can take it back, and so can anyone who controls playback. */
 export function removeFromQueue(room: Room, viewerId: string, itemId: number): Room {
-  const name = room.viewers.find((viewer) => viewer.id === viewerId)?.name;
   const controls = viewerId === room.hostId || room.sharedControl;
 
-  return { ...room, queue: room.queue.filter((item) => item.id !== itemId || !(controls || item.addedBy === name)) };
+  return { ...room, queue: room.queue.filter((item) => item.id !== itemId || !(controls || item.viewerId === viewerId)) };
 }
 
 /** What they already said, and that they joined, goes by the new name too. */
 export function rename(room: Room, id: string, name: string): Room {
   const messages = room.messages.map((message) => (message.viewerId === id ? { ...message, name } : message));
 
-  return updateViewer({ ...room, messages }, id, (viewer) => ({ ...viewer, name }));
+  const queue = room.queue.map((item) => (item.viewerId === id ? { ...item, addedBy: name } : item));
+
+  return updateViewer({ ...room, messages, queue }, id, (viewer) => ({ ...viewer, name }));
 }
 
 /** What viewers see: no tokens and no timestamps that change on every heartbeat. */
@@ -297,6 +301,7 @@ export function toSnapshot(room: Room, now: number): RoomSnapshot {
     id: room.id,
     version: room.version,
     media: room.media,
+    playback: room.playback,
     intent: room.intent,
     clock: room.clock,
     waitingFor: room.waitingFor,

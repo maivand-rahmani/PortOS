@@ -1,4 +1,5 @@
 /** Twitch, through its embed library: past broadcasts ("v123") and live channels. */
+import { isBroadcast } from "../media";
 import { loadScript } from "./script";
 import type { CreatePlayer, PlayerState } from "./types";
 
@@ -44,7 +45,7 @@ export const createTwitchPlayer: CreatePlayer = async (element, id, events) => {
   }
 
   const Player = window.Twitch!.Player;
-  const live = !id.startsWith("v");
+  const live = !isBroadcast(id);
   const player = new Player(element, {
     ...(live ? { channel: id } : { video: id.slice(1) }),
     width: "100%",

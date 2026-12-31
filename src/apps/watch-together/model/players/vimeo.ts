@@ -4,8 +4,14 @@ import type { CreatePlayer, PlayerState } from "./types";
 export const createVimeoPlayer: CreatePlayer = async (element, id, events) => {
   const { default: Player } = await import("@vimeo/player");
   const [video, unlisted] = id.split("/");
-  const url = `https://vimeo.com/${unlisted ? `${video}/${unlisted}` : video}` as const;
-  const player = new Player(element, { url, controls: false, keyboard: false, playsinline: true, responsive: false });
+  // Built here: given a link, the library first asks vimeo.com how to embed it, which the page's CSP forbids.
+  const frame = document.createElement("iframe");
+  const query = new URLSearchParams({ controls: "0", keyboard: "0", playsinline: "1", ...(unlisted ? { h: unlisted } : {}) });
+  frame.src = `https://player.vimeo.com/video/${video}?${query}`;
+  frame.allow = "autoplay; fullscreen; picture-in-picture";
+  frame.style.width = frame.style.height = "100%";
+  element.replaceChildren(frame);
+  const player = new Player(frame);
   let state: PlayerState = "unstarted";
   let time = 0;
   let duration = 0;
@@ -36,12 +42,6 @@ export const createVimeoPlayer: CreatePlayer = async (element, id, events) => {
     }
   });
   void player.ready().then(async () => {
-    const frame = element.querySelector("iframe");
-
-    if (frame) {
-      frame.style.width = frame.style.height = "100%";
-    }
-
     duration = await player.getDuration().catch(() => 0);
     title = await player.getVideoTitle().catch(() => "");
     events.onReady();
@@ -67,6 +67,6 @@ export const createVimeoPlayer: CreatePlayer = async (element, id, events) => {
     duration: () => duration,
     state: () => state,
     title: () => title,
-    destroy: () => void player.destroy().catch(ignore),
+    destroy: () => void player.destroy().catch(ignore).finally(() => frame.remove()),
   };
 };

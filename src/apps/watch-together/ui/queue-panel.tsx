@@ -13,13 +13,13 @@ import { Thumbnail } from "./thumbnail";
 type QueuePanelProps = {
   queue: QueueItem[];
   canControl: boolean;
-  myName: string;
+  me: string;
   onAdd: (media: Media) => void;
   onRemove: (itemId: number) => void;
   onPlay: (itemId: number) => void;
 };
 
-export function QueuePanel({ queue, canControl, myName, onAdd, onRemove, onPlay }: QueuePanelProps) {
+export function QueuePanel({ queue, canControl, me, onAdd, onRemove, onPlay }: QueuePanelProps) {
   const [link, setLink] = useState("");
   const media = parseMedia(link);
 
@@ -66,7 +66,7 @@ export function QueuePanel({ queue, canControl, myName, onAdd, onRemove, onPlay 
                 <Play className="h-4 w-4" />
               </IconButton>
             ) : null}
-            {canControl || item.addedBy === myName ? (
+            {canControl || item.viewerId === me ? (
               <IconButton label="Remove from queue" className={ICON_BUTTON} onClick={() => onRemove(item.id)}>
                 <X className="h-4 w-4" />
               </IconButton>

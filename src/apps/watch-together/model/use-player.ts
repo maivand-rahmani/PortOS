@@ -182,7 +182,7 @@ export function usePlayer(client: RoomClient, room: RoomSnapshot, isHost: boolea
       // The film ran out: play what's queued, or stop the room at its end.
       if (canControl && duration && room.clock.running && positionAt(room.clock, client.serverNow()) >= duration) {
         if (room.queue.length) {
-          void client.control({ type: "next", after: mediaKey(room.media) }).catch(() => {});
+          void client.control({ type: "next", after: room.playback }).catch(() => {});
         } else if (isHost) {
           void client.control({ type: "pause", position: duration }).catch(() => {});
         }

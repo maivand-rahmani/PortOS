@@ -54,7 +54,7 @@ export function SidePanel({ room, client, me, isHost, canControl, run }: SidePan
         <QueuePanel
           queue={room.queue}
           canControl={canControl}
-          myName={room.viewers.find((viewer) => viewer.id === me)?.name ?? ""}
+          me={me}
           onAdd={(add) => run(client.queue({ add }))}
           onRemove={(remove) => run(client.queue({ remove }))}
           onPlay={(itemId) => run(client.control({ type: "next", itemId }))}

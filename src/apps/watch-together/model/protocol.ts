@@ -51,12 +51,15 @@ export type ChatMessage = {
   text: string;
 };
 
-export type QueueItem = { id: number; media: Media; addedBy: string };
+/** `addedBy` is only a label. Who may take it back goes by `viewerId`. */
+export type QueueItem = { id: number; media: Media; viewerId: string; addedBy: string };
 
 export type RoomSnapshot = {
   id: string;
   version: number;
   media: Media;
+  /** Changes each time a video is put on, even the same one again. */
+  playback: number;
   intent: Intent;
   clock: Clock;
   viewers: ViewerSnapshot[];
@@ -77,7 +80,7 @@ export type HostCommand =
   | { type: "skip" }
   | { type: "load"; media: Media }
   /** Plays a queued video, the first one unless told which. `after` guards against two "video ended" at once. */
-  | { type: "next"; itemId?: number; after?: string }
+  | { type: "next"; itemId?: number; after?: number }
   | { type: "share"; on: boolean };
 
 export type RoomRequest =

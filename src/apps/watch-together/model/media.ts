@@ -49,6 +49,9 @@ function toUrl(text: string): URL | null {
 
 const hostOf = (url: URL) => url.hostname.replace(/^(www|m|music)\./, "");
 
+/** Twitch ids are past broadcasts ("v" and a number) or channel names, which may also start with "v". */
+export const isBroadcast = (id: string) => /^v\d{6,12}$/.test(id);
+
 /** The media behind a pasted link or a bare YouTube id, or null. */
 export function parseMedia(input: string): Media | null {
   const text = input.trim();
@@ -148,10 +151,17 @@ export function mediaLabel(media: Media) {
   }
 
   if (media.kind === "file") {
-    return decodeURIComponent(new URL(media.id).pathname.split("/").pop() || media.id);
+    const name = new URL(media.id).pathname.split("/").pop() || media.id;
+
+    try {
+      return decodeURIComponent(name);
+    } catch {
+      // A lone "%", as in "100%.mp4", is allowed in a link.
+      return name;
+    }
   }
 
-  if (media.kind === "twitch" && !media.id.startsWith("v")) {
+  if (media.kind === "twitch" && !isBroadcast(media.id)) {
     return `${media.id} on Twitch`;
   }
 
