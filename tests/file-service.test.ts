@@ -139,3 +139,30 @@ test("changes are announced after the commit, with old and new paths", async () 
 
   assert.deepEqual(seen, ["renamed /Documents/a.txt /Documents/b.txt b.txt"]);
 });
+
+test("imported bytes come back unchanged, and short text stays editable", async () => {
+  const fs = await setup();
+  const bytes = new Uint8Array([137, 80, 78, 71, 0, 255, 1]);
+  const photo = await fs.importFile(DIR_IDS.downloads, "photo.png", new Blob([bytes]));
+
+  assert.equal(photo.binary, true);
+  assert.equal(photo.size, bytes.length);
+  assert.equal(photo.mimeType, "image/png");
+  assert.deepEqual(new Uint8Array(await (await fs.readBlob(photo.id)).blob.arrayBuffer()), bytes);
+  await assert.rejects(fs.readText(photo.id), code("invalid"));
+  await assert.rejects(fs.writeFileIn(DIR_IDS.downloads, "photo.png", "x", { append: true }), code("invalid"));
+
+  const copy = await fs.copy(photo.id, DIR_IDS.documents);
+
+  assert.equal((await fs.readBlob(copy.id)).blob.size, bytes.length);
+
+  const exported = (await fs.exportAll()).contents.find((content) => content.nodeId === photo.id);
+
+  assert.equal(exported?.data, Buffer.from(bytes).toString("base64"));
+
+  const note = await fs.importFile(DIR_IDS.downloads, "note.txt", new Blob(["привет"]));
+
+  assert.equal(note.binary, undefined);
+  assert.equal((await fs.readText(note.id)).content, "привет");
+  assert.equal((await fs.write(photo.id, "now text")).binary, undefined);
+});

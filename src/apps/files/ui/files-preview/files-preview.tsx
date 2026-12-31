@@ -4,8 +4,9 @@ import { useCallback, useEffect, useState } from "react";
 
 import { File, X } from "lucide-react";
 
-import type { FileSystemNode } from "@/entities/file-system";
+import type { FileNode, FileSystemNode } from "@/entities/file-system";
 import { isTextMime } from "@/entities/file-system";
+import { files } from "@/processes/os/sdk/files";
 import { cn } from "@/shared/lib";
 
 import { formatFileSize, formatNodeDate, NodeIcon } from "../files-shared/files-shared";
@@ -21,7 +22,7 @@ export function FilesPreview({ node, onClose, readContent }: FilesPreviewProps) 
   const [loadedNodeId, setLoadedNodeId] = useState<string | null>(null);
 
   const isFile = node.type === "file";
-  const canPreview = isFile && isTextMime(node.mimeType);
+  const canPreview = isFile && !node.binary && isTextMime(node.mimeType);
   const loading = canPreview && loadedNodeId !== node.id;
 
   useEffect(() => {
@@ -85,6 +86,8 @@ export function FilesPreview({ node, onClose, readContent }: FilesPreviewProps) 
         </div>
       </div>
 
+      {isFile && node.binary ? <BinaryBody key={node.id} node={node} /> : null}
+
       {/* Content preview */}
       {canPreview && (
         <div className="flex min-h-0 flex-1 flex-col border-t border-files-border">
@@ -116,6 +119,51 @@ export function FilesPreview({ node, onClose, readContent }: FilesPreviewProps) 
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+/** A file of bytes: its picture, if it is one, and a way out of PortOS. */
+function BinaryBody({ node }: { node: FileNode }) {
+  const [url, setUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    let address: string | null = null;
+    let cancelled = false;
+
+    void files.readBlob(node.id).then(({ blob }) => {
+      if (!cancelled) {
+        address = URL.createObjectURL(blob);
+        setUrl(address);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+
+      if (address) {
+        URL.revokeObjectURL(address);
+      }
+    };
+  }, [node.id]);
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col items-center gap-3 overflow-y-auto border-t border-files-border p-3">
+      {/* Not SVG: it is a document that can carry scripts. */}
+      {url && /^image\/(png|jpe?g|gif|webp)$/.test(node.mimeType) ? (
+        // A blob address, which next/image can't serve.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={url} alt={node.name} className="max-w-full rounded-lg" />
+      ) : null}
+      {url ? (
+        <a
+          href={url}
+          download={node.name}
+          className="flex h-7 shrink-0 items-center rounded-full bg-mac-control px-3 text-[12px] text-mac-label shadow-control pointer-coarse:h-11"
+        >
+          Save to Device
+        </a>
+      ) : null}
     </div>
   );
 }

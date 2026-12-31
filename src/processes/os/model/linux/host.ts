@@ -20,7 +20,8 @@ export async function readHostTree(files: FileService) {
       if (node.type === "directory") {
         tree.set(path, { type: "dir", id: node.id, version: 0 });
         await walk(node.id, `${path}/`);
-      } else {
+      } else if (!node.binary) {
+        // Linux only takes text.
         tree.set(path, { type: "file", id: node.id, version: node.version });
       }
     }
