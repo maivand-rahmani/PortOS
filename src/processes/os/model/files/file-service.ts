@@ -110,6 +110,35 @@ function buildDirectory(parentId: string, name: string): DirectoryNode {
 const textContent = (nodeId: string, data: string) =>
   ({ nodeId, data, encoding: "utf-8", checksum: "" }) as const;
 
+const MAX_TEXT_IMPORT = 2 * 1024 * 1024;
+
+/** The text of a blob, or null when it isn't short, valid UTF-8 without zero bytes. */
+async function asText(blob: Blob) {
+  if (blob.size > MAX_TEXT_IMPORT) {
+    return null;
+  }
+
+  try {
+    const text = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(await blob.arrayBuffer());
+
+    return text.includes("\0") ? null : text;
+  } catch {
+    return null;
+  }
+}
+
+async function toBase64(blob: Blob) {
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  let binary = "";
+
+  // In pieces: a call can only take so many arguments.
+  for (let start = 0; start < bytes.length; start += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(start, start + 0x8000));
+  }
+
+  return btoa(binary);
+}
+
 /**
  * The only writer of PortOS files. Every change reads the current tree and writes inside
  * one transaction, so two tabs or two apps can't overwrite each other's decisions.
@@ -169,6 +198,7 @@ export function createFileService(storage: FsStorage, channel: ChangeChannel | n
       updatedAt: new Date().toISOString(),
     };
 
+    delete next.binary;
     await tx.putNode(next);
     await tx.putContent(textContent(node.id, text));
 
@@ -244,7 +274,7 @@ export function createFileService(storage: FsStorage, channel: ChangeChannel | n
     if (source.type === "file") {
       const content = await tx.content(source.id);
 
-      await tx.putContent(textContent(named.id, content?.data ?? ""));
+      await tx.putContent(content ? { ...content, nodeId: named.id } : textContent(named.id, ""));
     } else {
       for (const child of tree.list(source.id)) {
         await copyInto(tree, tx, child, named.id, child.name);
@@ -308,10 +338,53 @@ export function createFileService(storage: FsStorage, channel: ChangeChannel | n
           throw new FsError("is-a-directory", `${node.name} is a folder.`);
         }
 
-        const content = await tx.content(id);
+        const content = (await tx.content(id))?.data ?? "";
 
-        return { node, content: content?.data ?? "", trashed: tree.isInside(id, DIR_IDS.trash) };
+        if (typeof content !== "string") {
+          throw new FsError("invalid", `${node.name} isn't a text file.`);
+        }
+
+        return { node, content, trashed: tree.isInside(id, DIR_IDS.trash) };
       }),
+
+    /** The bytes of any file. */
+    readBlob: (id: string) =>
+      read(async (tree, tx) => {
+        const node = tree.require(id);
+
+        if (node.type !== "file") {
+          throw new FsError("is-a-directory", `${node.name} is a folder.`);
+        }
+
+        const data = (await tx.content(id))?.data ?? "";
+
+        return { node, blob: new Blob([data], { type: node.mimeType }) };
+      }),
+
+    /** Adds a file from outside. Short UTF-8 text is kept as text, so it can be edited. */
+    importFile: async (parentId: string, name: string, data: Blob, onConflict: ConflictPolicy = "error") => {
+      // Read before the transaction: it closes if it waits for anything else.
+      const text = await asText(data);
+
+      return mutate(async (tree, tx) => {
+        assertParent(tree, parentId);
+
+        const node: FileNode = {
+          ...buildFile(parentId, claimName(tree, parentId, name, onConflict), text ?? ""),
+          ...(text === null ? { size: data.size, binary: true } : {}),
+        };
+
+        await tx.putNode(node);
+        await tx.putContent(
+          text === null ? { nodeId: node.id, data, encoding: "binary", checksum: "" } : textContent(node.id, text),
+        );
+
+        return {
+          value: node,
+          change: { type: "created", ids: [node.id], paths: [`${tree.pathOf(parentId)}/${node.name}`] },
+        };
+      });
+    },
 
     createFile: (parentId: string, name: string, text = "", onConflict: ConflictPolicy = "error") =>
       mutate(async (tree, tx) => {
@@ -413,6 +486,10 @@ export function createFileService(storage: FsStorage, channel: ChangeChannel | n
         }
 
         const before = options.append ? ((await tx.content(existing.id))?.data ?? "") : "";
+
+        if (typeof before !== "string") {
+          throw new FsError("invalid", `${existing.name} isn't a text file.`);
+        }
 
         return writeExisting(tree, tx, existing, before + text);
       }),
@@ -541,8 +618,9 @@ export function createFileService(storage: FsStorage, channel: ChangeChannel | n
     setMeta: (key: string, value: unknown) =>
       mutate(async (_tree, tx) => ({ value: await tx.putMeta(key, value) })),
 
-    exportAll: () =>
-      read(async (tree, tx) => {
+    /** Everything, as plain data: bytes are written out in base64. */
+    exportAll: async () => {
+      const all = await read(async (tree, tx) => {
         const nodes = [...tree.byId.values()];
         const contents = [];
 
@@ -552,8 +630,20 @@ export function createFileService(storage: FsStorage, channel: ChangeChannel | n
           }
         }
 
-        return { nodes, contents: contents.filter(Boolean) };
-      }),
+        return { nodes, contents: contents.filter((content) => content !== undefined) };
+      });
+
+      return {
+        nodes: all.nodes,
+        contents: await Promise.all(
+          all.contents.map(async (content) =>
+            typeof content.data === "string"
+              ? content
+              : { ...content, data: await toBase64(content.data), encoding: "base64" },
+          ),
+        ),
+      };
+    },
 
     clearAll: () =>
       mutate(async (_tree, tx) => {

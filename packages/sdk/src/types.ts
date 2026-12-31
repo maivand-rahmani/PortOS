@@ -20,6 +20,8 @@ export type FileNode = NodeBase & {
   mimeType: string;
   size: number;
   version: number;
+  /** Holds bytes, not text: read it with `readBlob`. */
+  binary?: boolean;
 };
 
 export type DirectoryNode = NodeBase & { type: "directory" };
@@ -47,6 +49,10 @@ export type PortosFiles = {
   createFile: (parentId: string, name: string, text?: string, onConflict?: ConflictPolicy) => Promise<FileNode>;
   createDirectory: (parentId: string, name: string, onConflict?: ConflictPolicy) => Promise<DirectoryNode>;
   ensureDirectory: (path: string) => Promise<DirectoryNode>;
+  /** Stores any bytes: a photo, a video, an archive. Short UTF-8 text stays editable text. */
+  importFile: (parentId: string, name: string, data: Blob, onConflict?: ConflictPolicy) => Promise<FileNode>;
+  /** The bytes of any file, text or not. */
+  readBlob: (id: string) => Promise<{ node: FileNode; blob: Blob }>;
   write: (id: string, text: string, options?: { expectedVersion?: number }) => Promise<FileNode>;
   writeFileIn: (parentId: string, name: string, text: string, options?: { append?: boolean }) => Promise<FileNode>;
   trash: (id: string) => Promise<unknown>;

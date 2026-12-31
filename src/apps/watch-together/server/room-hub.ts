@@ -1,14 +1,33 @@
 /** Every live room, held in this process, and who listens to each. */
 import {
+  MAX_MESSAGE_LENGTH,
   PING_MS,
+  REACTIONS,
+  ROOM_CODE_ALPHABET,
+  ROOM_CODE_LENGTH,
   type Membership,
   type RoomFailure,
   type RoomReply,
   type RoomRequest,
   type RoomSnapshot,
 } from "../model/protocol";
-import { isVideoId } from "../model/youtube-link";
-import { arrive, control, createRoom, createViewer, leave, MAX_VIEWERS, report, settle, toSnapshot, type Room } from "./rooms";
+import { cleanMedia, isMedia } from "../model/media";
+import {
+  addToQueue,
+  arrive,
+  control,
+  createRoom,
+  createViewer,
+  leave,
+  MAX_VIEWERS,
+  removeFromQueue,
+  rename,
+  report,
+  say,
+  settle,
+  toSnapshot,
+  type Room,
+} from "./rooms";
 
 /** A room nobody has spoken to for this long is deleted. */
 const ROOM_TTL_MS = 6 * 60 * 60_000;
@@ -28,6 +47,10 @@ export class RoomError extends Error {
 }
 
 const randomId = (length: number) => crypto.randomUUID().replaceAll("-", "").slice(0, length);
+
+/** A code short enough to read out or type on a phone. */
+const roomCode = () =>
+  Array.from(crypto.getRandomValues(new Uint8Array(ROOM_CODE_LENGTH)), (byte) => ROOM_CODE_ALPHABET[byte % ROOM_CODE_ALPHABET.length]).join("");
 
 const cleanName = (name: unknown, fallback: string) =>
   (typeof name === "string" ? name.trim().slice(0, 24) : "") || fallback;
@@ -81,8 +104,8 @@ export function createRoomHub(now: () => number = Date.now) {
 
     switch (request.type) {
       case "create": {
-        if (!isVideoId(request.videoId)) {
-          throw new RoomError("invalid", "That isn't a YouTube video.");
+        if (!isMedia(request.media)) {
+          throw new RoomError("invalid", "That isn't something Couch can play.");
         }
 
         if (rooms.size >= MAX_ROOMS) {
@@ -90,7 +113,13 @@ export function createRoomHub(now: () => number = Date.now) {
         }
 
         const host = createViewer(randomId(10), randomId(32), cleanName(request.name, "Host"), at);
-        const room = createRoom(randomId(12), request.videoId, host);
+        let code = roomCode();
+
+        while (rooms.has(code)) {
+          code = roomCode();
+        }
+
+        const room = createRoom(code, cleanMedia(request.media), host);
 
         rooms.set(room.id, { room, touchedAt: at, listeners: new Set(), published: fingerprint(toSnapshot(room, at)) });
 
@@ -120,13 +149,18 @@ export function createRoomHub(now: () => number = Date.now) {
           throw new RoomError("invalid", "Unknown video status.");
         }
 
-        return commit(entry, report(entry.room, request.viewerId, request.ready === true, request.video, at));
+        return commit(
+          entry,
+          report(entry.room, request.viewerId, request.ready === true, request.video, at, request.away === true),
+        );
       }
       case "control": {
         const entry = authorize(request);
         const { command } = request;
 
-        if (request.viewerId !== entry.room.hostId) {
+        const isHost = request.viewerId === entry.room.hostId;
+
+        if (!isHost && (!entry.room.sharedControl || command?.type === "share")) {
           throw new RoomError("forbidden", "Only the host controls playback.");
         }
 
@@ -134,15 +168,52 @@ export function createRoomHub(now: () => number = Date.now) {
           (command.type === "seek" || (command.type === "pause" && command.position !== undefined)) &&
           !Number.isFinite(command.position);
 
-        if (!["play", "pause", "seek", "skip", "load"].includes(command.type) || badPosition) {
+        if (!["play", "pause", "seek", "skip", "load", "next", "share"].includes(command.type) || badPosition) {
           throw new RoomError("invalid", "Unknown command.");
         }
 
-        if (command.type === "load" && !isVideoId(command.videoId)) {
-          throw new RoomError("invalid", "That isn't a YouTube video.");
+        if (command.type === "load" && !isMedia(command.media)) {
+          throw new RoomError("invalid", "That isn't something Couch can play.");
         }
 
-        return commit(entry, control(entry.room, command, at));
+        const clean = command.type === "load" ? { ...command, media: cleanMedia(command.media) } : command;
+
+        return commit(entry, control(entry.room, clean, at));
+      }
+      case "say": {
+        const entry = authorize(request);
+        const text = typeof request.text === "string" ? request.text.trim().slice(0, MAX_MESSAGE_LENGTH) : "";
+        const reaction = request.kind === "reaction";
+
+        if (!text || (reaction && !(REACTIONS as readonly string[]).includes(text))) {
+          throw new RoomError("invalid", "Nothing to say.");
+        }
+
+        return commit(entry, say(entry.room, request.viewerId, reaction ? "reaction" : "text", text, at));
+      }
+      case "queue": {
+        const entry = authorize(request);
+        let next = entry.room;
+
+        if (request.add !== undefined) {
+          if (!isMedia(request.add)) {
+            throw new RoomError("invalid", "That isn't something Couch can play.");
+          }
+
+          next = addToQueue(next, request.viewerId, cleanMedia(request.add));
+        }
+
+        if (typeof request.remove === "number") {
+          next = removeFromQueue(next, request.viewerId, request.remove);
+        }
+
+        return commit(entry, next);
+      }
+      case "rename": {
+        const entry = authorize(request);
+        const current = entry.room.viewers.find((viewer) => viewer.id === request.viewerId)!.name;
+
+        return commit(entry, rename(entry.room, request.viewerId, cleanName(request.name, current)));
       }
       case "leave": {
         const entry = authorize(request);
