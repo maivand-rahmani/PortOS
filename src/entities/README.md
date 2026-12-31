@@ -11,3 +11,4 @@ Core domain building blocks for PortOS.
 - `file-system.ts`: virtual file system node types, content storage, path types, MIME mapping, search result types, and clipboard types.
 
 Entities define the nouns of the system that features and widgets build on top of.
+- `app-server.ts`: what an app answers on the server.

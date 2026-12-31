@@ -7,7 +7,7 @@ export function StopwatchView({ stopwatch }: { stopwatch: ReturnType<typeof useS
 
   return (
     <div className="flex h-full flex-col items-center gap-4 p-5">
-      <p className="text-[72px] font-extralight tabular-nums">{formatStopwatch(elapsed)}</p>
+      <p className="text-[72px] @max-sm:text-[56px] font-extralight tabular-nums">{formatStopwatch(elapsed)}</p>
       <div className="flex w-full max-w-[360px] justify-between">
         <RoundButton disabled={!isRunning && elapsed === 0} onClick={stopwatch.lapOrReset}>
           {isRunning || elapsed === 0 ? "Lap" : "Reset"}

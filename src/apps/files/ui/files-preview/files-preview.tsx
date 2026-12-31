@@ -44,7 +44,7 @@ export function FilesPreview({ node, onClose, readContent }: FilesPreviewProps) 
   }, [canPreview, node.id, readContent]);
 
   return (
-    <div className="flex h-full w-64 shrink-0 flex-col border-l border-files-border bg-files-sidebar-bg">
+    <div className="flex h-full w-64 shrink-0 flex-col border-l border-files-border bg-files-sidebar-bg @max-xl:absolute @max-xl:inset-0 @max-xl:z-20 @max-xl:w-full">
       {/* Header */}
       <div className="flex items-center justify-between border-b border-files-border px-3 py-2">
         <span className="text-[12px] font-medium text-files-text">
@@ -53,7 +53,8 @@ export function FilesPreview({ node, onClose, readContent }: FilesPreviewProps) 
         <button
           type="button"
           onClick={onClose}
-          className="flex h-5 w-5 items-center justify-center rounded text-files-text-secondary hover:bg-files-hover hover:text-files-text"
+          aria-label="Close preview"
+          className="flex h-5 w-5 items-center justify-center rounded pointer-coarse:h-11 pointer-coarse:w-11 text-files-text-secondary hover:bg-files-hover hover:text-files-text"
         >
           <X className="h-3.5 w-3.5" />
         </button>

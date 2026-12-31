@@ -1,10 +1,11 @@
 import { Folder, Hash, Pin } from "lucide-react";
 
+import { cn } from "@/shared/lib";
 import { Sidebar, SidebarItem, SidebarSection } from "@/shared/ui/mac";
 
 import type { useNotesApp } from "../model/use-notes-app";
 
-export function NotesSidebar({ app }: { app: ReturnType<typeof useNotesApp> }) {
+export function NotesSidebar({ app, className }: { app: ReturnType<typeof useNotesApp>; className?: string }) {
   const views = [
     { id: "all", label: "All Notes", count: app.notes.length, icon: <Folder className="h-4 w-4" /> },
     { id: "pinned", label: "Pinned", count: app.pinnedCount, icon: <Pin className="h-4 w-4" /> },
@@ -12,7 +13,7 @@ export function NotesSidebar({ app }: { app: ReturnType<typeof useNotesApp> }) {
   ] as const;
 
   return (
-    <Sidebar className="w-[170px]">
+    <Sidebar strip className={cn("w-[170px]", className)}>
       <SidebarSection>
         {views.map((view) => (
           <SidebarItem

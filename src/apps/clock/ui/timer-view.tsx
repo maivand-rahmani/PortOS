@@ -24,7 +24,7 @@ function DurationInput({ label, value, max, onChange }: { label: string; value: 
 
 export function TimerView({ timer }: { timer: ReturnType<typeof useTimer> }) {
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-8 p-5">
+    <div className="flex min-h-full flex-col items-center justify-center gap-8 p-5 @max-xl:gap-5">
       {timer.isSet ? (
         <div className="relative flex h-56 w-56 shrink-0 items-center justify-center">
           <svg viewBox="0 0 100 100" className="absolute inset-0 -rotate-90" aria-hidden="true">

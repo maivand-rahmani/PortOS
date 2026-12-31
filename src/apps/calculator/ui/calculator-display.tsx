@@ -13,7 +13,7 @@ export function CalculatorDisplay({ expression, error }: CalculatorDisplayProps)
       {error ? <p className="text-[12px] text-[#ff9f0a]">{error}</p> : null}
       <p
         className={cn(
-          "overflow-hidden text-ellipsis whitespace-nowrap font-light [direction:rtl]",
+          "overflow-hidden text-ellipsis whitespace-nowrap font-light [direction:rtl] landscape:phone:!text-[22px]",
           shown.length > 9 ? "text-[28px]" : "text-[48px]",
         )}
       >

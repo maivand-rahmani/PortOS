@@ -6,5 +6,5 @@ The Apps panel opened from the Dock: every installed app in a searchable grid.
 - `apps-icon.tsx`: its Dock artwork.
 - `index.ts`: public exports.
 - `app-tile.tsx`: one icon and name in the grid.
-- `app-categories.ts`: which filter chip each app belongs to.
+- Filter chips come from each app's `category`.
 - `use-recent-apps.ts`: remembers the last apps in front, shown above the grid.

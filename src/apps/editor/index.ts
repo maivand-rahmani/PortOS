@@ -12,6 +12,8 @@ export const editorAppConfig = defineApp({
     "Document editor with support for plain text, Markdown, JSON, and code files.",
   icon: EditorIcon,
   tint: "#7c3aed",
+  category: "Productivity",
+  order: 30,
   window: {
     width: 860,
     height: 580,

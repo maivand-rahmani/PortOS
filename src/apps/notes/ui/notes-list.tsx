@@ -7,9 +7,20 @@ import { groupNotes } from "../model/notes-groups";
 import { buildNoteExcerpt, formatNoteDate } from "../model/notes-storage";
 import type { useNotesApp } from "../model/use-notes-app";
 
-export function NotesList({ app }: { app: ReturnType<typeof useNotesApp> }) {
+type NotesListProps = {
+  app: ReturnType<typeof useNotesApp>;
+  onOpen: () => void;
+  className?: string;
+};
+
+export function NotesList({ app, onOpen, className }: NotesListProps) {
   return (
-    <div className="flex w-[230px] shrink-0 flex-col border-r border-mac-separator">
+    <div
+      className={cn(
+        "flex w-[230px] shrink-0 flex-col border-r border-mac-separator @max-xl:min-h-0 @max-xl:w-full @max-xl:flex-1 @max-xl:border-r-0",
+        className,
+      )}
+    >
       <Toolbar className="bg-mac-content">
         <SearchField
           className="w-full"
@@ -30,7 +41,10 @@ export function NotesList({ app }: { app: ReturnType<typeof useNotesApp> }) {
                   key={note.id}
                   type="button"
                   aria-current={note.id === app.activeNote?.id || undefined}
-                  onClick={() => app.setActiveNoteId(note.id)}
+                  onClick={() => {
+                    app.setActiveNoteId(note.id);
+                    onOpen();
+                  }}
                   className={cn(
                     "block w-full rounded-lg px-3 py-2 text-left",
                     note.id === app.activeNote?.id && "bg-[#ffd60a]/40",

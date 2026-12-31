@@ -10,6 +10,8 @@ export const calculatorAppConfig = defineApp({
   description: "Calculator with history.",
   icon: CalculatorIcon,
   tint: "#f97316",
+  category: "Utilities",
+  order: 50,
   window: {
     width: 260,
     height: 450,

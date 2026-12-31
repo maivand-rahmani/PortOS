@@ -8,6 +8,8 @@ export const notesAppConfig = defineApp({
   description: "Notes with tags, pinning, and checklists, saved as files.",
   icon: NotesIcon,
   tint: "#facc15",
+  category: "Productivity",
+  order: 20,
   window: {
     width: 880,
     height: 560,

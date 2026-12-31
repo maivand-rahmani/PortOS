@@ -2,12 +2,26 @@
 
 import "@xterm/xterm/css/xterm.css";
 
-import { useLinuxStatus } from "@/processes/os/sdk";
+import { useDevice, useLinuxStatus } from "@/processes/os/sdk";
 
 import { useLinuxConsole } from "../model/use-linux-console";
+import { TerminalKeys } from "./terminal-keys";
+
+const KEYS = [
+  ["esc", "Escape", "\u001b"],
+  ["tab", "Tab", "\t"],
+  ["^C", "Control C", "\u0003"],
+  ["^D", "Control D", "\u0004"],
+  ["↑", "Up", "\u001b[A"],
+  ["↓", "Down", "\u001b[B"],
+  ["←", "Left", "\u001b[D"],
+  ["→", "Right", "\u001b[C"],
+  ["|", "Pipe", "|"],
+] as const;
 
 export function LinuxConsole({ windowId, visible }: { windowId: string; visible: boolean }) {
-  const { screenRef, full } = useLinuxConsole(windowId, visible);
+  const { screenRef, full, type } = useLinuxConsole(windowId, visible);
+  const { isTouch } = useDevice();
   const phase = useLinuxStatus((status) => status.phase);
   const step = useLinuxStatus((status) => status.step);
   const issues = useLinuxStatus((status) => status.issues);
@@ -34,6 +48,7 @@ export function LinuxConsole({ windowId, visible }: { windowId: string; visible:
       <div className="min-h-0 flex-1 px-2 py-1">
         <div ref={screenRef} className="h-full overflow-hidden" />
       </div>
+      {isTouch ? <TerminalKeys keys={KEYS.map(([label, name, text]) => ({ label, name, press: () => type(text) }))} /> : null}
     </div>
   );
 }

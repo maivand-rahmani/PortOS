@@ -74,7 +74,7 @@ export function EditorStatus({
       }}
     >
       {/* File path */}
-      <div className="flex items-center gap-1 min-w-0">
+      <div className="flex items-center gap-1 min-w-0 @max-xl:hidden">
         <FileText size={10} className="shrink-0" />
         <span className="truncate max-w-[200px]">{filePath}</span>
       </div>
@@ -93,8 +93,8 @@ export function EditorStatus({
         <Type size={10} />
         <span>{wordCount} words</span>
       </div>
-      <span>{lineCount} lines</span>
-      <span>{charCount} chars</span>
+      <span className="@max-xl:hidden">{lineCount} lines</span>
+      <span className="@max-xl:hidden">{charCount} chars</span>
 
       {/* JSON validation status */}
       {mode === "json" && jsonValid && (

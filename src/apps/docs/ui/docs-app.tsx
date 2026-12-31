@@ -5,11 +5,17 @@ import { FileText } from "lucide-react";
 
 import type { AppComponentProps } from "@/entities/app";
 import type { DocsDocument } from "@/shared/lib/app-data/docs";
-import { Sidebar, SidebarItem, SidebarSection, Toolbar, ToolbarTitle } from "@/shared/ui/mac";
+import { useBackHandler } from "@/processes/os/sdk";
+import { cn } from "@/shared/lib";
+import { BackButton, Sidebar, SidebarItem, SidebarSection, Toolbar, ToolbarTitle } from "@/shared/ui/mac";
 
 import { DocsMarkdown } from "./docs-markdown";
 
-export function DocsApp(_props: AppComponentProps) {
+export function DocsApp({ windowId }: AppComponentProps) {
+  /** Narrow windows show the list or one document, not both. */
+  const [opened, setOpened] = useState(false);
+
+  useBackHandler(windowId, opened, () => setOpened(false));
   const [documents, setDocuments] = useState<DocsDocument[] | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [error, setError] = useState(false);
@@ -46,14 +52,17 @@ export function DocsApp(_props: AppComponentProps) {
 
   return (
     <div className="flex h-full">
-      <Sidebar className="w-[220px]">
+      <Sidebar className={cn("w-[220px] @max-xl:w-full", opened && "@max-xl:hidden")}>
         <SidebarSection title="Documents">
           {documents?.map((document) => (
             <SidebarItem
               key={document.id}
               icon={<FileText className="h-4 w-4" />}
               selected={document.id === active?.id}
-              onClick={() => setActiveId(document.id)}
+              onClick={() => {
+                setActiveId(document.id);
+                setOpened(true);
+              }}
               title={document.path}
             >
               {document.title}
@@ -65,7 +74,11 @@ export function DocsApp(_props: AppComponentProps) {
             <SidebarItem
               key={heading.id}
               className={heading.level > 1 ? "pl-5" : undefined}
-              onClick={() => document.getElementById(heading.id)?.scrollIntoView({ block: "start" })}
+              onClick={() => {
+                setOpened(true);
+                // After the page is on screen: a hidden one cannot scroll.
+                requestAnimationFrame(() => document.getElementById(heading.id)?.scrollIntoView({ block: "start" }));
+              }}
             >
               {heading.title}
             </SidebarItem>
@@ -73,11 +86,12 @@ export function DocsApp(_props: AppComponentProps) {
         </SidebarSection>
       </Sidebar>
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className={cn("flex min-w-0 flex-1 flex-col", !opened && "@max-xl:hidden")}>
         <Toolbar>
+          <BackButton label="Docs" onClick={() => setOpened(false)} />
           <ToolbarTitle title={active?.title ?? "Docs"} subtitle={active?.path} />
         </Toolbar>
-        <article className="min-h-0 flex-1 select-text overflow-auto px-8 py-5 text-[13px] leading-[1.6]">
+        <article className="min-h-0 flex-1 select-text overflow-auto px-8 py-5 @max-xl:px-4 text-[13px] leading-[1.6]">
           {active ? (
             <DocsMarkdown content={active.content} />
           ) : (

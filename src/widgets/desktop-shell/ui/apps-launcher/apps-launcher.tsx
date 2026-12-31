@@ -7,7 +7,6 @@ import type { AppConfig } from "@/entities/app";
 import { cn } from "@/shared/lib";
 import { GlassBackdrop } from "@/shared/ui/glass";
 
-import { categoryOf } from "./app-categories";
 import { AppTile } from "./app-tile";
 
 type AppsLauncherProps = {
@@ -17,6 +16,8 @@ type AppsLauncherProps = {
   onClose: () => void;
 };
 
+const categoryOf = (app: AppConfig) => app.category ?? "Other";
+
 const GRID = "grid grid-cols-[repeat(auto-fill,minmax(104px,1fr))] content-start gap-1";
 
 /** Every installed app: search, category chips, recent ones first, then A to Z. */
@@ -24,9 +25,9 @@ export function AppsLauncher({ apps, recentAppIds, onOpenApp, onClose }: AppsLau
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string | null>(null);
   const needle = query.trim().toLowerCase();
-  const categories = [...new Set(apps.map((app) => categoryOf(app.id)))].sort();
+  const categories = [...new Set(apps.map(categoryOf))].sort();
   const matches = apps
-    .filter((app) => !category || categoryOf(app.id) === category)
+    .filter((app) => !category || categoryOf(app) === category)
     .filter((app) => `${app.name} ${app.description}`.toLowerCase().includes(needle))
     .sort((left, right) => left.name.localeCompare(right.name));
   const recent =

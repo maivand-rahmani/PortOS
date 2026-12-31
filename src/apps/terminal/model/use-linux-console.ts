@@ -3,11 +3,12 @@ import { FitAddon } from "@xterm/addon-fit";
 import { Terminal } from "@xterm/xterm";
 import { useEffect, useRef, useState } from "react";
 
-import { attachLinuxConsole, useIsActiveWindow } from "@/processes/os/sdk";
+import { attachLinuxConsole, useIsActiveWindow, type LinuxConsole } from "@/processes/os/sdk";
 
 export function useLinuxConsole(windowId: string, visible: boolean) {
   const screenRef = useRef<HTMLDivElement | null>(null);
   const terminalRef = useRef<Terminal | null>(null);
+  const consoleRef = useRef<LinuxConsole | null>(null);
   /** All of Linux's terminals are in use by other windows. */
   const [full, setFull] = useState(false);
   const isActive = useIsActiveWindow(windowId);
@@ -40,6 +41,7 @@ export function useLinuxConsole(windowId: string, visible: boolean) {
     terminal.onData((data) => console?.type(data));
     observer.observe(screen);
     terminalRef.current = terminal;
+    consoleRef.current = console;
     setFull(!console);
 
     return () => {
@@ -55,5 +57,7 @@ export function useLinuxConsole(windowId: string, visible: boolean) {
     }
   }, [isActive, visible]);
 
-  return { screenRef, full };
+  const type = (text: string) => consoleRef.current?.type(text);
+
+  return { screenRef, full, type };
 }

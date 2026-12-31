@@ -11,3 +11,4 @@ Static assets that Next.js serves from the site root.
 - `window.svg`: generic window icon placeholder.
 
 Use this folder for shared static assets that do not belong to a single app module.
+- `icons/`: icons for installing PortOS on a phone.

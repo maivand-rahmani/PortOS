@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 import {
   Clipboard,
@@ -69,26 +70,37 @@ export function FilesContextMenu({
       }
     };
 
-    window.addEventListener("mousedown", handleClick);
+    // Not mousedown: a finger lifting after touch and hold sends one, and would close the menu.
+    window.addEventListener("pointerdown", handleClick);
     window.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      window.removeEventListener("mousedown", handleClick);
+      window.removeEventListener("pointerdown", handleClick);
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [onClose]);
 
-  // Adjust position if menu would overflow viewport
-  const adjustedStyle = {
-    top: y,
-    left: x,
-  };
+  const [position, setPosition] = useState({ top: y, left: x });
 
-  return (
+  // Kept on screen. A phone shows it as a sheet at the bottom instead.
+  useLayoutEffect(() => {
+    const menu = menuRef.current;
+
+    if (menu) {
+      setPosition({
+        top: Math.max(8, Math.min(y, window.innerHeight - menu.offsetHeight - 8)),
+        left: Math.max(8, Math.min(x, window.innerWidth - menu.offsetWidth - 8)),
+      });
+    }
+  }, [x, y]);
+
+  // Outside the window, so that neither its edges nor its animation move the menu.
+  return createPortal(
     <div
       ref={menuRef}
-      className="fixed z-50 min-w-[180px] rounded-lg border border-files-border bg-mac-menu p-1 shadow-xl backdrop-blur-2xl"
-      style={adjustedStyle}
+      className="fixed z-[10000] min-w-[180px] rounded-lg border border-files-border bg-mac-menu p-1 text-files-text shadow-xl backdrop-blur-2xl phone:!inset-x-2 phone:!top-auto phone:!bottom-[max(0.5rem,env(safe-area-inset-bottom))] phone:rounded-2xl"
+      style={position}
+      onContextMenu={(event) => event.preventDefault()}
     >
       {nodeId ? (
         <>
@@ -210,7 +222,8 @@ export function FilesContextMenu({
           )}
         </>
       )}
-    </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -232,7 +245,7 @@ function MenuItem({
       type="button"
       onClick={onClick}
       className={cn(
-        "flex w-full items-center gap-2 px-3 py-1.5 text-left text-[12px] transition-colors",
+        "flex w-full items-center gap-2 px-3 py-1.5 text-left text-[12px] transition-colors pointer-coarse:py-3 pointer-coarse:text-[16px]",
         destructive
           ? "text-red-600 hover:bg-red-50"
           : "text-files-text hover:bg-files-hover",

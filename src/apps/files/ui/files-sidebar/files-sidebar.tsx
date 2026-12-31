@@ -33,7 +33,7 @@ const ROOT_ICONS: Record<string, LucideIcon> = {
 
 export function FilesSidebar({ roots, currentDirId, onNavigate, isRecents, onShowRecents }: FilesSidebarProps) {
   return (
-    <Sidebar className="w-[180px]">
+    <Sidebar strip className="w-[180px]">
       <SidebarSection>
         <SidebarItem icon={<Clock3 className="h-4 w-4" />} selected={isRecents} onClick={onShowRecents}>
           Recents

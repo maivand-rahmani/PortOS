@@ -16,7 +16,10 @@ export function Toolbar({ children, className, inset = false }: ToolbarProps) {
       data-window-drag
       className={cn(
         "flex h-[52px] shrink-0 select-none items-center gap-2 bg-mac-content px-3",
-        inset && "pl-[84px]",
+        // In a narrow window the controls wrap onto a second line instead of being cut off.
+        "@max-xl:h-auto @max-xl:min-h-[52px] @max-xl:flex-wrap @max-xl:py-1",
+        // A phone has no window buttons to leave room for.
+        inset && "pl-[84px] phone:pl-3",
         className,
       )}
     >
@@ -27,7 +30,7 @@ export function Toolbar({ children, className, inset = false }: ToolbarProps) {
 
 export function ToolbarTitle({ title, subtitle }: { title: string; subtitle?: string }) {
   return (
-    <div data-window-drag className="min-w-0 flex-1">
+    <div data-window-drag className="min-w-0 flex-1 @max-xl:min-w-[40%]">
       <div className="pointer-events-none truncate text-[13px] font-semibold leading-tight text-mac-label">
         {title}
       </div>

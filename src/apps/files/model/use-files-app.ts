@@ -337,7 +337,8 @@ export function useFilesApp(windowId: string) {
 
   const handleItemPointerDown = useCallback(
     (nodeId: string, event: React.PointerEvent) => {
-      if (event.button !== 0) {
+      // A finger that moves is scrolling, not dragging a file.
+      if (event.button !== 0 || event.pointerType === "touch") {
         return;
       }
 

@@ -68,7 +68,7 @@ export function FilesGrid({
       onClick={handleBgClick}
       onContextMenu={handleBgContextMenu}
     >
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(100px,1fr))] content-start gap-x-1 gap-y-4">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(92px,1fr))] content-start gap-x-1 gap-y-4">
         {nodes.map((node) => (
           <GridItem
             key={node.id}

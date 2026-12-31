@@ -9,6 +9,8 @@ export const terminalAppConfig = defineApp({
   description: "bash on the system's Linux, and the PortOS shell for apps and windows.",
   icon: TerminalIcon,
   tint: "#16a34a",
+  category: "Developer Tools",
+  order: 40,
   window: {
     width: 660,
     height: 430,

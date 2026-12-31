@@ -1,6 +1,7 @@
 /** An app's own window: what it restores, what it protects and what it is asked to show. */
 import { useCallback, useEffect, useRef } from "react";
 
+import { addBackHandler } from "../model/back";
 import { addCloseGuard, addWindowCleanup } from "../model/lifecycle";
 import { useOSStore } from "../model/store/store";
 
@@ -65,6 +66,20 @@ export function useCloseGuard(windowId: string, guard: () => boolean | Promise<b
   });
 
   useEffect(() => addCloseGuard(windowId, () => guardRef.current()), [windowId]);
+}
+
+/** While `active`, the phone's back gesture calls `onBack` instead of leaving the app. */
+export function useBackHandler(windowId: string, active: boolean, onBack: () => void) {
+  const backRef = useRef(onBack);
+
+  useEffect(() => {
+    backRef.current = onBack;
+  });
+
+  useEffect(
+    () => (active ? addBackHandler(windowId, () => backRef.current()) : undefined),
+    [windowId, active],
+  );
 }
 
 export const closeWindow = (windowId: string) => useOSStore.getState().closeWindow(windowId);

@@ -55,6 +55,7 @@ export type WindowSlice = Pick<
   | "updateWindowResize"
   | "endWindowResize"
   | "resizeWindowsToBounds"
+  | "showHome"
   | "closeWindow"
   | "requestCloseWindow"
   | "terminateProcess"
@@ -360,6 +361,8 @@ export const createWindowSlice: StateCreator<OSStore, [], [], WindowSlice> = (se
       ...nextWindowState,
     });
   },
+
+  showHome: () => set({ activeWindowId: null }),
 
   resizeWindowsToBounds: (bounds) => {
     const state = get();

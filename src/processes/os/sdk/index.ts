@@ -8,6 +8,7 @@ export * from "./files";
 export * from "./windows";
 export * from "./system";
 export * from "./linux";
+export * from "./device";
 export { defineApp } from "./define-app";
 export { shell, completeLine, HOME, type ShellSession } from "../model/shell";
 export type { AppCommand, CommandContext } from "@/entities/command";

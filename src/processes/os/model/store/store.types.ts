@@ -123,6 +123,8 @@ export type OSStore = AppRegistryState &
     updateWindowResize: (pointer: WindowPosition, bounds: DesktopBounds) => void;
     endWindowResize: () => void;
     resizeWindowsToBounds: (bounds: DesktopBounds) => void;
+    /** Leaves every window as it is and puts none of them in front (the phone's home screen). */
+    showHome: () => void;
     closeFullscreenSpace: (workspaceId: WorkspaceId) => void;
     terminateProcess: (processId: string) => void;
     // File system

@@ -226,6 +226,9 @@ Current in-progress runtime upgrade:
 - [x] Real Bash: Linux boots with PortOS inside the browser, is the default Terminal and has PortOS files mounted
 - [x] Startup screen that shows what is loading
 - [x] Apps can run Linux commands (`runInLinux`); the Editor runs shell scripts
+- [x] PortOS on phones: home screen, full-screen apps, app switcher, back gesture, installable
+- [x] App SDK (`@portos/sdk`): apps as npm packages from their own repositories
+- [ ] Publish `@portos/sdk` to npm and move the first app into its own repository
 - [ ] New concept feature (not decided)
 
 ---

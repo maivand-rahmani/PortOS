@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Copy, ListChecks, Pin, SquarePen, Trash2 } from "lucide-react";
 
-import { IconButton, Toolbar, ToolbarGroup } from "@/shared/ui/mac";
+import { cn } from "@/shared/lib";
+import { BackButton, IconButton, Toolbar, ToolbarGroup } from "@/shared/ui/mac";
 
 import { toggleChecklistLine } from "../model/notes-checklist";
 import { buildNoteChecklistProgress, formatNoteDate, type NoteItem } from "../model/notes-storage";
@@ -26,15 +27,29 @@ function TagsInput({ note, onChange }: { note: NoteItem; onChange: (tags: string
   );
 }
 
-export function NotesEditor({ app }: { app: ReturnType<typeof useNotesApp> }) {
+type NotesEditorProps = {
+  app: ReturnType<typeof useNotesApp>;
+  onOpen: () => void;
+  onBack: () => void;
+  className?: string;
+};
+
+export function NotesEditor({ app, onOpen, onBack, className }: NotesEditorProps) {
   const note = app.activeNote;
   const progress = note ? buildNoteChecklistProgress(note.body) : null;
 
   return (
-    <div className="flex min-w-0 flex-1 flex-col">
+    <div className={cn("flex min-h-0 min-w-0 flex-1 flex-col", className)}>
       <Toolbar className="justify-end bg-mac-content">
+        <BackButton label="Notes" onClick={onBack} />
         <ToolbarGroup className="mr-auto">
-          <IconButton label="New note" onClick={app.createNote}>
+          <IconButton
+            label="New note"
+            onClick={() => {
+              app.createNote();
+              onOpen();
+            }}
+          >
             <SquarePen className="h-4 w-4" />
           </IconButton>
         </ToolbarGroup>
@@ -60,7 +75,7 @@ export function NotesEditor({ app }: { app: ReturnType<typeof useNotesApp> }) {
       </Toolbar>
 
       {note ? (
-        <div key={note.id} className="flex min-h-0 flex-1 flex-col px-6 py-3">
+        <div key={note.id} className="flex min-h-0 flex-1 flex-col px-6 py-3 @max-xl:px-4">
           <p className="text-center text-[11px] text-mac-secondary">
             {formatNoteDate(note.updatedAt)}
             {progress ? ` · ${progress.completed} of ${progress.total} done` : ""}

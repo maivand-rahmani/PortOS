@@ -13,7 +13,8 @@ import {
 } from "lucide-react";
 
 import { cn } from "@/shared/lib";
-import { Sidebar, SidebarItem, SidebarSection, Toolbar, ToolbarTitle } from "@/shared/ui/mac";
+import { BackButton, Sidebar, SidebarItem, SidebarSection, Toolbar, ToolbarTitle } from "@/shared/ui/mac";
+import { useBackHandler, useDevice } from "@/processes/os/sdk";
 import type { AppComponentProps } from "@/entities/app";
 
 import { useSettingsApp } from "../model/use-settings-app";
@@ -37,8 +38,17 @@ const SECTIONS: Array<{ id: SectionId; label: string; icon: LucideIcon; tone: st
   { id: "storage", label: "Storage", icon: HardDrive, tone: "bg-[#8e8e93]" },
 ];
 
-export function SettingsApp({}: AppComponentProps) {
+/** A phone has no Dock and, usually, no keyboard. */
+const DESKTOP_ONLY: SectionId[] = ["dock", "shortcuts"];
+
+export function SettingsApp({ windowId }: AppComponentProps) {
   const [activeSection, setActiveSection] = useState<SectionId>("general");
+  /** Narrow windows show the list or one section, not both. */
+  const [opened, setOpened] = useState(false);
+  const { isPhone } = useDevice();
+  const sections = isPhone ? SECTIONS.filter((section) => !DESKTOP_ONLY.includes(section.id)) : SECTIONS;
+
+  useBackHandler(windowId, isPhone && opened, () => setOpened(false));
 
   const {
     osSettings,
@@ -63,10 +73,13 @@ export function SettingsApp({}: AppComponentProps) {
 
   return (
     <div className="flex h-full">
-      <Sidebar className="w-[210px]">
+      <Sidebar className={cn("w-[210px] @max-xl:w-full", opened && "@max-xl:hidden")}>
         <SidebarSection>
-          {SECTIONS.map(({ id, label, icon: Icon, tone }) => (
-            <SidebarItem key={id} selected={id === activeSection} onClick={() => setActiveSection(id)}>
+          {sections.map(({ id, label, icon: Icon, tone }) => (
+            <SidebarItem key={id} selected={id === activeSection} onClick={() => {
+              setActiveSection(id);
+              setOpened(true);
+            }}>
               <span className="flex items-center gap-2">
                 <span className={cn("flex h-5 w-5 items-center justify-center rounded-[5px] text-white in-data-window-inactive:grayscale", tone)}>
                   <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -78,11 +91,12 @@ export function SettingsApp({}: AppComponentProps) {
         </SidebarSection>
       </Sidebar>
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className={cn("flex min-w-0 flex-1 flex-col", !opened && "@max-xl:hidden")}>
         <Toolbar>
+          <BackButton label="Settings" onClick={() => setOpened(false)} />
           <ToolbarTitle title={active?.label ?? "Settings"} />
         </Toolbar>
-        <div className="min-h-0 flex-1 overflow-y-auto p-5">
+        <div className="min-h-0 flex-1 overflow-y-auto p-5 @max-xl:p-3">
             {activeSection === "wallpaper" && (
               <WallpaperSection
                 wallpaperId={wallpaperId}

@@ -8,6 +8,8 @@ export const systemInfoAppConfig = defineApp({
   description: "Running processes and open windows.",
   icon: SystemInfoIcon,
   tint: "#111111",
+  category: "Utilities",
+  order: 90,
   window: {
     width: 820,
     height: 540,

@@ -22,7 +22,7 @@ const TONES = {
 
 export function CalculatorKeypad({ onKey }: { onKey: (value: string) => void }) {
   return (
-    <div className="grid grid-cols-4 grid-rows-5 gap-2 px-2.5 pb-2.5 pt-1">
+    <div className="mx-auto grid w-full max-w-[420px] grid-cols-4 grid-rows-5 gap-2 px-2.5 pb-2.5 pt-1 landscape:phone:gap-1">
       {KEYS.map((key) => (
         <button
           key={key.value}
@@ -30,7 +30,7 @@ export function CalculatorKeypad({ onKey }: { onKey: (value: string) => void }) 
           tabIndex={-1}
           onClick={() => onKey(key.value)}
           className={cn(
-            "aspect-square w-full rounded-full text-[19px] text-white shadow-[inset_0_0.5px_0_rgba(255,255,255,0.28)] active:brightness-150",
+            "aspect-square w-full landscape:phone:aspect-auto landscape:phone:h-9 rounded-full text-[19px] text-white shadow-[inset_0_0.5px_0_rgba(255,255,255,0.28)] active:brightness-150",
             TONES[key.tone],
           )}
         >

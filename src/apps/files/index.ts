@@ -9,6 +9,8 @@ export const filesAppConfig = defineApp({
   description: "File manager with tree navigation, grid and list views, search, and file preview.",
   icon: FilesIcon,
   tint: "#2563eb",
+  category: "Utilities",
+  order: 10,
   window: {
     width: 820,
     height: 520,
