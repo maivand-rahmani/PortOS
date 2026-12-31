@@ -1,6 +1,5 @@
 /** Served at /api/apps/watch-together. Rooms live in this one process. */
-import type { AppServer } from "@/entities/app-server";
-
+import type { AppServer } from "../host";
 import { handleRoomRequest, handleRoomStream } from "./http";
 
 const server: AppServer = {

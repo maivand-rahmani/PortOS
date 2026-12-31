@@ -4,17 +4,17 @@ import WatchTogetherIcon from "./icon";
 
 export const watchTogetherAppConfig = defineApp({
   id: "watch-together",
-  name: "Watch Together",
-  description: "Watch a YouTube video in sync with friends.",
+  name: "Couch",
+  description: "Watch YouTube together with friends, in sync.",
   icon: WatchTogetherIcon,
-  tint: "#7c3aed",
+  tint: "#e8603c",
   category: "Entertainment",
   order: 70,
   window: {
-    width: 920,
-    height: 600,
-    minWidth: 640,
-    minHeight: 460,
+    width: 980,
+    height: 620,
+    minWidth: 360,
+    minHeight: 520,
     chrome: "unified",
   },
   load: async () => {

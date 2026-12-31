@@ -1,18 +1,27 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { LogOut, Share } from "lucide-react";
 
-import { Button, Toolbar, ToolbarTitle } from "@/shared/ui/mac";
+import { Button, IconButton, Toolbar, ToolbarTitle, cn } from "../host";
 
 import { inviteLink } from "../model/invite";
 import type { HostCommand, RoomSnapshot } from "../model/protocol";
 import type { RoomClient } from "../model/room-client";
+import { shareInvite } from "../model/share";
+import { positionAt } from "../model/sync";
 import { usePlayer } from "../model/use-player";
-import { PeopleList } from "./people-list";
+import { useShortcuts } from "../model/use-shortcuts";
+import { useTheater } from "../model/use-theater";
+import { useWakeLock } from "../model/use-wake-lock";
+import { JoinCard } from "./join-card";
 import { RoomStatus } from "./room-status";
+import { SidePanel } from "./side-panel";
+import { BUTTON, ICON_BUTTON } from "./styles";
 import { TransportBar } from "./transport-bar";
 
 type RoomScreenProps = {
+  windowId: string;
   client: RoomClient;
   room: RoomSnapshot;
   connected: boolean;
@@ -20,63 +29,135 @@ type RoomScreenProps = {
   onLeave: () => void;
 };
 
-export function RoomScreen({ client, room, connected, isHost, onLeave }: RoomScreenProps) {
-  const { mount, ...player } = usePlayer(client, room, isHost);
-  const [copied, setCopied] = useState(false);
+export function RoomScreen({ windowId, client, room, connected, isHost, onLeave }: RoomScreenProps) {
+  const canControl = isHost || room.sharedControl;
+  const { mount, ...player } = usePlayer(client, room, isHost, canControl);
+  const stage = useRef<HTMLDivElement>(null);
+  const theater = useTheater(stage);
+  const [invited, setInvited] = useState<string | null>(null);
   const [link, setLink] = useState<string | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
   const me = client.member.viewerId;
 
-  const command = (next: HostCommand) => {
+  useWakeLock();
+
+  // A complaint about the last tap clears itself.
+  useEffect(() => {
+    const timer = window.setTimeout(() => setFailed(null), 5000);
+
+    return () => window.clearTimeout(timer);
+  }, [failed]);
+
+  const run = (action: Promise<void>) => {
     setFailed(null);
-    void client.control(next).catch((error: Error) => setFailed(error.message));
+    void action.catch((error: Error) => setFailed(error.message));
+  };
+  const command = (next: HostCommand) => run(client.control(next));
+
+  const seek = (position: number) =>
+    command({ type: "seek", position: Math.min(Math.max(0, position), player.progress.duration || position) });
+  const jump = (by: number) => seek(positionAt(room.clock, client.serverNow()) + by);
+  const togglePlay = () => {
+    const playing = room.intent === "play";
+
+    if (!playing) {
+      player.prime();
+    }
+
+    command({ type: playing ? "pause" : "play" });
   };
 
-  const copyInvite = async () => {
-    const invite = inviteLink(window.location.origin, room.id);
+  useShortcuts(windowId, {
+    toggle: canControl ? togglePlay : undefined,
+    back: canControl ? () => jump(-10) : undefined,
+    forward: canControl ? () => jump(10) : undefined,
+    mute: player.toggleMute,
+    theater: theater.toggle,
+  });
 
-    try {
-      await navigator.clipboard.writeText(invite);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // No clipboard access: show the link to copy by hand.
-      setLink(invite);
+  const invite = async () => {
+    const result = await shareInvite(room.id);
+
+    if (result === "copied") {
+      setInvited("Copied");
+      window.setTimeout(() => setInvited(null), 2000);
+    } else if (result === "show") {
+      setLink(inviteLink(window.location.origin, room.id));
     }
   };
 
   return (
-    <div className="flex h-full flex-col bg-mac-content text-mac-label">
-      <Toolbar inset>
-        <ToolbarTitle title="Watch Together" subtitle={isHost ? "You’re hosting" : "You’re a guest"} />
-        <Button onClick={() => void copyInvite()}>{copied ? "Copied" : "Copy Invite Link"}</Button>
-        <Button onClick={onLeave}>Leave</Button>
-      </Toolbar>
+    <>
+      {theater.on ? null : (
+        <Toolbar inset>
+          <ToolbarTitle title={player.title || "Couch"} subtitle={`Room ${room.id.toUpperCase()}`} />
+          <Button variant="primary" className={BUTTON} onClick={() => void invite()}>
+            <Share className="h-3.5 w-3.5" aria-hidden="true" />
+            {invited ?? "Invite"}
+          </Button>
+          <IconButton label="Leave room" className={ICON_BUTTON} onClick={onLeave}>
+            <LogOut className="h-4 w-4" />
+          </IconButton>
+        </Toolbar>
+      )}
       {link ? (
         <input
           readOnly
           value={link}
           aria-label="Invite link"
           onFocus={(event) => event.target.select()}
-          className="mx-3 mb-2 h-7 rounded-md bg-mac-fill px-2 text-[12px]"
+          className="mx-3 mb-2 h-8 shrink-0 rounded-md bg-mac-fill px-2 text-[12px] pointer-coarse:text-base"
         />
       ) : null}
-      <div className="flex min-h-0 flex-1">
-        <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-h-0 flex-1 flex-col @2xl:flex-row">
+        <div
+          ref={stage}
+          className={cn(
+            "flex min-w-0 flex-col bg-mac-content",
+            theater.on ? "min-h-0 flex-1" : "shrink-0 @2xl:min-h-0 @2xl:flex-1 @2xl:shrink",
+          )}
+        >
+          <div
+            className={cn(
+              "relative bg-black",
+              theater.on ? "min-h-0 flex-1" : "aspect-video max-h-[45vh] w-full @2xl:aspect-auto @2xl:max-h-none @2xl:min-h-0 @2xl:flex-1",
+            )}
+          >
+            <div ref={mount} className="absolute inset-0 [&_iframe]:block [&_iframe]:h-full [&_iframe]:w-full" />
+          </div>
           <RoomStatus
             room={room}
             me={me}
             connected={connected}
-            isHost={isHost}
+            canControl={canControl}
             player={player}
             failed={failed}
             onCommand={command}
           />
-          <div ref={mount} className="min-h-0 flex-1 bg-black [&_iframe]:block [&_iframe]:h-full [&_iframe]:w-full" />
-          <TransportBar room={room} client={client} isHost={isHost} player={player} onCommand={command} />
+          {player.needsFile || (!player.ready && !player.blocked) ? (
+            <JoinCard
+              room={room}
+              me={me}
+              player={player}
+              onName={(name) => run(client.rename(name))}
+            />
+          ) : (
+            <TransportBar
+              room={room}
+              canControl={canControl}
+              player={player}
+              theater={theater}
+              onToggle={togglePlay}
+              onJump={jump}
+              onSeek={seek}
+              onNext={() => command({ type: "next" })}
+            />
+          )}
         </div>
-        <PeopleList room={room} me={me} />
+        {theater.on ? null : (
+          <SidePanel room={room} client={client} me={me} isHost={isHost} canControl={canControl} run={run} />
+        )}
       </div>
-    </div>
+    </>
   );
 }

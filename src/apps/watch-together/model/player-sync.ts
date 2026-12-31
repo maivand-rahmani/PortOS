@@ -4,7 +4,7 @@
  */
 import type { RoomSnapshot, VideoStatus } from "./protocol";
 import { DRIFT_PAUSED, DRIFT_PLAYING, positionAt } from "./sync";
-import { PLAYER_STATE, type YouTubePlayer } from "./youtube-player";
+import type { MediaPlayer } from "./players/types";
 
 /** After moving a player, give it this long before moving it again. */
 const SEEK_COOLDOWN_MS = 3000;
@@ -31,7 +31,7 @@ export const createSyncMemory = (): SyncMemory => ({
 });
 
 type SyncInput = {
-  player: YouTubePlayer;
+  player: MediaPlayer;
   room: RoomSnapshot;
   serverNow: number;
   now: number;
@@ -42,36 +42,52 @@ type SyncInput = {
 
 export function syncPlayer(memory: SyncMemory, input: SyncInput): VideoStatus {
   const { player, room, serverNow, now, muted } = input;
-  const state = player.getPlayerState();
-  const time = player.getCurrentTime() || 0;
-  const duration = player.getDuration() || 0;
+  const state = player.state();
+  const time = player.time();
+  const duration = player.duration();
   const expected = positionAt(room.clock, serverNow);
   const target = duration ? Math.min(expected, duration) : expected;
   const finished = duration > 0 && expected >= duration - 0.5;
   const running = room.clock.running && serverNow >= room.clock.at;
   const held = room.intent === "play" && room.waitingFor.length > 0;
 
+  if (player.live) {
+    if (room.intent === "play" && !held) {
+      if (state !== "playing" && state !== "buffering") {
+        player.play();
+      }
+
+      return state === "playing" ? "ok" : "buffering";
+    }
+
+    if (state === "playing") {
+      player.pause();
+    }
+
+    return "ok";
+  }
+
   if (time !== memory.lastTime) {
     memory.lastTime = time;
     memory.movedAt = now;
   }
 
-  const stalled = state === PLAYER_STATE.playing && now - memory.movedAt > STALL_MS;
-  const flowing = state === PLAYER_STATE.playing && !stalled;
+  const stalled = state === "playing" && now - memory.movedAt > STALL_MS;
+  const flowing = state === "playing" && !stalled;
 
   memory.hasPlayed ||= flowing && time > 0;
 
   const seek = (to: number) => {
     memory.seekedAt = now;
     memory.movedAt = now;
-    player.seekTo(to, true);
+    player.seek(to);
   };
   const stopCatchingUp = () => {
     if (memory.catchingUp) {
       memory.catchingUp = false;
 
       if (!muted) {
-        player.unMute();
+        player.unmute();
       }
     }
   };
@@ -80,7 +96,7 @@ export function syncPlayer(memory: SyncMemory, input: SyncInput): VideoStatus {
   if (held && input.reported === "buffering") {
     if (flowing) {
       stopCatchingUp();
-      player.pauseVideo();
+      player.pause();
       seek(target);
       return "ok";
     }
@@ -91,7 +107,7 @@ export function syncPlayer(memory: SyncMemory, input: SyncInput): VideoStatus {
       seek(target);
     }
 
-    player.playVideo();
+    player.play();
     return "buffering";
   }
 
@@ -100,8 +116,8 @@ export function syncPlayer(memory: SyncMemory, input: SyncInput): VideoStatus {
   if (running && !finished) {
     memory.target = null;
 
-    if (state !== PLAYER_STATE.playing && state !== PLAYER_STATE.buffering) {
-      player.playVideo();
+    if (state !== "playing" && state !== "buffering") {
+      player.play();
     }
 
     if (Math.abs(time - target) > DRIFT_PLAYING && now - memory.seekedAt > SEEK_COOLDOWN_MS) {
@@ -112,7 +128,7 @@ export function syncPlayer(memory: SyncMemory, input: SyncInput): VideoStatus {
   }
 
   // About to start, and this player is still loading: it hasn't recovered, so don't say it has.
-  if (room.intent === "play" && !held && input.reported === "buffering" && state === PLAYER_STATE.buffering) {
+  if (room.intent === "play" && !held && input.reported === "buffering" && state === "buffering") {
     return "buffering";
   }
 
@@ -123,13 +139,13 @@ export function syncPlayer(memory: SyncMemory, input: SyncInput): VideoStatus {
     memory.target = target;
 
     // A video that hasn't started is already at its first frame.
-    if (target > DRIFT_PAUSED || (state !== PLAYER_STATE.cued && state !== PLAYER_STATE.unstarted)) {
+    if (target > DRIFT_PAUSED || (state !== "unstarted")) {
       seek(target);
     }
   }
 
-  if (state === PLAYER_STATE.playing || state === PLAYER_STATE.buffering) {
-    player.pauseVideo();
+  if (state === "playing" || state === "buffering") {
+    player.pause();
   }
 
   // Waiting stopped isn't buffering, except for someone who has yet to load a playing room.

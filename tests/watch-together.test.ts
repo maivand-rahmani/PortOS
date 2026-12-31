@@ -1,20 +1,23 @@
 import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import { createSyncMemory, syncPlayer } from "../src/apps/watch-together/model/player-sync";
 import { GRACE_MS, START_LEAD_MS, type HostCommand } from "../src/apps/watch-together/model/protocol";
 import { positionAt } from "../src/apps/watch-together/model/sync";
-import { PLAYER_STATE, type YouTubePlayer } from "../src/apps/watch-together/model/youtube-player";
-import { parseVideoId } from "../src/apps/watch-together/model/youtube-link";
+import type { MediaPlayer } from "../src/apps/watch-together/model/players/types";
+import { isMedia, mediaLabel, parseMedia, whyNot, type Media } from "../src/apps/watch-together/model/media";
+import { parseRoomId } from "../src/apps/watch-together/model/invite";
 import { createRoomHub } from "../src/apps/watch-together/server/room-hub";
 
 const VIDEO = "aqz-KE-bpKQ";
+const MEDIA: Media = { kind: "youtube", id: VIDEO };
 
 /** A room with a ready host and guest who have both played, on a clock the test moves. */
 function watching() {
   let time = 1_000_000;
   const hub = createRoomHub(() => time);
-  const host = hub.handle({ type: "create", videoId: VIDEO, name: "Ann" }).member!;
+  const host = hub.handle({ type: "create", media: MEDIA, name: "Ann" }).member!;
   const guest = hub.handle({ type: "join", roomId: host.roomId, name: "Ben" }).member!;
   const status = (member: typeof host, video: "ok" | "buffering" | "blocked", ready = true) =>
     hub.handle({ type: "status", ...member, ready, video }).room;
@@ -52,7 +55,7 @@ function watching() {
   };
 }
 
-test("YouTube links of every shape give the video id", () => {
+test("links from every source are understood", () => {
   for (const link of [
     VIDEO,
     `https://www.youtube.com/watch?v=${VIDEO}&t=30`,
@@ -61,12 +64,31 @@ test("YouTube links of every shape give the video id", () => {
     `https://youtube.com/live/${VIDEO}`,
     `https://www.youtube-nocookie.com/embed/${VIDEO}`,
   ]) {
-    assert.equal(parseVideoId(link), VIDEO, link);
+    assert.deepEqual(parseMedia(link), MEDIA, link);
   }
 
-  for (const link of ["", "hello", "https://vimeo.com/1234", `https://evil.example/watch?v=${VIDEO}`]) {
-    assert.equal(parseVideoId(link), null, link);
+  const others: Array<[string, string, string]> = [
+    ["https://vimeo.com/76979871", "vimeo", "76979871"],
+    ["https://vimeo.com/76979871/abcdef1234", "vimeo", "76979871/abcdef1234"],
+    ["https://player.vimeo.com/video/76979871?h=abcdef1234", "vimeo", "76979871/abcdef1234"],
+    ["https://www.twitch.tv/videos/1234567890", "twitch", "v1234567890"],
+    ["twitch.tv/SomeChannel", "twitch", "somechannel"],
+    ["https://example.com/films/night.mp4?sig=1", "file", "https://example.com/films/night.mp4?sig=1"],
+  ];
+
+  for (const [link, kind, id] of others) {
+    assert.deepEqual(parseMedia(link), { kind, id }, link);
+    assert.ok(isMedia(parseMedia(link)), link);
   }
+
+  for (const link of ["", "hello", "http://example.com/a.mp4", "javascript:alert(1)//a.mp4", `https://evil.example/watch?v=${VIDEO}`]) {
+    assert.equal(parseMedia(link), null, link);
+  }
+
+  assert.match(whyNot("https://www.netflix.com/watch/1"), /Netflix doesn’t let/);
+  assert.equal(isMedia({ kind: "file", id: "http://example.com/a.mp4" }), false);
+  assert.equal(isMedia({ kind: "local", id: "100" }), false);
+  assert.equal(parseRoomId(" Abc234 "), "abc234");
 });
 
 test("buffering shorter than the grace period doesn't pause the room", () => {
@@ -170,19 +192,96 @@ test("only the host controls playback, and a token is needed", () => {
 
 test("a player still loading as the room starts doesn't claim to have recovered", () => {
   const player = {
-    getPlayerState: () => PLAYER_STATE.buffering,
-    getCurrentTime: () => 4,
-    getDuration: () => 600,
-    playVideo() {},
-    pauseVideo() {},
-    seekTo() {},
+    live: false,
+    state: () => "buffering",
+    time: () => 4,
+    duration: () => 600,
+    play() {},
+    pause() {},
+    seek() {},
     mute() {},
-    unMute() {},
-  } as unknown as YouTubePlayer;
+    unmute() {},
+  } as unknown as MediaPlayer;
   const room = watching().room();
 
   assert.equal(
     syncPlayer(createSyncMemory(), { player, room, serverNow: room.clock.at - 100, now: 1, reported: "buffering", muted: false }),
     "buffering",
   );
+});
+
+test("chat is kept short, and someone flooding it is ignored for a moment", () => {
+  const room = watching();
+  const say = (text: string, kind: "text" | "reaction" = "text") =>
+    room.hub.handle({ type: "say", ...room.guest, kind, text }).room.messages;
+
+  for (let index = 0; index < 10; index += 1) {
+    say(`line ${index}`);
+  }
+
+  assert.equal(say("one more").filter((message) => message.kind === "text").length, 6);
+  room.pass(6000);
+  assert.equal(say("later").at(-1)!.text, "later");
+  assert.equal(say("x".repeat(1000)).at(-1)!.text.length, 300);
+  assert.throws(() => say("<script>", "reaction"), /Nothing to say/);
+});
+
+test("guests control playback only when the host shares it, and never the sharing itself", () => {
+  const room = watching();
+  const asGuest = (command: HostCommand) => room.hub.handle({ type: "control", ...room.guest, command }).room;
+
+  assert.throws(() => asGuest({ type: "pause" }), /Only the host/);
+  room.control({ type: "share", on: true });
+  assert.equal(asGuest({ type: "pause" }).intent, "pause");
+  assert.throws(() => asGuest({ type: "share", on: false }), /Only the host/);
+});
+
+test("the queue plays the next video once, however many players reach the end", () => {
+  const room = watching();
+  const next: Media = { kind: "vimeo", id: "76979871" };
+  // The same video again is next, then another.
+  room.hub.handle({ type: "queue", ...room.guest, add: MEDIA });
+
+  room.hub.handle({ type: "queue", ...room.guest, add: next });
+
+  const after = room.pass(0).playback;
+  const playing = room.control({ type: "next", after });
+
+  assert.deepEqual(playing.media, MEDIA);
+  assert.equal(playing.intent, "play");
+  assert.equal(room.control({ type: "next", after }).queue.length, 1);
+  assert.equal(room.control({ type: "load", media: MEDIA }).intent, "pause");
+});
+
+test("a phone that was locked isn't waited for", () => {
+  const room = watching();
+
+  room.hub.handle({ type: "status", ...room.guest, ready: true, video: "buffering", away: true });
+  const after = room.pass(0);
+
+  assert.equal(after.clock.running, true);
+});
+
+test("Couch reaches the system through one file, so it can leave this repository", () => {
+  const app = "src/apps/watch-together";
+  const outside = readdirSync(app, { recursive: true, encoding: "utf8" })
+    .filter((path) => /\.tsx?$/.test(path) && !["host.ts", "index.ts"].includes(path))
+    .filter((path) => /from "@\//.test(readFileSync(`${app}/${path}`, "utf8")));
+
+  assert.deepEqual(outside, []);
+});
+
+test("only whoever added a video, or the host, takes it back, whatever names say", () => {
+  const room = watching();
+  const [queued] = room.hub.handle({ type: "queue", ...room.host, add: MEDIA }).room.queue;
+
+  room.hub.handle({ type: "rename", ...room.guest, name: "Ann" });
+
+  assert.equal(room.hub.handle({ type: "queue", ...room.guest, remove: queued.id }).room.queue.length, 1);
+  assert.equal(room.hub.handle({ type: "queue", ...room.host, remove: queued.id }).room.queue.length, 0);
+});
+
+test("a Twitch channel starting with v is live, and an odd file name still shows", () => {
+  assert.equal(mediaLabel(parseMedia("https://twitch.tv/valkyrae")!), "valkyrae on Twitch");
+  assert.equal(mediaLabel(parseMedia("https://example.com/100%.mp4")!), "100%.mp4");
 });

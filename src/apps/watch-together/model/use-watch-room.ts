@@ -3,13 +3,13 @@
 /** The room this window is in, if any, and how to get into and out of one. */
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { addWindowCleanup, useAppRequest, useWindowState } from "@/processes/os/sdk/windows";
+import { addWindowCleanup, useAppRequest, useWindowState } from "../host";
 
 import { parseRoomId } from "./invite";
 import type { RoomReply, RoomSnapshot } from "./protocol";
 import { createRoomClient, RoomRequestError, sendRoomRequest, type RoomClient } from "./room-client";
-import { readSession, rememberMembership } from "./session";
-import { parseVideoId } from "./youtube-link";
+import { forgetRoom, readSession, rememberMembership } from "./session";
+import type { Media } from "./media";
 
 const message = (error: unknown) => (error instanceof Error ? error.message : "Something went wrong.");
 
@@ -57,7 +57,7 @@ export function useWatchRoom(windowId: string) {
       const member = reply.member!;
       const release = (await claimViewer(`${member.roomId}:${member.viewerId}`)) ?? (() => {});
 
-      await rememberMembership(member, name).catch(() => {});
+      await rememberMembership({ ...member, media: reply.room.media }, name).catch(() => {});
 
       if (ticket !== attempt.current) {
         release();
@@ -134,6 +134,12 @@ export function useWatchRoom(windowId: string) {
           name: name || session.name,
           viewerId: known?.viewerId,
           token: known?.token,
+        }).catch(async (failure: unknown) => {
+          if (failure instanceof RoomRequestError && failure.code === "missing") {
+            await forgetRoom(roomId).catch(() => {});
+          }
+
+          throw failure;
         });
 
         await enter(ticket, reply, name);
@@ -143,16 +149,9 @@ export function useWatchRoom(windowId: string) {
   );
 
   const create = useCallback(
-    (link: string, name: string) => {
-      const videoId = parseVideoId(link);
-
-      if (!videoId) {
-        setError("Paste a link to a YouTube video.");
-        return;
-      }
-
+    (media: Media, name: string) => {
       void start(async (ticket) => {
-        const reply = await sendRoomRequest({ type: "create", videoId, name });
+        const reply = await sendRoomRequest({ type: "create", media, name });
 
         await enter(ticket, reply, name);
       });
