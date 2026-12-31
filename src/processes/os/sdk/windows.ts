@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef } from "react";
 
 import { addBackHandler } from "../model/back";
+import { addImmersive } from "../model/immersive";
 import { addCloseGuard, addWindowCleanup } from "../model/lifecycle";
 import { useOSStore } from "../model/store/store";
 
@@ -80,6 +81,11 @@ export function useBackHandler(windowId: string, active: boolean, onBack: () => 
     () => (active ? addBackHandler(windowId, () => backRef.current()) : undefined),
     [windowId, active],
   );
+}
+
+/** While `active`, the phone shell hides its bars so the window has the whole screen. Give a way out. */
+export function useImmersive(windowId: string, active: boolean) {
+  useEffect(() => (active ? addImmersive(windowId) : undefined), [windowId, active]);
 }
 
 export const closeWindow = (windowId: string) => useOSStore.getState().closeWindow(windowId);

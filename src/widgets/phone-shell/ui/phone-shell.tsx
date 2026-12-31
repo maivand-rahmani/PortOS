@@ -5,6 +5,7 @@ import { AnimatePresence } from "framer-motion";
 
 import { SpotlightOverlay } from "@/features/spotlight-search";
 import { useOSStore } from "@/processes";
+import { useIsImmersive } from "@/processes/os/model/immersive";
 import { GlassSettingsContext } from "@/shared/ui/glass";
 import {
   BootOverlay,
@@ -69,6 +70,8 @@ export function PhoneShell() {
   const viewport = useViewport();
   const [isSpotlightOpen, setSpotlightOpen] = useState(false);
   const overApp = navigation.visibleId !== null;
+  // The app on screen may ask for all of it.
+  const immersive = useIsImmersive(navigation.visibleId) && !navigation.isSwitcherOpen;
 
   useEffect(() => {
     if (!isBooting) {
@@ -97,22 +100,24 @@ export function PhoneShell() {
         style={viewport ? { top: viewport.top, height: viewport.height } : undefined}
       >
         <DesktopWallpaper />
-        <StatusBar
-          overApp={overApp}
-          unreadCount={notificationCenter.unreadCount}
-          onOpenNotifications={notificationCenter.toggle}
-        />
+        {immersive ? null : (
+          <StatusBar
+            overApp={overApp}
+            unreadCount={notificationCenter.unreadCount}
+            onOpenNotifications={notificationCenter.toggle}
+          />
+        )}
         <main className="relative min-h-0 flex-1">
           {isBooting ? null : (
             <div className="h-full" inert={overApp}>
               <HomeScreen onSearch={openSearch} />
             </div>
           )}
-          <AppScreens visibleId={navigation.visibleId} />
+          <AppScreens visibleId={navigation.visibleId} immersive={immersive} />
           {navigation.isSwitcherOpen ? <AppSwitcher onClose={navigation.closeSwitcher} /> : null}
         </main>
         {/* The keyboard needs the room, and has its own way to close. */}
-        {viewport?.keyboard ? null : (
+        {viewport?.keyboard || immersive ? null : (
           <NavBar
             overApp={overApp}
             onHome={navigation.goHome}
