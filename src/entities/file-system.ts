@@ -9,8 +9,9 @@ export type FileSystemNodeType = FileSystemNode["type"];
 
 export type FileContent = {
   nodeId: string;
-  data: string;
-  encoding: "utf-8";
+  /** Text files keep a string. Files added as bytes keep a Blob. */
+  data: string | Blob;
+  encoding: "utf-8" | "binary";
   checksum: string;
 };
 
@@ -58,6 +59,20 @@ export const SUPPORTED_MIME_MAP: Record<string, string> = {
   tsx: "text/typescript",
   js: "text/javascript",
   jsx: "text/javascript",
+  png: "image/png",
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  gif: "image/gif",
+  webp: "image/webp",
+  heic: "image/heic",
+  svg: "image/svg+xml",
+  mp3: "audio/mpeg",
+  m4a: "audio/mp4",
+  mp4: "video/mp4",
+  mov: "video/quicktime",
+  webm: "video/webm",
+  pdf: "application/pdf",
+  zip: "application/zip",
 };
 
 export const DEFAULT_MIME_TYPE = "application/octet-stream";
