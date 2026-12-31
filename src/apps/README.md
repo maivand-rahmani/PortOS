@@ -31,5 +31,6 @@ installed app packages need. Commit them; never edit them.
 - `clock/`: world clock, planner, stopwatch, and timer.
 - `settings/`: system preferences and wallpaper controls.
 - `watch-together/`: watch a YouTube video in sync with friends.
+- `rewind/`: year in review of a Telegram or WhatsApp chat, computed on the device.
 
 Each app folder must include its own `README.md` that explains what the app does and what its internal folders contain.

@@ -7,6 +7,7 @@ import { docsAppConfig } from "./docs";
 import { editorAppConfig } from "./editor";
 import { filesAppConfig } from "./files";
 import { notesAppConfig } from "./notes";
+import { rewindAppConfig } from "./rewind";
 import { settingsAppConfig } from "./settings";
 import { systemInfoAppConfig } from "./system-info";
 import { terminalAppConfig } from "./terminal";
@@ -19,6 +20,7 @@ export const appConfigs: AppConfig[] = [
   editorAppConfig,
   filesAppConfig,
   notesAppConfig,
+  rewindAppConfig,
   settingsAppConfig,
   systemInfoAppConfig,
   terminalAppConfig,
