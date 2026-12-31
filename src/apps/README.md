@@ -32,5 +32,6 @@ installed app packages need. Commit them; never edit them.
 - `settings/`: system preferences and wallpaper controls.
 - `beam/`: send files and text directly to another device.
 - `watch-together/`: Couch, watching videos in sync with friends.
+- `rewind/`: year in review of a Telegram or WhatsApp chat, computed on the device.
 
 Each app folder must include its own `README.md` that explains what the app does and what its internal folders contain.
