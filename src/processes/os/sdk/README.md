@@ -21,6 +21,7 @@ An app can also live in its own repository and ship through npm: see `packages/s
 `define-app.ts` and the types come from that package; `host.ts` connects such apps to this system.
 
 - `device.ts`: `useDevice`, and `useBackHandler` in `windows.ts` for the phone's back gesture.
+- `useImmersive` in `windows.ts`: the whole phone screen, for video and the like.
 
 Optional fields: `opens` (file extensions, or `text/*`), `opensFolders`, and `commands` for Terminal.
 

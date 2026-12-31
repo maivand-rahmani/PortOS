@@ -5,7 +5,7 @@ import { cn } from "@/shared/lib";
 import { AppHost } from "@/widgets/desktop-shell";
 
 /** Every open window, full screen. Only one shows; the rest stay mounted and keep running. */
-export function AppScreens({ visibleId }: { visibleId: string | null }) {
+export function AppScreens({ visibleId, immersive }: { visibleId: string | null; immersive: boolean }) {
   const windows = useOSStore((state) => state.windows);
   const appMap = useOSStore((state) => state.appMap);
   const shouldReduceMotion = useReducedMotion();
@@ -30,7 +30,8 @@ export function AppScreens({ visibleId }: { visibleId: string | null }) {
             transition={{ duration: shouldReduceMotion ? 0 : 0.2, ease: "easeOut" }}
             className={cn(
               "absolute inset-0 z-10 overflow-hidden bg-mac-content text-mac-label",
-              "pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]",
+              // An immersive app runs edge to edge and keeps its own controls clear of the notch.
+              !(visible && immersive) && "pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]",
               !visible && "pointer-events-none",
             )}
           >

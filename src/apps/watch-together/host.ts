@@ -6,7 +6,7 @@
  * registry doesn't load the whole app.
  */
 export { readJsonAtPath, writeJsonAtPath } from "@/processes/os/sdk/files";
-export { addWindowCleanup, useAppRequest, useIsActiveWindow, useWindowState } from "@/processes/os/sdk/windows";
+export { addWindowCleanup, useAppRequest, useBackHandler, useImmersive, useIsActiveWindow, useWindowState } from "@/processes/os/sdk/windows";
 export { cn } from "@/shared/lib";
 export { Button, IconButton, Segmented, Slider, Switch, Toolbar, ToolbarTitle } from "@/shared/ui/mac";
 export type { AppComponentProps } from "@/entities/app";
