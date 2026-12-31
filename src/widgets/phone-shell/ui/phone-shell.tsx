@@ -129,7 +129,6 @@ export function PhoneShell() {
           onClose={() => setSpotlightOpen(false)}
           onOpenApp={(appId) => void store().activateApp(appId)}
           onFocusWindow={(windowId) => store().focusWindow(windowId)}
-          onRunShortcut={() => false}
         />
         <NotificationShell
           isBooting={isBooting}

@@ -115,7 +115,8 @@ type SpotlightOverlayProps = {
   onClose: () => void;
   onOpenApp: (appId: string) => void;
   onFocusWindow: (windowId: string) => void;
-  onRunShortcut: (shortcutId: string, options?: { ignoreSurfaceState?: boolean }) => boolean;
+  /** Not set: no keyboard shortcuts in the results, as on a phone, where none of them run. */
+  onRunShortcut?: (shortcutId: string, options?: { ignoreSurfaceState?: boolean }) => boolean;
 };
 
 export function SpotlightOverlay(props: SpotlightOverlayProps) {
@@ -175,11 +176,11 @@ function SpotlightOverlayContent({
         windows,
         appMap,
         fsNodes,
-        shortcuts,
-        systemShortcutBindings: getSystemShortcutBindings(osSettings.shortcutBindings),
+        shortcuts: onRunShortcut ? shortcuts : [],
+        systemShortcutBindings: onRunShortcut ? getSystemShortcutBindings(osSettings.shortcutBindings) : [],
         getNodePath: getPath,
       }),
-    [query, apps, windows, appMap, fsNodes, shortcuts, osSettings.shortcutBindings, getPath],
+    [query, apps, windows, appMap, fsNodes, shortcuts, osSettings.shortcutBindings, getPath, onRunShortcut],
   );
 
   const flatResults = useMemo(() => flattenResults(groups), [groups]);
@@ -217,7 +218,7 @@ function SpotlightOverlayContent({
             break;
           }
 
-          if (onRunShortcut(result.shortcutId, { ignoreSurfaceState: true })) {
+          if (onRunShortcut?.(result.shortcutId, { ignoreSurfaceState: true })) {
             break;
           }
 

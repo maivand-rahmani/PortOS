@@ -16,6 +16,8 @@ WORKDIR /app
 ARG NEXT_PUBLIC_PORTFOLIO_ORIGIN=""
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 NEXT_PUBLIC_PORTFOLIO_ORIGIN=${NEXT_PUBLIC_PORTFOLIO_ORIGIN}
 COPY --from=build /app/package.json /app/next.config.mjs ./
+# next.config.mjs reads it when the server starts.
+COPY --from=build /app/src/apps/packages.generated.json ./src/apps/
 COPY --from=build /app/node_modules ./node_modules
 # node_modules links to the workspaces.
 COPY --from=build /app/packages ./packages
